@@ -2510,3 +2510,42 @@ blockquote em {
   font-size: 14px;
   font-weight: 700;
 }
+
+
+/* Phase 4: Case board 5-star indicators and optional bonus cards. */
+.mini-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #5b666d;
+}
+.mini-stars .lit {
+  fill: var(--gold);
+  color: var(--gold);
+}
+.bonus-section {
+  margin: 18px 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 244px), 1fr));
+  gap: 1rem;
+  margin-top: 12px;
+}
+.bonus-card {
+  min-width: 0;
+  border: 1px solid #444d52;
+  background: #131a1e;
+}
+.bonus-card > img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  filter: saturate(0.9);
+}
+.bonus-sub {
+  margin: 0 0 10px !important;
+  font-size: 12px !important;
+  color: #b7c3c9 !important;
+}

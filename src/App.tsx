@@ -152,7 +152,9 @@ export function App() {
         setPanel(file.score > 0 ? 'abandon' : 'pause')
         return
       }
-      if (['action', 'accuse', 'log', 'interview', 'report', 'ending'].includes(file.stage)) {
+      if (
+        ['action', 'bonus', 'accuse', 'log', 'interview', 'report', 'ending'].includes(file.stage)
+      ) {
         write({ ...file, stage: 'hub' })
         return
       }

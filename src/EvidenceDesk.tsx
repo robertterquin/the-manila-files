@@ -24,10 +24,14 @@ import {
   actionIds,
   actionScene,
   available,
+  bonusAvailable,
+  bonusScoreFor,
   canAccuse,
+  earnedStars,
   isSolved,
   markLabReviewed,
   openAction,
+  openBonus,
   openLead,
   reopenForReview,
   rudyDone,
@@ -38,7 +42,9 @@ import {
   visit,
   accuse,
 } from './case/investigation'
+import { bonusIds, bonusMastery, bonusMeta, maxMasteryStars } from './case/bonus'
 import { diagnoseAccusation, openCaseNote, suspects } from './case/cast'
+import { mastery } from './case/search'
 import { photos, sceneNames, scenes } from './case/terminal'
 
 const actions: Record<
@@ -423,7 +429,10 @@ export function InvestigationDesk({
       <div className="body">
         <div className="board-header">
           <div>
-            <div className="label">Case 01 / {f.closed ? 'Closed' : 'Quiapo'}</div>
+            <div className="label">
+              Case 01 / {f.closed ? 'Closed' : 'Quiapo'} · Mastery {earnedStars(f)} /{' '}
+              {maxMasteryStars} ★
+            </div>
             <h2>Investigation board</h2>
           </div>
           <nav className="case-tabs" role="tablist" aria-label="Case file sections">
@@ -473,7 +482,18 @@ export function InvestigationDesk({
                   <section className="location-card" key={scene}>
                     <img src={photos[scene]} alt="" loading="lazy" />
                     <div className="location-info">
-                      <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
+                      <div className="row">
+                        <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
+                        <span className="mini-stars" aria-label={mastery(scoreFor(f, scene)) + ' of 5 stars'}>
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Star
+                              key={n}
+                              size={12}
+                              className={mastery(scoreFor(f, scene)) >= n ? 'lit' : ''}
+                            />
+                          ))}
+                        </span>
+                      </div>
                       <h3>{sceneNames[scene]}</h3>
                       <button
                         className="choice row"
@@ -529,6 +549,55 @@ export function InvestigationDesk({
                 )
               })}
             </div>
+            <section className="bonus-section" aria-label="Optional bonus challenges">
+              <div className="label">Optional bonus challenges · Extra mastery stars</div>
+              <div className="bonus-grid">
+                {bonusIds.map((id) => {
+                  const meta = bonusMeta[id]
+                  const unlocked = bonusAvailable(f, id)
+                  const bScore = bonusScoreFor(f, id)
+                  const bStars = bonusMastery(bScore)
+                  return (
+                    <article className="bonus-card" key={id}>
+                      <img src={meta.photo} alt="" loading="lazy" />
+                      <div className="location-info">
+                        <div className="row">
+                          <span className="label">
+                            Ch. {meta.chapter} · Stage {meta.stageNumber}
+                          </span>
+                          <span className="mini-stars" aria-label={bStars + ' of 5 stars'}>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <Star key={n} size={12} className={bStars >= n ? 'lit' : ''} />
+                            ))}
+                          </span>
+                        </div>
+                        <h3>{meta.title}</h3>
+                        <p className="bonus-sub">{meta.subtitle}</p>
+                        <button
+                          type="button"
+                          className="choice row"
+                          disabled={!unlocked}
+                          onClick={() => write(openBonus(f, id))}
+                        >
+                          {!unlocked
+                            ? 'Clear both chapter scenes'
+                            : bScore > 0
+                              ? 'Replay bonus'
+                              : 'Play bonus'}
+                          {!unlocked ? (
+                            <Lock size={16} />
+                          ) : bScore > 0 ? (
+                            <Check size={16} />
+                          ) : (
+                            <ArrowRight size={16} />
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
             <button
               className="primary"
               disabled={!canAccuse(f)}

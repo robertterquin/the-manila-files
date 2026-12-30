@@ -33,6 +33,7 @@ if (
   /\.\/art\/|\.\/assets\/|\.woff2\)|<script[^>]*src=/.test(html) ||
   ![
     'terminal',
+    'terminaldiff',
     'rudy',
     'quiapo',
     'cab',

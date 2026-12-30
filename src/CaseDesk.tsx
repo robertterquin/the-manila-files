@@ -12,6 +12,9 @@ import {
 import { bonus, mastery, total } from './case/search'
 import { departures, plate, sceneNames } from './case/terminal'
 import { InvestigationDesk } from './EvidenceDesk'
+import { BonusDifferences } from './BonusDifferences'
+import { BonusReconstruction } from './BonusReconstruction'
+import { BonusTimeAttack } from './BonusTimeAttack'
 import type { SettingsState } from './App'
 
 type Props = {
@@ -43,6 +46,15 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
       Case 01 &nbsp; / &nbsp; Huling Biyahe
     </div>
   )
+  if (f.stage === 'bonus' && f.bonusStage) {
+    if (f.bonusStage === 'differences')
+      return <BonusDifferences file={f} write={write} prefs={prefs} paused={paused} onBack={board} />
+    if (f.bonusStage === 'reconstruction')
+      return (
+        <BonusReconstruction file={f} write={write} prefs={prefs} paused={paused} onBack={board} />
+      )
+    return <BonusTimeAttack file={f} write={write} prefs={prefs} paused={paused} onBack={board} />
+  }
   if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
     return (
       <InvestigationDesk
