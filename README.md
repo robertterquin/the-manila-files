@@ -19,3 +19,11 @@ Use Node 24 LTS. Install with `npm ci` and run `npm run dev`. Vite prints the lo
 - `npm run build` checks TypeScript and writes the static game to `dist/`.
 - `npm run preview` serves that build.
 - `npm run check` runs lint, tests, and the production build.
+
+## Playing the pilot
+
+Open **Start investigation** to create a local detective profile. Search for nine objects, earn a star, match the dispatch record and question Rudy. The pilot ends with the first contradiction. **Replay** draws nine new targets from a pool of 18.
+
+Drag the scene to pan, use the zoom controls to inspect details and tap a label for its translation. Keyboard players can use Tab and Enter to inspect targets and Escape to pause. No account is required.
+
+Run `npm run standalone` to package the game, images and fonts together in `dist/The-Manila-Files.html`. Open that file in a modern desktop browser. Some browsers restrict local saves for downloaded HTML files. Use the same browser and file location when resuming, or play through the development server.
