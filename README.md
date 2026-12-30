@@ -4,11 +4,11 @@
 
 **Case 01 · Huling Biyahe**
 
-A browser-based detective game set in Quiapo, Manila. Search the jeepney terminal, compare the dispatch log with witness statements, and decide which details hold up.
+A browser-based detective game set in Quiapo, Manila. Search six original locations, compare physical evidence with witness statements and camera-event records, then submit an evidence-backed assessment.
 
 ## Development
 
-The first playable sequence follows a guest detective through a search, a piece of evidence and an interview. The pilot uses React and TypeScript.
+The first complete case follows a guest detective across three investigation chapters. The pilot uses React and TypeScript.
 
 Keep each change focused. Check the diff, run the relevant tests, commit one working change, push it to `main` and verify the remote before starting the next one. Keep credentials, local settings, private case drafts and unlicensed assets out of the repository.
 
@@ -22,7 +22,9 @@ Use Node 24 LTS. Install with `npm ci` and run `npm run dev`. Vite prints the lo
 
 ## Playing the pilot
 
-Open **Start investigation** to create a local detective profile. Search for nine objects, earn a star, match the dispatch record and question Rudy. The pilot ends with the first contradiction. **Replay** draws nine new targets from a pool of 18.
+Open **Start investigation** to create a local detective profile. Search for nine objects per location and earn mastery stars. The investigation board unlocks new locations and paid evidence reviews; each first completion supplies enough stars to progress without grinding. Evidence reviews and retries remain free once unlocked. **Replay** draws nine targets from each location’s pool of 18. The case concludes with an evidence-backed assessment and a follow-up lead.
+
+The camera station presents original illustrated keyframes and analyst event records, with manual stepping, replay, and adjustable clock correction. These are reconstructed stills, not continuous footage. The in-game analyst’s record establishes identity and continuity for the playable prototype; the final video presentation needs a separately verified continuous sequence.
 
 Drag the scene to pan, use the zoom controls to inspect details and tap a label for its translation. Keyboard players can use Tab and Enter to inspect targets and Escape to pause. No account is required.
 
@@ -34,3 +36,11 @@ Run `npx playwright install chromium firefox webkit` once. Run `npm run build` a
 `npm run test:browser` to test the production build with isolated guest profiles.
 The suite uses desktop Chromium and Firefox, portrait WebKit and landscape Chromium.
 Phone projects emulate touch and viewport size. Keep a separate check on a physical phone.
+
+## Development status
+
+- Phases 0–2: planning, foundation and core playable search completed.
+- Phase 3: complete playable investigation, readable exhibits, bilingual witness interview, camera-keyframe puzzle, supporting findings and illustrated ending. Continuous surveillance footage remains a presentation task, not a claim made by the current build.
+- Phase 4: final visual art continuity, ambient audio, transitions, bonus replay modes and mastery rewards.
+- Phase 5: optional accounts/cloud progress, real device testing, external playtest and release.
+- Phase 6: additional cases and post-launch content.
