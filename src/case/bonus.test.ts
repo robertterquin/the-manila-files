@@ -81,3 +81,21 @@ test('bonus scoring matches GDD rules and decode rejects invalid bonus data', ()
   expect(decode(JSON.stringify({ ...base, stage: 'bonus', bonusStage: 'differences' }))).toBeNull()
   expect(decode(JSON.stringify({ ...base, bonusScores: { differences: -5 } }))).toBeNull()
 })
+
+test('all Stage 03 difference coordinates stay inside the 1672x941 frame and retain best scores', () => {
+  for (const spot of terminalDifferences) {
+    const [l, t, r, b] = spot.box
+    expect(l >= 0 && t >= 0 && r > l && b > t && r <= 1672 && b <= 941).toBe(true)
+    expect(spot.label.length).toBeGreaterThan(3)
+    expect(spot.filipino.length).toBeGreaterThan(3)
+  }
+  let f = { ...clear(start('Cruz')), stage: 'hub' as const }
+  f = { ...clear(visit(f, 'cab')), stage: 'hub' as const }
+  let bonus = openBonus(f, 'differences')
+  bonus = recordBonusScore(bonus, 'differences', 24000)
+  bonus = recordBonusScore(bonus, 'differences', 21000)
+  expect(bonusScoreFor(bonus, 'differences')).toBe(45000)
+  expect(bonus.bonusBest?.differences).toBe(24000)
+  // Cumulative 45,000 unlocks the second mastery star on Stage 03.
+  expect(earnedStars(bonus)).toBe(4)
+})
