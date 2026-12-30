@@ -15,13 +15,13 @@ import { InvestigationDesk } from './EvidenceDesk'
 import { BonusDifferences } from './BonusDifferences'
 import { BonusReconstruction } from './BonusReconstruction'
 import { BonusTimeAttack } from './BonusTimeAttack'
-import type { SettingsState } from './App'
+import type { BooleanSetting, SettingsState } from './App'
 
 type Props = {
   file: FileState
   write: (f: FileState) => void
   prefs: SettingsState
-  togglePref?: (k: keyof SettingsState) => void
+  togglePref?: (k: BooleanSetting) => void
   paused: boolean
   home: () => void
 }

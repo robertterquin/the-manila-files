@@ -82,7 +82,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
   function pickSpot(id: string | null) {
     if (paused || done || locked) return
     if (id === null) {
-      sound('miss', prefs.sound)
+      sound('miss', prefs.sound, prefs.sfxVolume)
       const recent = [...recentMisses.filter((t) => elapsed - t < 2000), elapsed]
       setStreak(0)
       setLastFind(null)
@@ -96,10 +96,15 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
       return
     }
     if (found.includes(id)) return
-    sound('find', prefs.sound)
     const nextStreak = Math.min(6, streak + 1)
     const nextPoints = findPoints + 500 * nextStreak
     const nextFound = [...found, id]
+    sound(
+      nextFound.length === terminalDifferences.length ? 'star' : 'find',
+      prefs.sound,
+      prefs.sfxVolume,
+      nextStreak,
+    )
     setFound(nextFound)
     setStreak(nextStreak)
     setFindPoints(nextPoints)

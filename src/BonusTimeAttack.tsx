@@ -98,10 +98,10 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
   function choose(id: Target | null) {
     if (!mode || paused || finished) return
     if (id === null || !active.includes(id)) {
-      sound('miss', prefs.sound)
+      sound('miss', prefs.sound, prefs.sfxVolume)
       return
     }
-    sound('find', prefs.sound)
+    sound('find', prefs.sound, prefs.sfxVolume, Math.min(6, finds + 1))
     const nextFinds = finds + 1
     findsRef.current = nextFinds
     setFinds(nextFinds)

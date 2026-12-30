@@ -2688,3 +2688,47 @@ dialog.wide-dialog {
   color: #aeb9be;
   font-family: var(--mono);
 }
+
+
+/* Phase 4: Separate volume sliders and closed-caption audio cue strip. */
+.volume-sliders {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.slider-row {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.slider-row span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.slider-row b {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--gold);
+}
+.slider-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.audio-cue {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  z-index: 4;
+  max-width: min(86vw, 420px);
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: #0a1015e8;
+  border: 1px solid #ffffff30;
+  color: #dce4e8;
+  font: 600 11px/1.4 var(--mono);
+  pointer-events: none;
+}

@@ -207,7 +207,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     if (next === r) return
     setLabel(null)
     if (hinted === id) setHinted(null)
-    sound(id ? 'find' : 'miss', prefs.sound)
+    sound(id ? (next.queue.length ? 'find' : 'star') : 'miss', prefs.sound, prefs.sfxVolume, next.streak)
     setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
     write(updateRound(file, next))
   }

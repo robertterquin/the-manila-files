@@ -103,7 +103,7 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
   function trySlot(slotIndex: number) {
     if (paused || done || locked || placed.includes(slotIndex) || selectedPiece === null) return
     if (selectedPiece !== slotIndex) {
-      sound('miss', prefs.sound)
+      sound('miss', prefs.sound, prefs.sfxVolume)
       const recent = [...recentMisses.filter((t) => elapsed - t < 2000), elapsed]
       setStreak(0)
       setLastFind(null)
@@ -116,10 +116,10 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
       }
       return
     }
-    sound('find', prefs.sound)
     const nextStreak = Math.min(6, streak + 1)
     const nextPoints = findPoints + 500 * nextStreak
     const nextPlaced = [...placed, slotIndex]
+    sound(nextPlaced.length === 9 ? 'star' : 'find', prefs.sound, prefs.sfxVolume, nextStreak)
     setPlaced(nextPlaced)
     setSelectedPiece(null)
     setStreak(nextStreak)

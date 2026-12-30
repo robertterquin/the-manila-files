@@ -29,7 +29,7 @@ import { CaseDesk } from './CaseDesk'
 import { ProfileView } from './ProfileView'
 import { abandonSearch, start, useCase, stars } from './case/investigation'
 import { detectivePortraits, districts, portraitIds, type PortraitId } from './case/cast'
-import { sound } from './audio'
+import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from './audio'
 
 type Panel =
   | 'help'
@@ -49,8 +49,30 @@ const defaults = {
   reducedGore: false,
   largeText: false,
   tapControls: false,
+  audioCues: false,
+  musicVolume: 0.55,
+  sfxVolume: 0.8,
 }
 export type SettingsState = typeof defaults
+export type BooleanSetting =
+  | 'sound'
+  | 'translation'
+  | 'local'
+  | 'still'
+  | 'reducedGore'
+  | 'largeText'
+  | 'tapControls'
+  | 'audioCues'
+const booleanSettings: readonly [BooleanSetting, string][] = [
+  ['sound', 'Sound effects'],
+  ['translation', 'English translations'],
+  ['local', 'Filipino object labels'],
+  ['still', 'Reduce motion'],
+  ['reducedGore', 'Reduced gore'],
+  ['largeText', 'Larger text'],
+  ['tapControls', 'Tap-focused controls'],
+  ['audioCues', 'Audio cue captions'],
+]
 function preferences(): SettingsState {
   try {
     return { ...defaults, ...JSON.parse(window.localStorage.getItem('manila-settings') || '{}') }
@@ -123,14 +145,19 @@ export function App() {
     if (next && !panel) pushGuard('panel:' + next)
     setPanel(next)
   }
-  function toggle(k: keyof SettingsState) {
-    const next = { ...prefs, [k]: !prefs[k] }
+  function savePrefs(next: SettingsState) {
     setPrefs(next)
     try {
       window.localStorage.setItem('manila-settings', JSON.stringify(next))
     } catch {
       setError('Settings are temporary on this browser.')
     }
+  }
+  function toggle(k: BooleanSetting) {
+    savePrefs({ ...prefs, [k]: !prefs[k] })
+  }
+  function setVolume(k: 'musicVolume' | 'sfxVolume', value: number) {
+    savePrefs({ ...prefs, [k]: Math.max(0, Math.min(1, value)) })
   }
   function resume() {
     if (!file) {
@@ -199,6 +226,14 @@ export function App() {
       setError('Full screen is unavailable in this browser.')
     }
   }
+  const activeAmbience =
+    !inCase || !file || panel
+      ? 'silent'
+      : sceneAmbience(file.stage, file.scene, file.bonusStage)
+  useEffect(() => {
+    syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
+    return () => stopAmbience()
+  }, [activeAmbience, prefs.sound, prefs.musicVolume])
   useEffect(() => {
     if (error) {
       const id = setTimeout(() => setError(''), 4200)
@@ -258,7 +293,10 @@ export function App() {
     <main
       className={gameClass}
       onClickCapture={(e) => {
-        if ((e.target as Element).closest('button')) sound('click', prefs.sound)
+        if ((e.target as Element).closest('button')) {
+          sound('click', prefs.sound, prefs.sfxVolume)
+          syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
+        }
       }}
     >
       {!inCase ? (
@@ -539,7 +577,7 @@ export function App() {
       )}
       {panel === 'settings' && (
         <Sheet title="Settings" close={dismiss}>
-          {(Object.keys(defaults) as (keyof SettingsState)[]).map((k) => (
+          {booleanSettings.map(([k, label]) => (
             <button
               role="switch"
               aria-checked={prefs[k]}
@@ -547,20 +585,38 @@ export function App() {
               className="switch row"
               onClick={() => toggle(k)}
             >
-              {
-                {
-                  sound: 'Sound effects',
-                  translation: 'English translations',
-                  local: 'Filipino object labels',
-                  still: 'Reduce motion',
-                  reducedGore: 'Reduced gore',
-                  largeText: 'Larger text',
-                  tapControls: 'Tap-focused controls',
-                }[k]
-              }
+              {label}
               <i />
             </button>
           ))}
+          <div className="volume-sliders">
+            <label className="slider-row">
+              <span>
+                Music &amp; ambience <b>{Math.round(prefs.musicVolume * 100)}%</b>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                aria-label="Music and ambience volume"
+                value={Math.round(prefs.musicVolume * 100)}
+                onChange={(e) => setVolume('musicVolume', Number(e.target.value) / 100)}
+              />
+            </label>
+            <label className="slider-row">
+              <span>
+                Sound effects volume <b>{Math.round(prefs.sfxVolume * 100)}%</b>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                aria-label="Effects volume"
+                value={Math.round(prefs.sfxVolume * 100)}
+                onChange={(e) => setVolume('sfxVolume', Number(e.target.value) / 100)}
+              />
+            </label>
+          </div>
           <p className="fine">
             Dialogue stays in Taglish. Translations appear below each line. Reduced gore softens
             clinical details while keeping every clue searchable.
@@ -596,6 +652,11 @@ export function App() {
             Main menu
           </button>
         </Sheet>
+      )}
+      {prefs.audioCues && activeAmbience !== 'silent' && (
+        <div className="audio-cue" role="status" aria-live="polite">
+          <span>Audio · {ambienceCues[activeAmbience]}</span>
+        </div>
       )}
       {error && (
         <div role="alert" className="notice">
