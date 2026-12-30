@@ -1,0 +1,204 @@
+import { ArrowRight, Check, ChevronRight, FolderOpen, MapPin, RefreshCw, Star } from 'lucide-react'
+import { useState } from 'react'
+import { type FileState, ask, compare, openLead, questions, replay } from './case/investigation'
+import { bonus, mastery, total } from './case/search'
+import { departures, plate } from './case/terminal'
+import type { SettingsState } from './App'
+
+type Props = {
+  file: FileState
+  write: (f: FileState) => void
+  prefs: SettingsState
+  home: () => void
+}
+export function CaseDesk({ file: f, write, prefs, home }: Props) {
+  const [wrong, setWrong] = useState(false)
+  const [answer, setAnswer] = useState<number | null>(null)
+  const { round: r } = f
+  const points = total(r)
+  const tally = bonus(r)
+  const gained = mastery(f.score) - mastery(f.score - points)
+  const playAgain = () => write(replay(f))
+  const tag = (
+    <div className="label flex items-center gap-2">
+      <i className="slashes" />
+      Case 01 &nbsp; / &nbsp; Huling Biyahe
+    </div>
+  )
+  if (f.stage === 'brief')
+    return (
+      <article className="desk">
+        <div className="photo">
+          <img src="./art/terminal.webp" alt="Jeep at the dispatch booth" />
+          <span className="place">
+            <MapPin size={15} /> Quiapo · 06:20 AM
+          </span>
+        </div>
+        <div className="body">
+          <div className="label">Case 01 &nbsp; / &nbsp; Chapter 1</div>
+          <h2>Huling Biyahe</h2>
+          <p>
+            Jeepney driver Nestor Reyes was found dead beside his vehicle shortly after midnight.
+            Dispatcher Rudy Santos says the jeep stayed parked all night.
+          </p>
+          <blockquote>
+            <b>Det. Lia Dizon</b>“Det. {f.name}, tingnan muna natin ang plaka at ’yung logbook.”
+            {prefs.translation && <em>Let’s check the plate and the logbook first.</em>}
+          </blockquote>
+          <button className="primary" onClick={() => write({ ...f, stage: 'search' })}>
+            Search the terminal <ArrowRight />
+          </button>
+        </div>
+      </article>
+    )
+  if (f.stage === 'results')
+    return (
+      <article className="desk compact">
+        <div className="body">
+          {tag}
+          <h2>Scene searched</h2>
+          <div className="medals" aria-label={mastery(f.score) + ' mastery stars'}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star key={n} className={mastery(f.score) >= n ? 'lit' : ''} />
+            ))}
+          </div>
+          <div className="points">
+            {points.toLocaleString('en-US')} <small>pts</small>
+          </div>
+          <p className="!my-2 text-sm">
+            Objects {r.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
+            {tally.accuracy} · Hints {tally.unused}
+          </p>
+          <p>
+            {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
+            {f.unlocked
+              ? 'The dispatch log is already in your case file.'
+              : 'Plate and dispatch log collected. Spend one star to check Rudy’s account.'}
+          </p>
+          <button className="primary" onClick={() => write(openLead(f))}>
+            {f.matched ? 'Review interview' : f.unlocked ? 'Review log' : 'Examine log'}
+            {!f.unlocked && (
+              <span className="ml-auto flex gap-1">
+                1 <Star fill="currentColor" />
+              </span>
+            )}
+            <ArrowRight />
+          </button>
+          <button className="quiet" onClick={playAgain}>
+            <RefreshCw /> Replay search
+          </button>
+        </div>
+      </article>
+    )
+  if (f.stage === 'log')
+    return (
+      <article className="desk compact">
+        <div className="body">
+          {tag}
+          <h2>Dispatch log</h2>
+          <p>Which departure matches the plate on Nestor’s jeep?</p>
+          <div className="plate" aria-label={'License plate ' + plate}>
+            {plate}
+          </div>
+          <div className="ledger">
+            {departures.map((row, i) => (
+              <button
+                key={row.time}
+                onClick={() => {
+                  const next = compare(f, i)
+                  setWrong(next === f)
+                  write(next)
+                }}
+              >
+                <span>{row.day}</span>
+                <b>{row.time}</b>
+                <strong>{row.plate}</strong>
+                <ChevronRight size={16} />
+              </button>
+            ))}
+          </div>
+          <p className="fine" role="status">
+            {wrong
+              ? 'Different plate. Check the last three digits and try again.'
+              : 'Select the matching entry. Retries are free.'}
+          </p>
+        </div>
+      </article>
+    )
+  if (f.stage === 'interview') {
+    const show = answer === null ? null : questions[answer]
+    return (
+      <article className="desk interview">
+        <div className="photo">
+          <img src="./art/rudy.webp" alt="Dispatcher Rudy Santos at the terminal" />
+          <span className="place">Witness interview</span>
+        </div>
+        <div className="body">
+          {tag}
+          <h2>Rudy Santos</h2>
+          <blockquote aria-live="polite">
+            <b>Dispatcher</b>“
+            {show
+              ? show.answer.slice(1, -1)
+              : 'Sandali lang, Detective. Ano po ang gusto ninyong malaman?'}
+            ”
+            {prefs.translation && (
+              <em>{show?.translation ?? 'One moment, Detective. What would you like to know?'}</em>
+            )}
+          </blockquote>
+          {questions.map((q, i) => (
+            <button
+              className="choice row"
+              key={q.ask}
+              onClick={() => {
+                setAnswer(i)
+                write(ask(f, i))
+              }}
+            >
+              {q.ask}
+              {f.heard.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}
+            </button>
+          ))}
+          {f.heard.includes(2) && (
+            <button className="primary mt-4" onClick={() => write({ ...f, stage: 'report' })}>
+              Compare with the log <ArrowRight />
+            </button>
+          )}
+        </div>
+      </article>
+    )
+  }
+  return (
+    <article className="desk compact">
+      <div className="body">
+        {tag}
+        <h2>A contradiction</h2>
+        <blockquote>
+          <b>Rudy’s statement</b>The jeep stayed parked after 10 p.m.
+        </blockquote>
+        <blockquote>
+          <b>Dispatch record</b>
+          {plate} left at 12:08 a.m. No driver is named.
+        </blockquote>
+        <p>
+          The record contradicts Rudy, but it can’t tell us who was driving. The next lead is inside
+          the cab.
+        </p>
+        <div className="label !mb-4">End of pilot · Terminal</div>
+        <button className="primary" onClick={home}>
+          <FolderOpen />
+          Return to menu
+        </button>
+        <div className="row">
+          <button className="quiet" onClick={playAgain}>
+            <RefreshCw />
+            Replay
+          </button>
+          <button className="quiet" onClick={() => write({ ...f, stage: 'interview' })}>
+            Review interview
+          </button>
+        </div>
+      </div>
+    </article>
+  )
+}

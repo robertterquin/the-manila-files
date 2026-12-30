@@ -1,0 +1,266 @@
+import { useEffect, useRef, useState } from 'react'
+import { Clock3, Lightbulb, Minus, Pause, Plus, ScanSearch } from 'lucide-react'
+import type { SettingsState } from './App'
+import { useCase, updateRound, type FileState } from './case/investigation'
+import { advance, pick, hint } from './case/search'
+import { first, hitTest, center, targets, height, width, type Target } from './case/terminal'
+import { sound } from './audio'
+
+type Props = {
+  file: FileState
+  write: (file: FileState, save?: boolean) => void
+  paused: boolean
+  pause: () => void
+  prefs: SettingsState
+}
+type Flash = { x: number; y: number; value: string; kind: string }
+export function SearchScene({ file, write, paused, pause, prefs }: Props) {
+  const viewport = useRef<HTMLDivElement>(null)
+  const image = useRef<HTMLImageElement>(null)
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moving: boolean } | null>(
+    null,
+  )
+  const [zoom, setZoom] = useState(1)
+  const [ready, setReady] = useState(false)
+  const [flash, setFlash] = useState<Flash | null>(null)
+  const [label, setLabel] = useState('')
+  const [hinted, setHinted] = useState<Target | null>(null)
+  const r = file.round
+  const active = r.queue.slice(0, 4)
+  const locked = r.elapsed < r.frozenUntil
+  const seconds = Math.floor(r.elapsed / 1000)
+  const mmss = [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+  useEffect(() => {
+    if (paused || !ready) return
+    let before = performance.now()
+    function tick() {
+      const now = performance.now()
+      const f = useCase.getState().file
+      if (f?.stage === 'search' && !document.hidden) {
+        const next = advance(f.round, now - before)
+        write(
+          updateRound(f, next),
+          Math.floor(next.elapsed / 5000) !== Math.floor(f.round.elapsed / 5000),
+        )
+      }
+      before = now
+    }
+    function flush() {
+      const saved = useCase.getState().file
+      if (saved?.stage === 'search') write(saved)
+    }
+    const id = setInterval(tick, 100)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [ready, paused, write])
+  useEffect(() => {
+    if (flash) {
+      const t = setTimeout(() => setFlash(null), 850)
+      return () => clearTimeout(t)
+    }
+  }, [flash])
+  useEffect(() => {
+    if (label) {
+      const t = setTimeout(() => setLabel(''), 2000)
+      return () => clearTimeout(t)
+    }
+  }, [label])
+  useEffect(() => {
+    if (hinted) {
+      const t = setTimeout(() => setHinted(null), 3200)
+      return () => clearTimeout(t)
+    }
+  }, [hinted])
+  function focusAt(x: number, y: number) {
+    const v = viewport.current!,
+      img = image.current!
+    v.scrollTo({
+      left: img.parentElement!.offsetLeft + x * img.clientWidth - v.clientWidth / 2,
+      top: img.parentElement!.offsetTop + y * img.clientHeight - v.clientHeight / 2,
+      behavior: prefs.still ? 'instant' : 'smooth',
+    })
+  }
+  function resize(scale: number) {
+    const v = viewport.current!,
+      img = image.current!
+    const x = (v.scrollLeft + v.clientWidth / 2 - img.parentElement!.offsetLeft) / img.clientWidth
+    const y = (v.scrollTop + v.clientHeight / 2 - img.parentElement!.offsetTop) / img.clientHeight
+    setZoom(scale)
+    requestAnimationFrame(() => {
+      if (viewport.current) focusAt(x, y)
+    })
+  }
+  function reveal() {
+    const next = hint(r)
+    if (next === r || hinted) return
+    write(updateRound(file, next))
+    const id = active[0],
+      p = center(id)
+    setHinted(id)
+    focusAt(p.x, p.y)
+  }
+  function choose(id: Target | null, x: number, y: number) {
+    if (!ready || paused || locked) return
+    const next = pick(r, id)
+    if (next === r) return
+    if (hinted === id) setHinted(null)
+    sound(id ? 'find' : 'miss', prefs.sound)
+    setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
+    write(updateRound(file, next))
+  }
+  const p = hinted && center(hinted)
+  return (
+    <section className="playground">
+      <header className="row bar">
+        <div>
+          <small className="label">Case 01 · Quiapo</small>
+          <h2>Terminal</h2>
+        </div>
+        <div className="row stats">
+          <span>
+            <Clock3 /> {mmss}
+          </span>
+          <strong>×{Math.max(1, r.streak)}</strong>
+          <b>{r.points.toLocaleString('en-US')}</b>
+          <button aria-label="Pause" className="icon" onClick={pause}>
+            <Pause fill="currentColor" />
+          </button>
+        </div>
+      </header>
+      <div className="field">
+        <div className="viewport" ref={viewport}>
+          <div
+            className="canvas"
+            style={{
+              width: 'max(100%, ' + zoom * 100 + 'cqw)',
+              height: 'max(100%, ' + zoom * 100 + 'cqh)',
+            }}
+          >
+            <div
+              className="frame"
+              style={{
+                width:
+                  'max(min(' +
+                  zoom * 100 +
+                  'cqw, ' +
+                  (zoom * 100 * width) / height +
+                  'cqh), ' +
+                  zoom * 148 +
+                  'cqh)',
+                aspectRatio: width + '/' + height,
+              }}
+            >
+              <img
+                alt="Quiapo terminal with a jeepney beside the dispatcher’s booth"
+                draggable={false}
+                onLoad={() => setReady(true)}
+                ref={image}
+                src="./art/terminal.webp"
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return
+                  const v = viewport.current!
+                  drag.current = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    left: v.scrollLeft,
+                    top: v.scrollTop,
+                    moving: false,
+                  }
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                }}
+                onPointerMove={(e) => {
+                  const d = drag.current
+                  if (!d || !e.isPrimary) return
+                  const dx = e.clientX - d.x,
+                    dy = e.clientY - d.y
+                  if (Math.hypot(dx, dy) > 6) d.moving = true
+                  if (d.moving) viewport.current!.scrollTo(d.left - dx, d.top - dy)
+                }}
+                onPointerCancel={() => {
+                  drag.current = null
+                }}
+                onPointerUp={(e) => {
+                  if (!e.isPrimary) return
+                  const d = drag.current
+                  drag.current = null
+                  if (!d || d.moving || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  choose(hitTest(active, rect, e.clientX, e.clientY), e.clientX, e.clientY)
+                }}
+              />
+              {active.map((id) => {
+                const pt = center(id)
+                return (
+                  <button
+                    className="key-find"
+                    key={id}
+                    aria-label={'Inspect ' + targets[id][0]}
+                    style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
+                    onClick={(e) => {
+                      const b = e.currentTarget.getBoundingClientRect()
+                      choose(id, b.x + 14, b.y + 14)
+                    }}
+                  />
+                )
+              })}
+              {p && (
+                <span className="reveal" style={{ left: p.x * 100 + '%', top: p.y * 100 + '%' }} />
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="zoom">
+          <button aria-label="Zoom out" disabled={zoom === 1} onClick={() => resize(zoom - 0.5)}>
+            <Minus />
+          </button>
+          <button disabled={zoom >= 3} aria-label="Zoom in" onClick={() => resize(zoom + 0.5)}>
+            <Plus />
+          </button>
+        </div>
+        {flash && (
+          <span
+            key={r.points + '-' + r.misses}
+            className={'flash ' + flash.kind}
+            style={{ left: flash.x, top: flash.y }}
+          >
+            {flash.value}
+          </span>
+        )}
+        {(label || locked || !ready) && (
+          <div className="notice" role="status">
+            {!ready ? 'Loading scene…' : locked ? 'Slow down · 2s' : label}
+          </div>
+        )}
+      </div>
+      <footer className="tray">
+        <span className="count">
+          <ScanSearch />
+          {r.found.length} / {first.length}
+        </span>
+        <div className="objects" aria-live="polite">
+          {active.map((id) => (
+            <button key={id} onClick={() => setLabel(targets[id].slice(0, 2).join(' · '))}>
+              {targets[id][prefs.local ? 1 : 0]}
+            </button>
+          ))}
+        </div>
+        <button
+          className="hint"
+          disabled={!ready || !r.hints || !!hinted || locked}
+          onClick={reveal}
+          aria-label={'Hint, ' + r.hints + ' remaining'}
+        >
+          <Lightbulb />
+          <span>{r.hints ? 'Hint' : 30 - (seconds % 30) + 's'}</span>
+          <sup>{r.hints}</sup>
+        </button>
+      </footer>
+    </section>
+  )
+}

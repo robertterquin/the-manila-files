@@ -135,7 +135,7 @@ type Store = {
 }
 function restore() {
   try {
-    return { file: decode(localStorage.getItem(saveKey)), persistent: true }
+    return { file: decode(window.localStorage.getItem(saveKey)), persistent: true }
   } catch {
     return { file: null, persistent: false }
   }
@@ -148,8 +148,8 @@ export const useCase = create<Store>((set) => ({
       return
     }
     try {
-      if (file) localStorage.setItem(saveKey, JSON.stringify(file))
-      else localStorage.removeItem(saveKey)
+      if (file) window.localStorage.setItem(saveKey, JSON.stringify(file))
+      else window.localStorage.removeItem(saveKey)
       set({ file, persistent: true })
     } catch {
       set({ file, persistent: false })
