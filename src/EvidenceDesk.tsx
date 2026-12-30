@@ -201,26 +201,41 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
           <div className="label">Case 01 / Final assessment</div>
           <h2>Submit your findings</h2>
           <p>
-            Identify the person responsible and support your conclusion with all three findings.
+            Identify the person responsible and choose exactly three findings supported by the
+            evidence.
           </p>
-          {['Migs', 'Cora', 'Ben', 'Luz'].map((name) => (
+          {(
+            [
+              ['Migs', 'Relief driver'],
+              ['Cora', 'Garage cashier'],
+              ['Ben', 'Foreman'],
+              ['Luz', 'Operator'],
+            ] as const
+          ).map(([name, role]) => (
             <button
               key={name}
+              aria-label={name}
               className="choice row"
               aria-pressed={suspect === name.toLowerCase()}
               onClick={() => setSuspect(name.toLowerCase())}
             >
-              {name}
+              <span className="suspect-name">
+                <strong>{name}</strong>
+                <small>{role}</small>
+              </span>
               {suspect === name.toLowerCase() && <Check />}
             </button>
           ))}
           <fieldset className="findings">
-            <legend>Supporting findings</legend>
+            <legend>Supporting findings ({findings.length}/3 selected)</legend>
             {(
               [
                 ['fare', 'Migs left after the unauthorized fare'],
+                ['log', 'The dispatch log alone names the driver'],
                 ['identity', 'Both camera events align; passage review identifies the same person'],
+                ['repairs', 'Two separate repairs appear on the original job card'],
                 ['motive', 'The signed reconciliation charged one job twice'],
+                ['clock', 'The garage clock already agrees with the street clock'],
               ] as const
             ).map(([id, label]) => (
               <label key={id}>

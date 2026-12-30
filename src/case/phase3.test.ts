@@ -72,6 +72,8 @@ test('both orders of each chapter use exactly six first stars and preserve all p
         const assessment = checked({ ...f, stage: 'accuse' })
         expect(accuse(assessment, 'migs', ['fare', 'identity', 'motive'])).toBe(assessment)
         expect(accuse(assessment, 'cora', ['identity'])).toBe(assessment)
+        expect(accuse(assessment, 'cora', ['fare', 'identity', 'motive', 'log'])).toBe(assessment)
+        expect(accuse(assessment, 'cora', ['fare', 'identity', 'log'])).toBe(assessment)
         expect(checked(accuse(assessment, 'cora', ['fare', 'identity', 'motive'])).stage).toBe(
           'ending',
         )

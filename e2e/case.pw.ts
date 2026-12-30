@@ -93,7 +93,19 @@ test('complete every chapter, review evidence without a second payment, and subm
   await press('Submit assessment')
   await expect(page.getByRole('status')).toContainText('not supported')
   await press('Cora')
-  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check()
+  await page.getByRole('checkbox', { name: 'Migs left after the unauthorized fare' }).check()
+  await page
+    .getByRole('checkbox', {
+      name: 'Both camera events align; passage review identifies the same person',
+    })
+    .check()
+  await page
+    .getByRole('checkbox', { name: 'The signed reconciliation charged one job twice' })
+    .check()
+  await page.getByRole('checkbox', { name: 'The dispatch log alone names the driver' }).check()
+  await press('Submit assessment')
+  await expect(page.getByRole('status')).toContainText('not supported')
+  await page.getByRole('checkbox', { name: 'The dispatch log alone names the driver' }).uncheck()
   await press('Submit assessment')
   await expect(page.getByText('Case 01 / Closed')).toBeVisible()
   expect(errors).toEqual([])

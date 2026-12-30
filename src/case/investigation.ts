@@ -129,6 +129,7 @@ export function accuse(f: FileState, suspect: string, findings: string[]): FileS
     f.stage !== 'accuse' ||
     !canAccuse(f) ||
     suspect !== 'cora' ||
+    findings.length !== 3 ||
     !['fare', 'identity', 'motive'].every((id) => findings.includes(id))
   )
     return f
