@@ -40,7 +40,7 @@ Phone projects emulate touch and viewport size. Keep a separate check on a physi
 ## Development status
 
 - Phases 0–2: planning, foundation and core playable search completed.
-- Phase 3: complete playable investigation, readable exhibits, bilingual witness interview, camera-keyframe puzzle, supporting findings and illustrated ending. Continuous surveillance footage remains a presentation task, not a claim made by the current build.
-- Phase 4: final visual art continuity, ambient audio, transitions, bonus replay modes and mastery rewards.
-- Phase 5: optional accounts/cloud progress, real device testing, external playtest and release.
+- Phase 3: complete Case 01 (*Huling Biyahe*) investigation — pre-dawn opening with reduced-gore comfort choice, detective badge & partner preview, Manila districts overview, Case File workspace (`Case file | Evidence | Lab | Suspects`) with observation/inference pinning, interactive creased-receipt alignment, Tess’s 3-route branching interview, CCTV driver marking with Migs Rivera’s interview, Ben Flores & Luz Ramos garage interviews, Dr. Ana Soriano’s medico-legal lab report paired with the −4 min clock-sync puzzle, 5-suspect assessment with Lia’s targeted free follow-ups, and an interactive epilogue leading to Case 02. Continuous surveillance footage remains a presentation task, not a claim made by the current build.
+- Phase 4: three bonus stages (Spot the Differences, Photo Reconstruction, Time Attack + Relaxed), 45-star mastery & profile commendations, ambient Manila audio/music, transitions and final visual art continuity.
+- Phase 5: optional accounts/cloud progress (IndexedDB + Supabase), real device testing, external playtest and release.
 - Phase 6: additional cases and post-launch content.
