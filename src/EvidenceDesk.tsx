@@ -282,7 +282,7 @@ export function InvestigationDesk({ file: f, write }: Props) {
   return (
     <article className="desk case-board">
       <div className="body">
-        <div className="label">Case 01 / Quiapo</div>
+        <div className="label">Case 01 / {f.closed ? 'Closed' : 'Quiapo'}</div>
         <h2>Investigation board</h2>
         <div className="chapter-grid">
           {scenes.map((scene, i) => {
@@ -352,9 +352,9 @@ export function InvestigationDesk({ file: f, write }: Props) {
         <button
           className="primary"
           disabled={!canAccuse(f)}
-          onClick={() => write({ ...f, stage: 'accuse' })}
+          onClick={() => write({ ...f, stage: f.closed ? 'ending' : 'accuse' })}
         >
-          Submit final assessment <ArrowRight />
+          {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
         </button>
         {!canAccuse(f) && (
           <p className="fine">

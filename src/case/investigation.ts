@@ -51,6 +51,7 @@ export type FileState = {
   paid?: ActionId[]
   solved?: ActionId[]
   action?: ActionId
+  closed?: boolean
 }
 
 export const start = (name: string): FileState => ({
@@ -131,7 +132,7 @@ export function accuse(f: FileState, suspect: string, findings: string[]): FileS
     !['fare', 'identity', 'motive'].every((id) => findings.includes(id))
   )
     return f
-  return { ...f, stage: 'ending' }
+  return { ...f, stage: 'ending', closed: true }
 }
 export function updateRound(f: FileState, round: Round): FileState {
   if (f.stage !== 'search' || !f.round.queue.length) return f
@@ -212,7 +213,8 @@ export function decode(raw: string | null): FileState | null {
     }
     if (f.solved?.some((id) => !f.paid?.includes(id))) return null
     if (f.stage === 'action' && (!f.action || !f.paid?.includes(f.action))) return null
-    if (['accuse', 'ending'].includes(f.stage) && !canAccuse(f)) return null
+    if (f.closed !== undefined && typeof f.closed !== 'boolean') return null
+    if ((f.closed || ['accuse', 'ending'].includes(f.stage)) && !canAccuse(f)) return null
     const all = [...r.queue, ...r.found]
     if (
       all.length !== first.length ||

@@ -1041,8 +1041,9 @@ blockquote em {
 }
 
 /* Case board: photographic location cards and compact evidence controls. */
-.case-board {
-  width: min(100%, 1050px);
+.desk.case-board {
+  display: block;
+  width: min(92vw, 1050px);
 }
 .chapter-grid {
   display: grid;

@@ -283,7 +283,7 @@ export function App() {
               <small>Case 01 · Quiapo</small>
               <strong>Huling Biyahe</strong>
               <em>
-                {file?.stage === 'ending'
+                {file?.closed || file?.stage === 'ending'
                   ? 'Case closed'
                   : file?.stage === 'report'
                     ? 'Interview complete'
@@ -343,8 +343,8 @@ export function App() {
             Follow the evidence
           </h3>
           <p>
-            Use the star to open the log. Compare the plate, then question the dispatcher. Retries
-            are free.
+            Spend stars to review evidence and question witnesses. Clear each chapter to unlock the
+            next. Retries and evidence reviews are free.
           </p>
           <button className="primary" onClick={dismiss}>
             <Check />
