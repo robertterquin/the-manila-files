@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
+import { BookmarkCheck, ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
 import {
   aligned,
   cameraPhotos,
@@ -60,8 +60,14 @@ export function CameraReview({
   const events = mode === 'street' ? streetReview : garageReview
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [marked, setMarked] = useState<number[]>([])
   const current = events[index]
   const live = playing && !paused && index < events.length - 1
+  const canMark = mode === 'street' && (current.minute === 8 || current.minute === 19)
+  const isMarked = marked.includes(current.minute)
+  function toggleMark(minute: number) {
+    setMarked((old) => (old.includes(minute) ? old.filter((m) => m !== minute) : [...old, minute]))
+  }
   useEffect(() => {
     if (!live) return
     const timer = window.setTimeout(() => {
@@ -149,6 +155,34 @@ export function CameraReview({
         <b>Analyst’s event record</b>
         {current.note}
       </blockquote>
+      {mode === 'street' && (
+        <div className="frame-markers" role="group" aria-label="Mark key driver events">
+          <div>
+            <strong>Marked driver frames ({marked.length} / 2)</strong>
+            <small>
+              Mark TVN 642 leaving at 12:08 AM and Migs’s return &amp; exit at 12:19 AM to confront
+              Migs below.
+            </small>
+          </div>
+          {canMark && (
+            <button
+              type="button"
+              className={'mark-btn' + (isMarked ? ' marked' : '')}
+              aria-pressed={isMarked}
+              onClick={() => toggleMark(current.minute)}
+            >
+              <BookmarkCheck size={16} />
+              {current.minute === 8
+                ? isMarked
+                  ? 'Departure marked (12:08 AM)'
+                  : 'Mark departure (12:08 AM)'
+                : isMarked
+                  ? 'Return & exit marked (12:19 AM)'
+                  : 'Mark return & exit (12:19 AM)'}
+            </button>
+          )}
+        </div>
+      )}
       {mode === 'sync' && (
         <div className="clock-tool">
           <div>

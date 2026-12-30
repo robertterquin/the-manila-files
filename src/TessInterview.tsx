@@ -1,61 +1,179 @@
 import { useState } from 'react'
-import { Check, ChevronRight } from 'lucide-react'
+import { Check, ChevronRight, RotateCcw } from 'lucide-react'
+import { setTessInterview, type FileState, type TessRoute } from './case/investigation'
 
-const questions = [
+const questions: readonly {
+  route: TessRoute
+  ask: string
+  taglishAsk: string
+  answer: string
+  translation: string
+  kind: 'observation' | 'inference'
+  note: string
+}[] = [
   {
+    route: 'who',
     ask: 'Ask if Nestor was alone',
-    answer: 'Mag-isa siyang kumain.',
-    translation: 'He ate alone.',
+    taglishAsk: 'May kasama po ba siya?',
+    answer:
+      'Mag-isa siyang kumain. Pero may batang driver na nakatayo sa labas malapit sa jeep—hindi ko lang nakita kung sino ang nagmaneho.',
+    translation:
+      'He ate alone. A younger driver was waiting outside near the jeep—I didn’t see who got behind the wheel.',
+    kind: 'observation',
+    note: 'Adds a follow-up question for relief driver Migs Rivera.',
   },
   {
+    route: 'when',
     ask: 'Ask about the time',
+    taglishAsk: 'Anong oras siya umalis?',
     answer: 'Bandang hatinggabi. Hindi ko naorasan.',
     translation: 'Around midnight. I didn’t check the time.',
+    kind: 'inference',
+    note: 'Broad time window only — verify the exact minute against the counter & street cameras.',
   },
   {
+    route: 'slip',
     ask: 'Ask about his order',
+    taglishAsk: 'Sa inyo po ba itong resibo?',
     answer: 'Pares at inumin, tapos humingi pa siya ng sabaw.',
     translation: 'Pares and a drink, then he asked for extra broth.',
+    kind: 'observation',
+    note: 'Matches duplicate sales slip 013764 (₱80) in Tess’s order pad.',
   },
 ]
 
-export function TessInterview({ translation }: { translation: boolean }) {
-  const [selected, setSelected] = useState<number | null>(null)
-  const [asked, setAsked] = useState<number[]>([])
+const routeLabels: Record<TessRoute, string> = {
+  who: 'Opened with companions (Migs follow-up unlocked)',
+  slip: 'Opened with pink sales slip comparison',
+  when: 'Opened with time window check',
+}
+
+export function TessInterview({
+  file,
+  write,
+  translation,
+}: {
+  file: FileState
+  write: (f: FileState) => void
+  translation: boolean
+}) {
+  const [selected, setSelected] = useState<number | null>(() => file.tessHeard?.at(-1) ?? null)
+  const asked = file.tessHeard ?? []
+  const pressed = file.tessTone === 'pressed'
   const reply = selected === null ? null : questions[selected]
+
+  function pickQuestion(i: number) {
+    setSelected(i)
+    write(setTessInterview(file, { route: questions[i].route, heard: i }))
+  }
+
   return (
     <section className="witness-exhibit" aria-label="Interview with Tess">
       <figure>
         <img src="./art/tess.webp" alt="Tess, the carinderia owner, at her counter" />
         <figcaption>
-          <strong>Tess</strong>
+          <strong>Aling Tess</strong>
           <span>Carinderia owner</span>
         </figcaption>
       </figure>
       <div className="witness-replies">
         <blockquote aria-live="polite">
-          <b>Tess</b>“{reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.'}”
+          <b>Aling Tess</b>“
+          {pressed
+            ? 'Pasensya na, Detective, abala talaga sa counter kagabi. Hindi ko kayang magbigay ng eksaktong minuto.'
+            : (reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.')}
+          ”
           {translation && (
-            <em>{reply?.translation ?? 'Yes, Detective. Please ask your questions.'}</em>
+            <em>
+              {pressed
+                ? 'Sorry, Detective, the counter was busy last night. I can’t give you an exact minute.'
+                : (reply?.translation ?? 'Yes, Detective. Please ask your questions.')}
+            </em>
           )}
         </blockquote>
-        {questions.map((q, i) => (
-          <button
-            className="choice row"
-            aria-pressed={selected === i}
-            key={q.ask}
-            onClick={() => {
-              setSelected(i)
-              setAsked((old) => (old.includes(i) ? old : [...old, i]))
-            }}
-          >
-            {q.ask}
-            {asked.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}
-          </button>
-        ))}
-        <blockquote>
-          <b>Till record 013764</b>Pares + drink · ₱80. The order matches the recovered slip.
-        </blockquote>
+        {file.tessRoute && (
+          <div className="route-chip">
+            <span className="label">Interview route</span>
+            <span>{routeLabels[file.tessRoute]}</span>
+          </div>
+        )}
+        {pressed ? (
+          <div className="branch-recovery">
+            <p className="fine">
+              Pressing for an exact minute closed direct questioning temporarily. Use the till
+              record callback to recover the lead for free.
+            </p>
+            <button
+              type="button"
+              className="choice row"
+              onClick={() => {
+                setSelected(2)
+                write(setTessInterview(file, { tone: 'respectful', heard: 2 }))
+              }}
+            >
+              <span>Check till record 013764 &amp; follow up respectfully</span>
+              <RotateCcw size={16} />
+            </button>
+          </div>
+        ) : (
+          <>
+            {questions.map((q, i) => (
+              <button
+                type="button"
+                className="choice row"
+                aria-label={q.ask}
+                aria-pressed={selected === i}
+                key={q.ask}
+                onClick={() => pickQuestion(i)}
+              >
+                <span className="ask-label">
+                  <strong>{q.ask}</strong>
+                  <small>{q.taglishAsk}</small>
+                </span>
+                {asked.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}
+              </button>
+            ))}
+            {selected === 1 && file.tessTone !== 'respectful' && (
+              <div className="tone-row" role="group" aria-label="Follow-up approach">
+                <button
+                  type="button"
+                  className="tone-btn"
+                  onClick={() => {
+                    setSelected(2)
+                    write(setTessInterview(file, { tone: 'respectful', heard: 2 }))
+                  }}
+                >
+                  Respectful: Check the cameras instead
+                </button>
+                <button
+                  type="button"
+                  className="tone-btn warn"
+                  onClick={() => write(setTessInterview(file, { tone: 'pressed' }))}
+                >
+                  Press: Insist on an exact minute
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        <section className="transcript-box" aria-label="Transcript notes">
+          <div className="label">Transcript · Observation vs. Inference</div>
+          <ul>
+            <li>
+              <span className="kind-badge kind-record">record</span>
+              Till 013764: Pares + drink · ₱80. Matches the recovered pink sales slip.
+            </li>
+            {asked.map((idx) => {
+              const q = questions[idx]
+              return (
+                <li key={q.route}>
+                  <span className={'kind-badge kind-' + q.kind}>{q.kind}</span>
+                  {q.note}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       </div>
     </section>
   )

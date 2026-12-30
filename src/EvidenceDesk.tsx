@@ -1,9 +1,23 @@
 import { useState } from 'react'
 import { ChargeEvidence, ReceiptEvidence } from './PaperEvidence'
 import { TessInterview } from './TessInterview'
+import { MigsInterview } from './MigsInterview'
+import { GarageInterviews } from './GarageInterviews'
 import { CameraReview } from './CameraReview'
+import { LabReport } from './LabReport'
+import { EvidenceJournalView, SuspectsBoardView } from './CaseBoardViews'
 import { aligned } from './case/camera'
-import { ArrowRight, Check, Lock, Star } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  FileText,
+  FlaskConical,
+  FolderOpen,
+  Lock,
+  Star,
+  Users,
+} from 'lucide-react'
 import {
   type FileState,
   type ActionId,
@@ -12,22 +26,25 @@ import {
   available,
   canAccuse,
   isSolved,
+  markLabReviewed,
   openAction,
   openLead,
+  reopenForReview,
   rudyDone,
   scoreFor,
+  setEpilogueStep,
   solveAction,
   stars,
   visit,
   accuse,
 } from './case/investigation'
+import { diagnoseAccusation, openCaseNote, suspects } from './case/cast'
 import { photos, sceneNames, scenes } from './case/terminal'
 
 const actions: Record<
   ActionId,
   {
     title: string
-    records: [string, string][]
     question: string
     options: [string, string][]
     feedback: string
@@ -35,11 +52,6 @@ const actions: Record<
 > = {
   receipt: {
     title: 'Match the receipt',
-    records: [
-      ['Recovered from the cab', 'Pink slip · 013764 · Pares + drink · ₱80'],
-      ['Paresan ni Tess · duplicate', '013764 · Pares + drink · ₱80'],
-      ['Other duplicate', '013746 · Pares + drink · ₱80'],
-    ],
     question: 'What links the recovered slip to the stall?',
     options: [
       ['price', 'The price alone'],
@@ -50,7 +62,6 @@ const actions: Record<
   },
   tess: {
     title: 'Interview Tess',
-    records: [],
     question: 'Which detail can be checked against the recording to identify the diner?',
     options: [
       ['clock', 'Tess remembers the exact minute'],
@@ -61,12 +72,6 @@ const actions: Record<
   },
   street: {
     title: 'Compare street and counter records',
-    records: [
-      [
-        'Rudy · follow-up',
-        '“Si Migs ang kumuha ng private fare. Ayokong madamay kami.” — Migs took the private fare. I didn’t want us to get in trouble.',
-      ],
-    ],
     question: 'What does the comparison establish?',
     options: [
       ['nestor', 'Nestor drove the fare'],
@@ -77,16 +82,6 @@ const actions: Record<
   },
   charges: {
     title: 'Reconcile the repair charges',
-    records: [
-      ['Original job J-184 · Ben’s initials', 'One brake service · ₱1,200 · TVN 642'],
-      ['Driver’s deductions ledger', 'J-184 · ₱1,200; J-184 · ₱1,200'],
-      [
-        'Retained slip from Nestor’s driver file',
-        'J-184 · one service · ₱1,200. Recovered from his filed copy in the office.',
-      ],
-      ['Signed reconciliation · Cora', 'J-184 · ₱2,400 deducted · approved for posting.'],
-      ['Luz · operator', 'Aware Nestor disputed the total. Ben authorized one service.'],
-    ],
     question: 'What discrepancy explains the dispute?',
     options: [
       ['two', 'Two separate repairs were authorized'],
@@ -97,7 +92,6 @@ const actions: Record<
   },
   sync: {
     title: 'Align the camera clocks',
-    records: [],
     question: 'Which correction aligns both shared events?',
     options: [
       ['plus4', 'Add four minutes to the garage clock'],
@@ -108,52 +102,71 @@ const actions: Record<
   },
 }
 
+type HubTab = 'scenes' | 'evidence' | 'lab' | 'suspects'
+
 type Props = {
   file: FileState
   write: (file: FileState) => void
   translation: boolean
+  reducedGore?: boolean
+  tapControls?: boolean
   paused: boolean
 }
-export function InvestigationDesk({ file: f, write, translation, paused }: Props) {
+export function InvestigationDesk({
+  file: f,
+  write,
+  translation,
+  reducedGore = false,
+  tapControls = false,
+  paused,
+}: Props) {
   const [wrong, setWrong] = useState(false)
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
+  const [tab, setTab] = useState<HubTab>('scenes')
   const hub = () => write({ ...f, stage: 'hub' })
+
   if (f.stage === 'action' && f.action) {
     const a = actions[f.action]
     return (
-      <article
-        className={
-          f.action === 'receipt' ||
-          f.action === 'charges' ||
-          f.action === 'tess' ||
-          f.action === 'street' ||
-          f.action === 'sync'
-            ? 'desk exhibit-desk'
-            : 'desk compact'
-        }
-      >
+      <article className="desk exhibit-desk">
         <div className="body">
           <div className="label">Case 01 / Evidence review</div>
           <h2>{a.title}</h2>
-          {f.action === 'receipt' && <ReceiptEvidence />}
-          {f.action === 'charges' && <ChargeEvidence />}
-          {f.action === 'tess' && <TessInterview translation={translation} />}
-          {(f.action === 'street' || f.action === 'sync') && (
-            <CameraReview mode={f.action} paused={paused} offset={offset} onOffset={setOffset} />
+          {f.action === 'receipt' && <ReceiptEvidence tapControls={tapControls} />}
+          {f.action === 'charges' && (
+            <>
+              <ChargeEvidence />
+              <GarageInterviews file={f} write={write} translation={translation} />
+            </>
           )}
-          {(f.action === 'receipt' || f.action === 'tess'
-            ? []
-            : f.action === 'charges'
-              ? a.records.slice(-1)
-              : a.records
-          ).map(([title, value]) => (
-            <blockquote key={title}>
-              <b>{title}</b>
-              {value}
-            </blockquote>
-          ))}
+          {f.action === 'tess' && (
+            <TessInterview file={f} write={write} translation={translation} />
+          )}
+          {f.action === 'street' && (
+            <>
+              <CameraReview mode="street" paused={paused} offset={offset} onOffset={setOffset} />
+              <MigsInterview file={f} write={write} translation={translation} />
+            </>
+          )}
+          {f.action === 'sync' && (
+            <>
+              <CameraReview mode="sync" paused={paused} offset={offset} onOffset={setOffset} />
+              {aligned(offset) && (
+                <div className="lab-unlock-note">
+                  <FlaskConical size={18} />
+                  <div>
+                    <strong>Synchronized timeline ready · Dr. Ana Soriano’s report unlocked</strong>
+                    <span>
+                      Verify the clock alignment below to log the timeline and inspect the full
+                      medico-legal report in the Lab tab.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
           <p>{a.question}</p>
           {f.action === 'sync' ? (
             <button
@@ -194,36 +207,37 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
       </article>
     )
   }
-  if (f.stage === 'accuse')
+
+  if (f.stage === 'accuse') {
+    const feedback = wrong ? diagnoseAccusation(suspect, findings) : null
     return (
-      <article className="desk compact">
+      <article className="desk compact accuse-desk">
         <div className="body">
           <div className="label">Case 01 / Final assessment</div>
           <h2>Submit your findings</h2>
           <p>
-            Identify the person responsible and choose exactly three findings supported by the
-            evidence.
+            Identify the person responsible from all five suspects and choose exactly three findings
+            supported by the evidence.
           </p>
-          {(
-            [
-              ['Migs', 'Relief driver'],
-              ['Cora', 'Garage cashier'],
-              ['Ben', 'Foreman'],
-              ['Luz', 'Operator'],
-            ] as const
-          ).map(([name, role]) => (
+          {suspects.map((s) => (
             <button
-              key={name}
-              aria-label={name}
-              className="choice row"
-              aria-pressed={suspect === name.toLowerCase()}
-              onClick={() => setSuspect(name.toLowerCase())}
+              key={s.id}
+              aria-label={s.shortName}
+              className="choice row suspect-choice"
+              aria-pressed={suspect === s.id}
+              onClick={() => {
+                setSuspect(s.id)
+                setWrong(false)
+              }}
             >
-              <span className="suspect-name">
-                <strong>{name}</strong>
-                <small>{role}</small>
+              <span className="suspect-row">
+                <img src={s.photo} alt="" />
+                <span className="suspect-name">
+                  <strong>{s.name}</strong>
+                  <small>{s.role}</small>
+                </span>
               </span>
-              {suspect === name.toLowerCase() && <Check />}
+              {suspect === s.id && <Check />}
             </button>
           ))}
           <fieldset className="findings">
@@ -242,11 +256,12 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
                 <input
                   type="checkbox"
                   checked={findings.includes(id)}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setWrong(false)
                     setFindings((old) =>
                       e.target.checked ? [...old, id] : old.filter((v) => v !== id),
                     )
-                  }
+                  }}
                 />
                 {label}
               </label>
@@ -263,11 +278,30 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
           >
             Submit assessment <ArrowRight />
           </button>
-          {wrong && (
-            <p role="status">
-              The assessment is not supported by all three findings. Review the exit, passage
-              identification and reconciliation before trying again.
-            </p>
+          {feedback && (
+            <div className="lia-followup" role="status">
+              <div className="lia-followup-head">
+                <img src="./art/lia.webp" alt="Detective Lia Dizon" />
+                <div>
+                  <b>Det. Lia Dizon · Follow-up</b>
+                  <p className="lia-status">
+                    The assessment is not supported by all three findings.
+                  </p>
+                </div>
+              </div>
+              <blockquote>
+                “{feedback.liaTaglish}”
+                {translation && <em>{feedback.liaEnglish}</em>}
+              </blockquote>
+              <button
+                type="button"
+                className="choice row"
+                onClick={() => write(reopenForReview(f, feedback.reopenAction))}
+              >
+                <span>{feedback.reopenLabel} (free)</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
           )}
           <button className="quiet" onClick={hub}>
             Review evidence
@@ -275,7 +309,10 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
         </div>
       </article>
     )
-  if (f.stage === 'ending')
+  }
+
+  if (f.stage === 'ending') {
+    const epilogueStep = f.epilogueStep ?? 0
     return (
       <article className="desk ending-desk">
         <figure className="ending-scene">
@@ -293,117 +330,233 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
             {translation && <em>Nestor’s family finally has an answer.</em>}
           </blockquote>
           <p>
-            The case file identifies Cora and the duplicate repair deductions. The unauthorized fare
-            is a separate matter. The findings are forwarded for further legal proceedings.
+            The case file identifies Cora Lim and the duplicate J-184 repair deductions. Migs
+            Rivera’s unauthorized fare is recorded as a separate administrative matter. The findings
+            are forwarded for legal proceedings.
           </p>
           <section className="closure-findings" aria-label="Filed findings">
             <h3>Filed findings</h3>
             <ul>
               <li>
-                <Check size={16} /> Migs’s departure separated from the later encounter.
+                <Check size={16} /> Migs Rivera’s 12:19 AM departure separated from the later
+                passage encounter.
               </li>
               <li>
-                <Check size={16} /> Camera clocks reconciled and the analyst's identity finding
-                recorded.
+                <Check size={16} /> Camera clocks reconciled (−4 min), Dr. Soriano’s lab report
+                paired, and Cora Lim’s passage entry recorded.
               </li>
               <li>
-                <Check size={16} /> Duplicate repair charge traced to the signed reconciliation.
+                <Check size={16} /> Duplicate J-184 repair deduction traced to Cora’s signed
+                reconciliation.
               </li>
             </ul>
           </section>
-          <blockquote>
-            <b>Follow-up lead</b>
-            As the drivers collect Nestor’s notebook, Lia notices another operator has used the same
-            job number. A lead for another case.
-          </blockquote>
+          <section className="epilogue-card" aria-label="After the arrest follow-up">
+            <div className="label">After the arrest · Follow-up</div>
+            {epilogueStep === 0 && (
+              <>
+                <p>
+                  Aling Tess kept Nestor’s deduction notebook safe behind the counter. Meet her at
+                  the curb to return it to his fellow drivers.
+                </p>
+                <button
+                  type="button"
+                  className="choice row"
+                  onClick={() => write(setEpilogueStep(f, 1))}
+                >
+                  <span>Help Aling Tess return Nestor’s notebook</span>
+                  <ArrowRight size={16} />
+                </button>
+              </>
+            )}
+            {epilogueStep >= 1 && (
+              <div className="epilogue-beat">
+                <img src="./art/tess.webp" alt="Aling Tess at the carinderia" />
+                <div>
+                  <blockquote>
+                    <b>Aling Tess</b>“Salamat, Detective. Hindi na matatakot magsalita ang ibang
+                    driver sa ruta.”
+                    {translation && (
+                      <em>
+                        Thank you, Detective. The other drivers on the route won’t be afraid to
+                        speak up now.
+                      </em>
+                    )}
+                  </blockquote>
+                  {epilogueStep === 1 && (
+                    <button
+                      type="button"
+                      className="choice row"
+                      onClick={() => write(setEpilogueStep(f, 2))}
+                    >
+                      <span>Inspect the loose receipt inside Nestor’s notebook</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {epilogueStep >= 2 && (
+              <div className="next-case-lead">
+                <div className="label">Follow-up lead · Case 02 (Binondo)</div>
+                <p>
+                  Tucked in the back cover is a repair copy from another operator across the river—
+                  stamped with the exact same job number <strong>J-184</strong>. The duplicate
+                  deduction scheme reaches beyond this garage.
+                </p>
+              </div>
+            )}
+          </section>
           <button className="primary" onClick={hub}>
             Review case file <ArrowRight />
           </button>
         </div>
       </article>
     )
+  }
+
+  const note = openCaseNote(f)
+  const labUnlocked = isSolved(f, 'sync')
+
   return (
     <article className="desk case-board">
       <div className="body">
-        <div className="label">Case 01 / {f.closed ? 'Closed' : 'Quiapo'}</div>
-        <h2>Investigation board</h2>
-        <div className="chapter-grid">
-          {scenes.map((scene, i) => {
-            const locked = !available(f, scene),
-              completed = scoreFor(f, scene) > 0
-            const relevant = actionIds.filter((id) => actionScene[id] === scene)
-            return (
-              <section className="location-card" key={scene}>
-                <img src={photos[scene]} alt="" loading="lazy" />
-                <div className="location-info">
-                  <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
-                  <h3>{sceneNames[scene]}</h3>
-                  <button
-                    className="choice row"
-                    disabled={locked}
-                    onClick={() => write(visit(f, scene))}
-                  >
-                    {locked ? 'Locked' : completed ? 'Replay search' : 'Search scene'}
-                    {locked ? (
-                      <Lock size={16} />
-                    ) : completed ? (
-                      <Check size={16} />
-                    ) : (
-                      <ArrowRight size={16} />
-                    )}
-                  </button>
-                  {scene === 'terminal' && (
-                    <button
-                      className="choice row"
-                      disabled={!completed || (!f.unlocked && stars(f) < 1)}
-                      onClick={() => write(openLead(f))}
-                    >
-                      {rudyDone(f) ? 'Review Rudy' : 'Check dispatch record'}
-                      {f.unlocked ? (
-                        <Check size={16} />
-                      ) : (
-                        <span>
-                          1 <Star size={15} />
-                        </span>
-                      )}
-                    </button>
-                  )}
-                  {relevant.map((id) => (
-                    <button
-                      className="choice row"
-                      key={id}
-                      disabled={!completed || (!f.paid?.includes(id) && stars(f) < 1)}
-                      onClick={() => write(openAction(f, id))}
-                    >
-                      {actions[id].title}
-                      {isSolved(f, id) ? (
-                        <Check size={16} />
-                      ) : f.paid?.includes(id) ? (
-                        <ArrowRight size={16} />
-                      ) : (
-                        <span>
-                          1 <Star size={15} />
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )
-          })}
+        <div className="board-header">
+          <div>
+            <div className="label">Case 01 / {f.closed ? 'Closed' : 'Quiapo'}</div>
+            <h2>Investigation board</h2>
+          </div>
+          <nav className="case-tabs" role="tablist" aria-label="Case file sections">
+            {(
+              [
+                ['scenes', 'Case file', FolderOpen],
+                ['evidence', 'Evidence', FileText],
+                ['lab', 'Lab', FlaskConical],
+                ['suspects', 'Suspects', Users],
+              ] as const
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={'case-tab' + (tab === id ? ' active' : '')}
+                onClick={() => {
+                  setTab(id)
+                  if (id === 'lab' && labUnlocked && !f.labReviewed) write(markLabReviewed(f))
+                }}
+              >
+                <Icon size={16} />
+                <span>{label}</span>
+                {id === 'lab' && labUnlocked && !f.labReviewed && <i className="tab-dot" />}
+              </button>
+            ))}
+          </nav>
         </div>
-        <button
-          className="primary"
-          disabled={!canAccuse(f)}
-          onClick={() => write({ ...f, stage: f.closed ? 'ending' : 'accuse' })}
-        >
-          {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
-        </button>
-        {!canAccuse(f) && (
-          <p className="fine">
-            Complete the searches and evidence reviews to unlock the final assessment.
-          </p>
+
+        {tab === 'scenes' && (
+          <>
+            <div className="case-note">
+              <BookOpen size={18} />
+              <div>
+                <div className="label">Case note</div>
+                <strong>{note.question}</strong>
+                <span>{note.nextStep}</span>
+              </div>
+            </div>
+            <div className="chapter-grid">
+              {scenes.map((scene, i) => {
+                const locked = !available(f, scene),
+                  completed = scoreFor(f, scene) > 0
+                const relevant = actionIds.filter((id) => actionScene[id] === scene)
+                return (
+                  <section className="location-card" key={scene}>
+                    <img src={photos[scene]} alt="" loading="lazy" />
+                    <div className="location-info">
+                      <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
+                      <h3>{sceneNames[scene]}</h3>
+                      <button
+                        className="choice row"
+                        disabled={locked}
+                        onClick={() => write(visit(f, scene))}
+                      >
+                        {locked ? 'Locked' : completed ? 'Replay search' : 'Search scene'}
+                        {locked ? (
+                          <Lock size={16} />
+                        ) : completed ? (
+                          <Check size={16} />
+                        ) : (
+                          <ArrowRight size={16} />
+                        )}
+                      </button>
+                      {scene === 'terminal' && (
+                        <button
+                          className="choice row"
+                          disabled={!completed || (!f.unlocked && stars(f) < 1)}
+                          onClick={() => write(openLead(f))}
+                        >
+                          {rudyDone(f) ? 'Review Rudy' : 'Check dispatch record'}
+                          {f.unlocked ? (
+                            <Check size={16} />
+                          ) : (
+                            <span>
+                              1 <Star size={15} />
+                            </span>
+                          )}
+                        </button>
+                      )}
+                      {relevant.map((id) => (
+                        <button
+                          className="choice row"
+                          key={id}
+                          disabled={!completed || (!f.paid?.includes(id) && stars(f) < 1)}
+                          onClick={() => write(openAction(f, id))}
+                        >
+                          {actions[id].title}
+                          {isSolved(f, id) ? (
+                            <Check size={16} />
+                          ) : f.paid?.includes(id) ? (
+                            <ArrowRight size={16} />
+                          ) : (
+                            <span>
+                              1 <Star size={15} />
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+            </div>
+            <button
+              className="primary"
+              disabled={!canAccuse(f)}
+              onClick={() => write({ ...f, stage: f.closed ? 'ending' : 'accuse' })}
+            >
+              {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
+            </button>
+            {!canAccuse(f) && (
+              <p className="fine">
+                Complete the searches and evidence reviews to unlock the final assessment.
+              </p>
+            )}
+          </>
         )}
+
+        {tab === 'evidence' && <EvidenceJournalView file={f} write={write} />}
+
+        {tab === 'lab' && (
+          <LabReport
+            file={f}
+            reducedGore={reducedGore}
+            onOpenSync={
+              f.paid?.includes('sync') ? () => write(reopenForReview(f, 'sync')) : undefined
+            }
+          />
+        )}
+
+        {tab === 'suspects' && <SuspectsBoardView file={f} />}
       </div>
     </article>
   )
