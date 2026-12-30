@@ -18,9 +18,10 @@ type Props = {
   file: FileState
   write: (f: FileState) => void
   prefs: SettingsState
+  paused: boolean
   home: () => void
 }
-export function CaseDesk({ file: f, write, prefs, home }: Props) {
+export function CaseDesk({ file: f, write, prefs, home, paused }: Props) {
   const [wrong, setWrong] = useState(false)
   const answer = f.heard.at(-1)
   const reply = useRef<HTMLQuoteElement>(null)
@@ -42,7 +43,9 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
     </div>
   )
   if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
-    return <InvestigationDesk file={f} write={write} translation={prefs.translation} />
+    return (
+      <InvestigationDesk file={f} write={write} translation={prefs.translation} paused={paused} />
+    )
   if (f.stage === 'brief')
     return (
       <article className="desk">

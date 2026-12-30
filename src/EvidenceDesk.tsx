@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ChargeEvidence, ReceiptEvidence } from './PaperEvidence'
 import { TessInterview } from './TessInterview'
+import { CameraReview } from './CameraReview'
+import { aligned } from './case/camera'
 import { ArrowRight, Check, Lock, Star } from 'lucide-react'
 import {
   type FileState,
@@ -61,20 +63,6 @@ const actions: Record<
     title: 'Compare street and counter records',
     records: [
       [
-        'Recording review · shared street/counter clock',
-        'Written observations from the fictional recording; video presentation pending.',
-      ],
-      ['12:04 · counter', 'Nestor receives order 013764 and asks for extra broth.'],
-      [
-        '12:08 · street / counter',
-        'Migs drives TVN 642 away. Nestor remains visible at the counter.',
-      ],
-      ['12:16 · counter', 'Nestor leaves with his pink receipt and repair papers.'],
-      [
-        '12:19 · street',
-        'Migs returns, hands the key back through Rudy and leaves. Nestor puts the receipt beneath his purse.',
-      ],
-      [
         'Rudy · follow-up',
         '“Si Migs ang kumuha ng private fare. Ayokong madamay kami.” — Migs took the private fare. I didn’t want us to get in trouble.',
       ],
@@ -109,23 +97,7 @@ const actions: Record<
   },
   sync: {
     title: 'Align the camera clocks',
-    records: [
-      [
-        'Recording review',
-        'Written observations from the fictional recordings; continuous video presentation pending. Street and counter share one clock.',
-      ],
-      ['Pushcart · same event', 'Street 12:20 · Garage 12:24'],
-      ['Bicycle · same event', 'Street 12:23 · Garage 12:27'],
-      [
-        'Garage 12:25 → overlapping street view',
-        'Cora’s face is identified in the passage. The review records uninterrupted coverage as she reaches the jeep, with no other person entering the overlap.',
-      ],
-      [
-        'Street 12:22',
-        'The same person confronts Nestor and takes the papers. The medical report is inconsistent with a simple fall.',
-      ],
-      ['Street 12:24', 'Tess calls for help.'],
-    ],
+    records: [],
     question: 'Which correction aligns both shared events?',
     options: [
       ['plus4', 'Add four minutes to the garage clock'],
@@ -136,9 +108,15 @@ const actions: Record<
   },
 }
 
-type Props = { file: FileState; write: (file: FileState) => void; translation: boolean }
-export function InvestigationDesk({ file: f, write, translation }: Props) {
+type Props = {
+  file: FileState
+  write: (file: FileState) => void
+  translation: boolean
+  paused: boolean
+}
+export function InvestigationDesk({ file: f, write, translation, paused }: Props) {
   const [wrong, setWrong] = useState(false)
+  const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
@@ -147,7 +125,11 @@ export function InvestigationDesk({ file: f, write, translation }: Props) {
     return (
       <article
         className={
-          f.action === 'receipt' || f.action === 'charges' || f.action === 'tess'
+          f.action === 'receipt' ||
+          f.action === 'charges' ||
+          f.action === 'tess' ||
+          f.action === 'street' ||
+          f.action === 'sync'
             ? 'desk exhibit-desk'
             : 'desk compact'
         }
@@ -158,6 +140,9 @@ export function InvestigationDesk({ file: f, write, translation }: Props) {
           {f.action === 'receipt' && <ReceiptEvidence />}
           {f.action === 'charges' && <ChargeEvidence />}
           {f.action === 'tess' && <TessInterview translation={translation} />}
+          {(f.action === 'street' || f.action === 'sync') && (
+            <CameraReview mode={f.action} paused={paused} offset={offset} onOffset={setOffset} />
+          )}
           {(f.action === 'receipt' || f.action === 'tess'
             ? []
             : f.action === 'charges'
@@ -170,21 +155,36 @@ export function InvestigationDesk({ file: f, write, translation }: Props) {
             </blockquote>
           ))}
           <p>{a.question}</p>
-          {a.options.map(([id, label]) => (
+          {f.action === 'sync' ? (
             <button
-              key={id}
-              className="choice row"
+              className="primary"
               onClick={() => {
-                const next = solveAction(f, id)
-                setWrong(next === f)
-                if (next !== f) write(next)
+                if (!aligned(offset)) {
+                  setWrong(true)
+                  return
+                }
+                write(solveAction(f, 'minus4'))
               }}
             >
-              {label}
-              <ArrowRight size={16} />
+              Verify clock alignment <ArrowRight size={16} />
             </button>
-          ))}
-          <p className="fine" role="status">
+          ) : (
+            a.options.map(([id, label]) => (
+              <button
+                key={id}
+                className="choice row"
+                onClick={() => {
+                  const next = solveAction(f, id)
+                  setWrong(next === f)
+                  if (next !== f) write(next)
+                }}
+              >
+                {label}
+                <ArrowRight size={16} />
+              </button>
+            ))
+          )}
+          <p className="fine" role={f.action === 'sync' ? undefined : 'status'} aria-live="polite">
             {wrong ? a.feedback : 'Retries and reviews are free.'}
           </p>
           <button className="quiet" onClick={hub}>

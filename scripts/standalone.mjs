@@ -31,9 +31,20 @@ const html = page
 
 if (
   /\.\/art\/|\.\/assets\/|\.woff2\)|<script[^>]*src=/.test(html) ||
-  !['terminal', 'rudy', 'quiapo', 'cab', 'counter', 'shelf', 'garage', 'office', 'tess'].every(
-    (name) => html.includes(data('art/' + name + '.webp', 'image/webp')),
-  )
+  ![
+    'terminal',
+    'rudy',
+    'quiapo',
+    'cab',
+    'counter',
+    'shelf',
+    'garage',
+    'office',
+    'tess',
+    'streetcam',
+    'countercam',
+    'garagecam',
+  ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
 ) {
   throw new Error('Incomplete offline bundle')
 }

@@ -1259,3 +1259,195 @@ blockquote em {
     aspect-ratio: 16/9;
   }
 }
+
+/* A camera review console with two independently recorded channels. */
+.camera-review {
+  margin: 18px 0 26px;
+  border: 1px solid #435056;
+  background: #0a1014;
+  padding: clamp(10px, 2vw, 18px);
+}
+.camera-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #cbd3d6;
+}
+.camera-top span {
+  color: #aeb9be;
+}
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.camera-figure {
+  min-width: 0;
+  border: 1px solid #343d41;
+  background: #172025;
+  margin: 0;
+}
+.camera-figure figcaption {
+  padding: 9px 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.camera-figure time {
+  font-family: var(--mono);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.camera-figure time small {
+  font-size: 9px;
+  color: #bbc4c6;
+}
+.camera-screen {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #080e11;
+  overflow: hidden;
+}
+.camera-screen img {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+  object-fit: fill;
+  display: block;
+}
+.camera-screen.no-frame {
+  display: grid;
+  place-items: center;
+  font: 12px var(--mono);
+  color: #a5b0b6;
+  text-align: center;
+  padding: 8px;
+}
+.camera-disclaimer {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: #000b;
+  color: #fff;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+.camera-caption {
+  padding: 10px;
+  font-size: 12px;
+  color: #c2cccc;
+  line-height: 1.5;
+}
+.camera-caption strong {
+  color: var(--gold);
+  display: block;
+  margin-top: 7px;
+  font-family: var(--mono);
+}
+.camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.camera-controls .icon,
+.clock-adjust .icon {
+  width: 36px;
+  height: 36px;
+}
+.camera-event-count {
+  font: 12px var(--mono);
+  color: #bfc9cc;
+  margin-left: auto;
+}
+.camera-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.camera-marker {
+  text-align: left;
+  padding: 10px 8px;
+  min-width: 0;
+  border: 1px solid #3d484d;
+  color: #eef1f1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #172025;
+  font-size: 12px;
+}
+.camera-marker[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+.camera-marker small {
+  color: #aeb9be;
+  font: 10px var(--mono);
+}
+.camera-note {
+  margin: 14px 0;
+}
+.clock-tool {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #465258;
+  background: #182227;
+}
+.clock-tool small {
+  display: block;
+  color: #bfc9cc;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.clock-adjust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.clock-adjust output {
+  font: 700 16px var(--mono);
+  min-width: 65px;
+  text-align: center;
+}
+.clock-table {
+  grid-column: 1/-1;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+.clock-table :is(th, td) {
+  border-bottom: 1px solid #3d484d;
+  padding: 8px 5px;
+}
+.clock-table td {
+  font-family: var(--mono);
+}
+.clock-match {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--gold);
+}
+@media (max-width: 600px) {
+  .camera-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .camera-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clock-tool {
+    grid-template-columns: 1fr;
+  }
+  .clock-adjust {
+    justify-content: flex-start;
+  }
+}

@@ -243,7 +243,7 @@ export function App() {
                   </button>
                 </div>
               </header>
-              <CaseDesk file={file} write={write} prefs={prefs} home={toHome} />
+              <CaseDesk file={file} write={write} prefs={prefs} home={toHome} paused={!!panel} />
             </section>
           )}
         </>
