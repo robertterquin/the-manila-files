@@ -277,22 +277,45 @@ export function InvestigationDesk({ file: f, write, translation, paused }: Props
     )
   if (f.stage === 'ending')
     return (
-      <article className="desk compact">
+      <article className="desk ending-desk">
+        <figure className="ending-scene">
+          <img
+            src="./art/ending.webp"
+            alt="Drivers quietly collect Nestor’s notebook at the jeepney terminal at sunrise"
+          />
+          <figcaption>Quiapo · After the investigation</figcaption>
+        </figure>
         <div className="body">
           <div className="label">Case 01 / Closed</div>
           <h2>Huling Biyahe</h2>
           <blockquote>
-            <b>Det. Lia Dizon</b>“May sagot na ang pamilya ni Nestor.” — Nestor’s family finally has
-            an answer.
+            <b>Det. Lia Dizon</b>“May sagot na ang pamilya ni Nestor.”
+            {translation && <em>Nestor’s family finally has an answer.</em>}
           </blockquote>
           <p>
             The case file identifies Cora and the duplicate repair deductions. The unauthorized fare
             is a separate matter. The findings are forwarded for further legal proceedings.
           </p>
-          <p>
+          <section className="closure-findings" aria-label="Filed findings">
+            <h3>Filed findings</h3>
+            <ul>
+              <li>
+                <Check size={16} /> Migs’s departure separated from the later encounter.
+              </li>
+              <li>
+                <Check size={16} /> Camera clocks reconciled and the analyst's identity finding
+                recorded.
+              </li>
+              <li>
+                <Check size={16} /> Duplicate repair charge traced to the signed reconciliation.
+              </li>
+            </ul>
+          </section>
+          <blockquote>
+            <b>Follow-up lead</b>
             As the drivers collect Nestor’s notebook, Lia notices another operator has used the same
             job number. A lead for another case.
-          </p>
+          </blockquote>
           <button className="primary" onClick={hub}>
             Review case file <ArrowRight />
           </button>

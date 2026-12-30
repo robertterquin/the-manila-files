@@ -44,6 +44,7 @@ if (
     'streetcam',
     'countercam',
     'garagecam',
+    'ending',
   ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
 ) {
   throw new Error('Incomplete offline bundle')

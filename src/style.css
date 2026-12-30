@@ -1463,3 +1463,59 @@ blockquote em {
   font-size: 12px;
   font-weight: 500;
 }
+
+.desk.ending-desk {
+  display: block;
+  width: min(92vw, 820px);
+}
+.ending-scene {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+.ending-scene img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.35;
+  object-fit: cover;
+  object-position: 50% 54%;
+}
+.ending-scene figcaption {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 7px 10px;
+  background: #0b1116de;
+  color: #edf0ef;
+  font-size: 12px;
+}
+.closure-findings {
+  padding: 16px;
+  margin: 20px 0;
+  border: 1px solid var(--line);
+  background: #121b20;
+}
+.closure-findings ul {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.closure-findings li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #ccd4d6;
+  font-size: 14px;
+}
+.closure-findings svg {
+  flex-shrink: 0;
+  color: var(--gold);
+  margin-top: 2px;
+}
+@media (max-width: 600px) {
+  .ending-scene img {
+    aspect-ratio: 16/9;
+  }
+}
