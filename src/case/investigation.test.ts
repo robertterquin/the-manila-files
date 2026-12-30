@@ -31,6 +31,15 @@ test('replaying keeps the lead and the best score', () => {
   expect(again.round.found).toHaveLength(0)
   expect(again.unlocked).toBe(true)
 })
+test('an interview reopens on the last reply, including a repeated question', () => {
+  const interview = compare(openLead(clear()), 2)
+  const first = ask(ask(interview, 0), 2)
+  const reread = decode(JSON.stringify(ask(first, 0)))!
+  expect(reread.heard).toEqual([2, 0])
+  expect(ask(reread, 0)).toBe(reread)
+  expect(stars(reread)).toBe(0)
+  expect(reread.matched).toBe(true)
+})
 test('guest progress survives mid-round reload and malformed data fails safely', () => {
   const f = start('Santos')
   const mid = updateRound({ ...f, stage: 'search' }, pick(f.round, 'clock'))

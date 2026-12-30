@@ -227,7 +227,7 @@ export function App() {
               pause={() => setPanel('pause')}
             />
           ) : (
-            <section className="case-view">
+            <section key={file.stage} className="case-view">
               <header className="row bar">
                 <button className="quiet" onClick={toHome}>
                   <ArrowLeft /> Main menu

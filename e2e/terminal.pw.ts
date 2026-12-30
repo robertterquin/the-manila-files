@@ -58,6 +58,13 @@ test('a fresh guest can reopen the terminal, the paid log and the report', async
   await press('Ask about Nestor')
   await press('Ask who kept the log')
   await press('Ask about the jeep')
+  await resume()
+  await expect(page.getByText(/It stayed parked after ten/)).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Ask about the jeep' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.locator('.stars')).toHaveText('0')
   await press('Compare with the log')
   await expect(page.getByRole('heading', { name: 'A contradiction' })).toBeVisible()
   await resume()

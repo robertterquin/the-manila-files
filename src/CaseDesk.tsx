@@ -1,5 +1,5 @@
 import { ArrowRight, Check, ChevronRight, FolderOpen, MapPin, RefreshCw, Star } from 'lucide-react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { type FileState, ask, compare, openLead, questions, replay } from './case/investigation'
 import { bonus, mastery, total } from './case/search'
 import { departures, plate } from './case/terminal'
@@ -13,7 +13,11 @@ type Props = {
 }
 export function CaseDesk({ file: f, write, prefs, home }: Props) {
   const [wrong, setWrong] = useState(false)
-  const [answer, setAnswer] = useState<number | null>(null)
+  const answer = f.heard.at(-1)
+  const reply = useRef<HTMLQuoteElement>(null)
+  useLayoutEffect(() => {
+    if (answer !== undefined) reply.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [answer])
   const { round: r } = f
   const points = total(r)
   const tally = bonus(r)
@@ -126,7 +130,7 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
       </article>
     )
   if (f.stage === 'interview') {
-    const show = answer === null ? null : questions[answer]
+    const show = answer === undefined ? null : questions[answer]
     return (
       <article className="desk interview">
         <div className="photo">
@@ -136,7 +140,7 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
         <div className="body">
           {tag}
           <h2>Rudy Santos</h2>
-          <blockquote aria-live="polite">
+          <blockquote ref={reply} aria-live="polite">
             <b>Dispatcher</b>“
             {show
               ? show.answer.slice(1, -1)
@@ -150,10 +154,8 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
             <button
               className="choice row"
               key={q.ask}
-              onClick={() => {
-                setAnswer(i)
-                write(ask(f, i))
-              }}
+              aria-pressed={answer === i}
+              onClick={() => write(ask(f, i))}
             >
               {q.ask}
               {f.heard.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}

@@ -505,6 +505,13 @@ blockquote em {
   flex: none;
   color: var(--gold);
 }
+.choice[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #ffcb380c;
+}
+.interview blockquote {
+  scroll-margin: 12px;
+}
 .plate {
   display: table;
   color: #231e0a;

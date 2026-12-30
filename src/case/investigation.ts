@@ -62,8 +62,9 @@ export function compare(f: FileState, row: number): FileState {
   return { ...f, matched: true, stage: 'interview' }
 }
 export function ask(f: FileState, index: number): FileState {
-  if (f.stage !== 'interview' || !questions[index] || f.heard.includes(index)) return f
-  return { ...f, heard: [...f.heard, index] }
+  if (f.stage !== 'interview' || !questions[index] || f.heard.at(-1) === index) return f
+  // The last entry is the open reply. Older saves already record first visits in order.
+  return { ...f, heard: [...f.heard.filter((id) => id !== index), index] }
 }
 export const replay = (f: FileState): FileState => ({
   ...f,
