@@ -2793,3 +2793,106 @@ dialog.wide-dialog {
   font-size: 13px;
   color: #e4eaed;
 }
+
+
+/* Phase 5: Account, backup/restore, and cross-device save conflict UI. */
+.account-panel {
+  display: grid;
+  gap: 16px;
+}
+.sync-block {
+  padding: 14px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.sync-block p {
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+.backup-actions {
+  display: grid;
+  gap: 8px;
+}
+.import-label {
+  cursor: pointer;
+  position: relative;
+}
+.import-label input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.cloud-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cloud-note svg {
+  color: var(--gold);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cloud-note strong {
+  display: block;
+  font-size: 14px;
+}
+.cloud-note p {
+  margin: 4px 0 0;
+}
+.cloud-signed p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cloud-signed svg {
+  color: var(--gold);
+}
+.conflict-box {
+  padding: 14px;
+  background: #171e22;
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+}
+.conflict-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.conflict-card {
+  padding: 10px 12px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.conflict-card strong {
+  font-size: 14px;
+}
+.conflict-card small:last-child {
+  color: #9ba8af;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.conflict-actions {
+  display: grid;
+  gap: 6px;
+}
+.sync-status {
+  color: var(--gold) !important;
+  margin: 0 !important;
+}
+@media (max-width: 600px) {
+  .conflict-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

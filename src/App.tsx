@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  Cloud,
   FileSearch,
   FolderOpen,
   Lock,
@@ -27,7 +28,15 @@ import { Title } from './Title'
 import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
 import { ProfileView } from './ProfileView'
+import { AccountPanel } from './AccountPanel'
 import { abandonSearch, start, useCase, stars } from './case/investigation'
+import {
+  fetchAuthUser,
+  loadCloudSession,
+  parseAuthCallbackHash,
+  saveCloudSession,
+  type CloudSession,
+} from './case/cloud'
 import { detectivePortraits, districts, portraitIds, type PortraitId } from './case/cast'
 import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from './audio'
 
@@ -37,6 +46,7 @@ type Panel =
   | 'pause'
   | 'profile'
   | 'medals'
+  | 'account'
   | 'files'
   | 'reset'
   | 'abandon'
@@ -139,7 +149,23 @@ export function App() {
   const [error, setError] = useState('')
   const [draftName, setDraftName] = useState('')
   const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
+  const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
   const inCase = !home && file !== null
+  useEffect(() => {
+    const callback = parseAuthCallbackHash(window.location.hash)
+    if (!callback) return
+    void fetchAuthUser(callback.accessToken, callback.expiresIn).then((resolved) => {
+      if (!resolved) return
+      saveCloudSession(resolved)
+      setCloudSession(resolved)
+      setPanel('account')
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      } catch {
+        /* Ignore history restrictions. */
+      }
+    })
+  }, [])
   const searching = inCase && file.stage === 'search'
   function openPanel(next: Panel) {
     if (next && !panel) pushGuard('panel:' + next)
@@ -242,6 +268,14 @@ export function App() {
   }, [error])
   const controls = (
     <div className="flex gap-2">
+      <button
+        aria-label="Account and save sync"
+        title="Account and save sync"
+        className="icon"
+        onClick={() => openPanel('account')}
+      >
+        <Cloud />
+      </button>
       {file && (
         <button
           aria-label="Profile and medals"
@@ -457,8 +491,20 @@ export function App() {
       )}
       {panel === 'medals' && file && (
         <Sheet title="Detective record &amp; medals" wide close={() => setPanel(null)}>
-          <ProfileView file={file} persistent={persistent} />
+          <ProfileView
+            file={file}
+            persistent={persistent}
+            onOpenAccount={() => setPanel('account')}
+          />
           <button className="primary mt-4" onClick={() => setPanel(null)}>
+            Done
+          </button>
+        </Sheet>
+      )}
+      {panel === 'account' && (
+        <Sheet title="Account &amp; save sync" wide close={() => setPanel(null)}>
+          <AccountPanel session={cloudSession} onSession={setCloudSession} />
+          <button className="quiet mt-3" onClick={() => setPanel(null)}>
             Done
           </button>
         </Sheet>

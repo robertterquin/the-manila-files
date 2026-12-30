@@ -1,4 +1,4 @@
-import { Award, Check, Lock, Shield, Star } from 'lucide-react'
+import { Award, Check, Cloud, Lock, Shield, Star } from 'lucide-react'
 import {
   bonusMastery,
   bonusMeta,
@@ -29,9 +29,11 @@ const nineStages: readonly (
 export function ProfileView({
   file,
   persistent,
+  onOpenAccount,
 }: {
   file: FileState
   persistent: boolean
+  onOpenAccount?: () => void
 }) {
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
@@ -133,9 +135,12 @@ export function ProfileView({
         </ul>
       </section>
 
-      <p className="fine">
-        Optional cloud account linking and cross-device sync are scheduled for Phase 5.
-      </p>
+      {onOpenAccount && (
+        <button type="button" className="choice row" onClick={onOpenAccount}>
+          <span>Manage save backups &amp; optional cloud sync</span>
+          <Cloud size={16} />
+        </button>
+      )}
     </section>
   )
 }
