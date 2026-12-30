@@ -1100,3 +1100,113 @@ blockquote em {
   flex-shrink: 0;
   accent-color: #dfb44c;
 }
+
+/* Legible paper exhibits: values are live text, never baked into generated artwork. */
+.desk.exhibit-desk {
+  display: block;
+  width: min(92vw, 920px);
+}
+.exhibit-desk .body > .choice {
+  max-width: 650px;
+}
+.paper-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+  margin: 20px 0 26px;
+  align-items: stretch;
+}
+.charges-layout {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.paper-exhibit {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.paper-exhibit figcaption {
+  color: #bfc9cc;
+  font-size: 12px;
+  font-weight: 700;
+}
+.receipt-slip,
+.case-paper {
+  flex: 1;
+  padding: 20px 16px;
+  color: #29291f;
+  background: #e5b8b6;
+  font: 13px/1.55 var(--mono);
+  border: 1px solid #ba918d;
+  box-shadow: 2px 4px 10px #0004;
+}
+.case-paper {
+  background: #dfdcd0;
+  border-color: #b7b3a6;
+}
+.receipt-slip header,
+.case-paper header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  gap: 3px;
+  border-bottom: 1px dashed #746f65;
+  padding-bottom: 10px;
+}
+.receipt-slip header strong,
+.case-paper header strong {
+  font: 800 16px/1.25 var(--mono);
+}
+.receipt-slip header span,
+.case-paper header span {
+  font-size: 11px;
+}
+.slip-serial {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #8e716b;
+  padding: 0 0 8px;
+}
+.slip-serial b {
+  font-size: 20px;
+  letter-spacing: 0.07em;
+}
+.receipt-slip dl,
+.case-paper dl {
+  margin: 10px 0;
+}
+.receipt-slip dl div,
+.case-paper dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dotted #9a8d80;
+}
+.receipt-slip dd,
+.case-paper dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 700;
+}
+.case-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.case-paper th,
+.case-paper td {
+  padding: 8px 4px;
+  border-bottom: 1px solid #aaa597;
+}
+.case-paper :is(th, td):last-child {
+  text-align: right;
+}
+.receipt-slip small {
+  display: block;
+  margin-top: 12px;
+  font-size: 11px;
+}

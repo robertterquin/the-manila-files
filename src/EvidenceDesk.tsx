@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChargeEvidence, ReceiptEvidence } from './PaperEvidence'
 import { ArrowRight, Check, Lock, Star } from 'lucide-react'
 import {
   type FileState,
@@ -154,11 +155,22 @@ export function InvestigationDesk({ file: f, write }: Props) {
   if (f.stage === 'action' && f.action) {
     const a = actions[f.action]
     return (
-      <article className="desk compact">
+      <article
+        className={
+          f.action === 'receipt' || f.action === 'charges' ? 'desk exhibit-desk' : 'desk compact'
+        }
+      >
         <div className="body">
           <div className="label">Case 01 / Evidence review</div>
           <h2>{a.title}</h2>
-          {a.records.map(([title, value]) => (
+          {f.action === 'receipt' && <ReceiptEvidence />}
+          {f.action === 'charges' && <ChargeEvidence />}
+          {(f.action === 'receipt'
+            ? []
+            : f.action === 'charges'
+              ? a.records.slice(-1)
+              : a.records
+          ).map(([title, value]) => (
             <blockquote key={title}>
               <b>{title}</b>
               {value}
