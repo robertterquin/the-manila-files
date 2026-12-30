@@ -2461,3 +2461,52 @@ blockquote em {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Phase 4: Stage 09 Time Attack and Relaxed mode. */
+.mode-cards {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.mode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mode-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+.mode-info small {
+  color: #b8c3ca;
+  font-weight: 500;
+  font-size: 12px;
+}
+.ta-stage {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #080d11;
+}
+.ta-tray {
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+.ta-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+.ta-pill {
+  padding: 6px 12px;
+  background: #142028;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
