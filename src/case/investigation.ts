@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { mastery, newRound, total, type Round } from './search'
-import { items, first, departures, plate } from './terminal'
+import { sceneItems, sceneFirst, scenes, type Scene, departures, plate } from './terminal'
 
 export const questions = [
   {
@@ -23,7 +23,18 @@ export const questions = [
   },
 ] as const
 
-const stages = ['brief', 'search', 'results', 'log', 'interview', 'report'] as const
+const stages = [
+  'brief',
+  'search',
+  'results',
+  'log',
+  'interview',
+  'report',
+  'hub',
+  'action',
+  'accuse',
+  'ending',
+] as const
 export type Stage = (typeof stages)[number]
 export type FileState = {
   name: string
@@ -34,6 +45,12 @@ export type FileState = {
   unlocked: boolean
   heard: number[]
   matched: boolean
+  scene?: Scene
+  sceneScores?: Partial<Record<Scene, number>>
+  sceneBest?: Partial<Record<Scene, number>>
+  paid?: ActionId[]
+  solved?: ActionId[]
+  action?: ActionId
 }
 
 export const start = (name: string): FileState => ({
@@ -46,15 +63,94 @@ export const start = (name: string): FileState => ({
   heard: [],
   matched: false,
 })
-export const stars = (f: FileState) => mastery(f.score) - Number(f.unlocked)
+export const actionIds = ['receipt', 'tess', 'street', 'charges', 'sync'] as const
+export type ActionId = (typeof actionIds)[number]
+export const actionScene: Record<ActionId, Scene> = {
+  receipt: 'cab',
+  tess: 'counter',
+  street: 'shelf',
+  charges: 'office',
+  sync: 'office',
+}
+export const scoreFor = (f: FileState, scene: Scene = f.scene ?? 'terminal') =>
+  scene === 'terminal' ? f.score : (f.sceneScores?.[scene] ?? 0)
+export const stars = (f: FileState) =>
+  scenes.reduce((sum, scene) => sum + mastery(scoreFor(f, scene)), 0) -
+  Number(f.unlocked) -
+  (f.paid?.length ?? 0)
+export const rudyDone = (f: FileState) => f.matched && f.heard.includes(2)
+export const isSolved = (f: FileState, action: ActionId) => !!f.solved?.includes(action)
+export function available(f: FileState, scene: Scene): boolean {
+  switch (scene) {
+    case 'terminal':
+      return true
+    case 'cab':
+      return f.score > 0
+    case 'counter':
+      return rudyDone(f) && isSolved(f, 'receipt')
+    case 'shelf':
+      return scoreFor(f, 'counter') > 0
+    case 'garage':
+      return isSolved(f, 'tess') && isSolved(f, 'street')
+    case 'office':
+      return scoreFor(f, 'garage') > 0
+  }
+}
+export const canAccuse = (f: FileState) => rudyDone(f) && actionIds.every((id) => isSolved(f, id))
+export function visit(f: FileState, scene: Scene): FileState {
+  if (!available(f, scene) || !['hub', 'results', 'report'].includes(f.stage)) return f
+  return {
+    ...f,
+    scene,
+    stage: 'search',
+    round: newRound(scoreFor(f, scene) > 0, Math.random, scene),
+  }
+}
+export function openAction(f: FileState, action: ActionId): FileState {
+  if (f.stage !== 'hub' || !scoreFor(f, actionScene[action])) return f
+  const paid = f.paid ?? []
+  if (!paid.includes(action) && stars(f) < 1) return f
+  return { ...f, stage: 'action', action, paid: paid.includes(action) ? paid : [...paid, action] }
+}
+export function solveAction(f: FileState, answer: string): FileState {
+  if (f.stage !== 'action' || !f.action || answer !== correctAnswers[f.action]) return f
+  return { ...f, stage: 'hub', solved: [...new Set([...(f.solved ?? []), f.action])] }
+}
+const correctAnswers: Record<ActionId, string> = {
+  receipt: 'serial',
+  tess: 'broth',
+  street: 'migs',
+  charges: 'duplicate',
+  sync: 'minus4',
+}
+export function accuse(f: FileState, suspect: string, findings: string[]): FileState {
+  if (
+    f.stage !== 'accuse' ||
+    !canAccuse(f) ||
+    suspect !== 'cora' ||
+    !['fare', 'identity', 'motive'].every((id) => findings.includes(id))
+  )
+    return f
+  return { ...f, stage: 'ending' }
+}
 export function updateRound(f: FileState, round: Round): FileState {
   if (f.stage !== 'search' || !f.round.queue.length) return f
   if (round.queue.length) return { ...f, round }
   const result = total(round)
+  const scene = f.scene ?? 'terminal'
+  if (scene !== 'terminal')
+    return {
+      ...f,
+      stage: 'results',
+      round,
+      sceneScores: { ...f.sceneScores, [scene]: scoreFor(f, scene) + result },
+      sceneBest: { ...f.sceneBest, [scene]: Math.max(result, f.sceneBest?.[scene] ?? 0) },
+    }
   return { ...f, stage: 'results', round, score: f.score + result, best: Math.max(result, f.best) }
 }
 export function openLead(f: FileState): FileState {
-  if (f.stage !== 'results' || (!f.unlocked && stars(f) < 1)) return f
+  if (!['results', 'hub'].includes(f.stage) || f.score <= 0 || (!f.unlocked && stars(f) < 1))
+    return f
   return { ...f, unlocked: true, stage: f.matched ? 'interview' : 'log' }
 }
 export function compare(f: FileState, row: number): FileState {
@@ -69,7 +165,7 @@ export function ask(f: FileState, index: number): FileState {
 export const replay = (f: FileState): FileState => ({
   ...f,
   stage: 'search',
-  round: newRound(true),
+  round: newRound(true, Math.random, f.scene ?? 'terminal'),
 })
 export const saveKey = 'manila-files:pilot:v1'
 
@@ -92,6 +188,31 @@ export function decode(raw: string | null): FileState | null {
       !Array.isArray(f.heard)
     )
       return null
+    const scene = f.scene ?? 'terminal'
+    if (!scenes.includes(scene)) return null
+    const first = sceneFirst(scene),
+      items = sceneItems(scene)
+    for (const map of [f.sceneScores, f.sceneBest]) {
+      if (
+        map &&
+        Object.entries(map).some(
+          ([key, value]) => !scenes.includes(key as Scene) || !Number.isFinite(value) || value < 0,
+        )
+      )
+        return null
+    }
+    for (const list of [f.paid, f.solved]) {
+      if (
+        list !== undefined &&
+        (!Array.isArray(list) ||
+          new Set(list).size !== list.length ||
+          list.some((id) => !actionIds.includes(id)))
+      )
+        return null
+    }
+    if (f.solved?.some((id) => !f.paid?.includes(id))) return null
+    if (f.stage === 'action' && (!f.action || !f.paid?.includes(f.action))) return null
+    if (['accuse', 'ending'].includes(f.stage) && !canAccuse(f)) return null
     const all = [...r.queue, ...r.found]
     if (
       all.length !== first.length ||

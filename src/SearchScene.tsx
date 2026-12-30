@@ -12,7 +12,16 @@ import {
 import type { SettingsState } from './App'
 import { useCase, updateRound, type FileState } from './case/investigation'
 import { advance, pick, hint } from './case/search'
-import { first, hitTest, center, targets, height, width, type Target } from './case/terminal'
+import {
+  sceneNames,
+  photos,
+  hitTest,
+  center,
+  targets,
+  height,
+  width,
+  type Target,
+} from './case/terminal'
 import { sound } from './audio'
 
 type Props = {
@@ -24,9 +33,7 @@ type Props = {
 }
 type Flash = { x: number; y: number; value: string; kind: string }
 
-const terminalPhoto = './art/terminal.webp'
-
-function Detail({ id, local }: { id: Target; local: boolean }) {
+function Detail({ id, local, photo }: { id: Target; local: boolean; photo: string }) {
   const [english, filipino, [left, top, right, bottom]] = targets[id]
   const w = right - left,
     h = bottom - top
@@ -42,7 +49,7 @@ function Detail({ id, local }: { id: Target; local: boolean }) {
         viewBox={[x, y, cropWidth, cropHeight].join(' ')}
         style={{ aspectRatio: cropWidth / cropHeight }}
       >
-        <image href={terminalPhoto} width={width} height={height} />
+        <image href={photo} width={width} height={height} />
       </svg>
       <div>
         <b>{local ? filipino : english}</b>
@@ -111,6 +118,8 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [flash, setFlash] = useState<Flash | null>(null)
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
+  const scene = file.scene ?? 'terminal'
+  const photo = photos[scene]
   const r = file.round
   const active = r.queue.slice(0, 4)
   const locked = r.elapsed < r.frozenUntil
@@ -208,7 +217,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       <header className="row bar">
         <div>
           <small className="label">Case 01 · Quiapo</small>
-          <h2>Terminal</h2>
+          <h2>{sceneNames[scene]}</h2>
         </div>
         <div className="row stats">
           <span>
@@ -245,11 +254,11 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
               }}
             >
               <img
-                alt="Quiapo terminal with a jeepney beside the dispatcher’s booth"
+                alt={sceneNames[scene] + ' search photograph'}
                 draggable={false}
                 onLoad={() => setReady(true)}
                 ref={image}
-                src={terminalPhoto}
+                src={photo}
                 onPointerDown={(e) => {
                   if (!e.isPrimary || e.button !== 0) return
                   setLabel(null)
@@ -330,7 +339,9 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             {flash.value}
           </span>
         )}
-        {label && ready && !locked && !paused && <Detail id={label} local={prefs.local} />}
+        {label && ready && !locked && !paused && (
+          <Detail id={label} local={prefs.local} photo={photo} />
+        )}
         {(locked || !ready) && (
           <div className="notice" role="status">
             {!ready
@@ -342,7 +353,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       <footer className="tray">
         <span className="count">
           <ScanSearch />
-          {r.found.length} / {first.length}
+          {r.found.length} / {r.found.length + r.queue.length}
         </span>
         <div className="objects" aria-live="polite">
           {active.map((id) => (

@@ -1,8 +1,9 @@
+import { locationTargets } from './locations'
 // Bounds refer to the original photograph. Rendering and hit detection share this frame.
 export const width = 1672
 export const height = 941
 export type Box = readonly [left: number, top: number, right: number, bottom: number]
-export const targets = {
+const terminalTargets = {
   umbrella: ['Umbrella', 'Payong', [539, 425, 663, 878]],
   clock: ['Wall clock', 'Orasan', [1417, 39, 1621, 250]],
   plate: ['License plate', 'Plaka', [146, 532, 264, 577]],
@@ -23,8 +24,9 @@ export const targets = {
   pen: ['Blue pen', 'Bolpen', [1435, 645, 1453, 723]],
 } as const satisfies Record<string, readonly [string, string, Box]>
 
+export const targets = { ...terminalTargets, ...locationTargets }
 export type Target = keyof typeof targets
-export const items = Object.keys(targets) as Target[]
+export const items = Object.keys(terminalTargets) as Target[]
 export const first: readonly Target[] = [
   'umbrella',
   'clock',
@@ -72,4 +74,32 @@ export function hitTest(
     }
   }
   return best
+}
+
+export const scenes = ['terminal', 'cab', 'counter', 'shelf', 'garage', 'office'] as const
+export type Scene = (typeof scenes)[number]
+export const sceneNames: Record<Scene, string> = {
+  terminal: 'Terminal',
+  cab: 'Driver’s cab',
+  counter: 'Pares counter',
+  shelf: 'Cashier’s shelf',
+  garage: 'Repair bay',
+  office: 'Garage office',
+}
+export function sceneItems(scene: Scene): Target[] {
+  return scene === 'terminal'
+    ? items
+    : (Object.keys(locationTargets) as Target[]).filter((id) => id.startsWith(scene))
+}
+export function sceneFirst(scene: Scene): readonly Target[] {
+  return scene === 'terminal' ? first : sceneItems(scene).slice(0, 9)
+}
+// Literal paths also resolve in the offline HTML bundle.
+export const photos: Record<Scene, string> = {
+  terminal: './art/terminal.webp',
+  cab: './art/cab.webp',
+  counter: './art/counter.webp',
+  shelf: './art/shelf.webp',
+  garage: './art/garage.webp',
+  office: './art/office.webp',
 }

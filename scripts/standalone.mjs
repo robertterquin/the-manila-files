@@ -14,9 +14,7 @@ const cssPath = page.match(/rel="stylesheet"[^>]*href="\.\/([^"]+)"/)?.[1]
 if (!jsPath || !cssPath) throw new Error('Expected one script and one stylesheet from Vite')
 
 const script = read(jsPath)
-  .replaceAll(/\.\/art\/(rudy|terminal)\.webp/g, (_, name) =>
-    data('art/' + name + '.webp', 'image/webp'),
-  )
+  .replaceAll(/\.\/art\/([a-z]+)\.webp/g, (_, name) => data('art/' + name + '.webp', 'image/webp'))
   .replaceAll(/<\/script/gi, '<\\/script')
 const css = read(cssPath)
   .replaceAll(
@@ -33,7 +31,7 @@ const html = page
 
 if (
   /\.\/art\/|\.\/assets\/|\.woff2\)|<script[^>]*src=/.test(html) ||
-  !['terminal', 'rudy', 'quiapo'].every((name) =>
+  !['terminal', 'rudy', 'quiapo', 'cab', 'counter', 'shelf', 'garage', 'office'].every((name) =>
     html.includes(data('art/' + name + '.webp', 'image/webp')),
   )
 ) {

@@ -1,8 +1,17 @@
 import { ArrowRight, Check, ChevronRight, FolderOpen, MapPin, RefreshCw, Star } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { type FileState, ask, compare, openLead, questions, replay } from './case/investigation'
+import {
+  type FileState,
+  ask,
+  compare,
+  openLead,
+  questions,
+  replay,
+  scoreFor,
+} from './case/investigation'
 import { bonus, mastery, total } from './case/search'
-import { departures, plate } from './case/terminal'
+import { departures, plate, sceneNames } from './case/terminal'
+import { InvestigationDesk } from './EvidenceDesk'
 import type { SettingsState } from './App'
 
 type Props = {
@@ -21,7 +30,10 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
   const { round: r } = f
   const points = total(r)
   const tally = bonus(r)
-  const gained = mastery(f.score) - mastery(f.score - points)
+  const score = scoreFor(f)
+  const gained = mastery(score) - mastery(score - points)
+  const terminal = !f.scene || f.scene === 'terminal'
+  const board = () => write({ ...f, stage: 'hub' })
   const playAgain = () => write(replay(f))
   const tag = (
     <div className="label flex items-center gap-2">
@@ -29,6 +41,8 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
       Case 01 &nbsp; / &nbsp; Huling Biyahe
     </div>
   )
+  if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
+    return <InvestigationDesk file={f} write={write} />
   if (f.stage === 'brief')
     return (
       <article className="desk">
@@ -61,9 +75,9 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
         <div className="body">
           {tag}
           <h2>Scene searched</h2>
-          <div className="medals" aria-label={mastery(f.score) + ' mastery stars'}>
+          <div className="medals" aria-label={mastery(score) + ' mastery stars'}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} className={mastery(f.score) >= n ? 'lit' : ''} />
+              <Star key={n} className={mastery(score) >= n ? 'lit' : ''} />
             ))}
           </div>
           <div className="points">
@@ -75,18 +89,25 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
           </p>
           <p>
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
-            {f.unlocked
-              ? 'The dispatch log is already in your case file.'
-              : 'Plate and dispatch log collected. Spend one star to check Rudy’s account.'}
+            {!terminal
+              ? sceneNames[f.scene!] + ' evidence collected.'
+              : f.unlocked
+                ? 'The dispatch log is already in your case file.'
+                : 'Plate and dispatch log collected. Spend one star to check Rudy’s account.'}
           </p>
-          <button className="primary" onClick={() => write(openLead(f))}>
-            {f.matched ? 'Review interview' : f.unlocked ? 'Review log' : 'Examine log'}
-            {!f.unlocked && (
-              <span className="ml-auto flex gap-1">
-                1 <Star fill="currentColor" />
-              </span>
-            )}
-            <ArrowRight />
+          {terminal && (
+            <button className="primary" onClick={() => write(openLead(f))}>
+              {f.matched ? 'Review interview' : f.unlocked ? 'Review log' : 'Examine log'}
+              {!f.unlocked && (
+                <span className="ml-auto flex gap-1">
+                  1 <Star fill="currentColor" />
+                </span>
+              )}
+              <ArrowRight />
+            </button>
+          )}
+          <button className={terminal ? 'quiet' : 'primary'} onClick={board}>
+            Investigation board <ArrowRight />
           </button>
           <button className="quiet" onClick={playAgain}>
             <RefreshCw /> Replay search
@@ -186,8 +207,10 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
           The record contradicts Rudy, but it can’t tell us who was driving. The next lead is inside
           the cab.
         </p>
-        <div className="label !mb-4">End of pilot · Terminal</div>
-        <button className="primary" onClick={home}>
+        <button className="primary" onClick={board}>
+          Continue investigation <ArrowRight />
+        </button>
+        <button className="quiet" onClick={home}>
           <FolderOpen />
           Return to menu
         </button>

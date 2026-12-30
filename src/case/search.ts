@@ -1,4 +1,4 @@
-import { first, items, type Target } from './terminal'
+import { sceneFirst, sceneItems, type Scene, type Target } from './terminal'
 
 export type Round = {
   queue: Target[]
@@ -14,10 +14,10 @@ export type Round = {
   hintsSpent: number
 }
 
-export function newRound(replay = false, rng = Math.random): Round {
-  const queue = [...first]
+export function newRound(replay = false, rng = Math.random, scene: Scene = 'terminal'): Round {
+  const queue = [...sceneFirst(scene)]
   if (replay) {
-    const pool = [...items]
+    const pool = [...sceneItems(scene)]
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1))
       ;[pool[j], pool[i]] = [pool[i], pool[j]]

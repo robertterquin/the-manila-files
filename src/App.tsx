@@ -283,11 +283,13 @@ export function App() {
               <small>Case 01 · Quiapo</small>
               <strong>Huling Biyahe</strong>
               <em>
-                {file?.stage === 'report'
-                  ? 'Interview complete'
-                  : file
-                    ? 'In progress'
-                    : 'Open case'}
+                {file?.stage === 'ending'
+                  ? 'Case closed'
+                  : file?.stage === 'report'
+                    ? 'Interview complete'
+                    : file
+                      ? 'In progress'
+                      : 'Open case'}
               </em>
             </span>
             <ChevronRight />

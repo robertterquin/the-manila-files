@@ -1039,3 +1039,63 @@ blockquote em {
     animation: none !important;
   }
 }
+
+/* Case board: photographic location cards and compact evidence controls. */
+.case-board {
+  width: min(100%, 1050px);
+}
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 244px), 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.location-card {
+  min-width: 0;
+  border: 1px solid #384044;
+  background: #171c1f;
+}
+.location-card > img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.location-info {
+  padding: 0.85rem;
+}
+.location-info h3 {
+  margin: 0.25rem 0 0.7rem;
+  font-weight: 700;
+}
+.location-info .choice {
+  width: 100%;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.location-info .choice span {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.location-info .choice svg {
+  flex-shrink: 0;
+}
+.findings {
+  border: 1px solid #384044;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.findings label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  margin: 0.6rem 0;
+}
+.findings input {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  accent-color: #dfb44c;
+}
