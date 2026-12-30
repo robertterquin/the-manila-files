@@ -1210,3 +1210,52 @@ blockquote em {
   margin-top: 12px;
   font-size: 11px;
 }
+
+.witness-exhibit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 22px 0;
+}
+.witness-exhibit figure {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.witness-exhibit img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 5/4;
+  object-fit: cover;
+  object-position: 35% center;
+}
+.witness-exhibit figcaption {
+  padding: 12px 15px;
+  background: #0d151b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.witness-exhibit figcaption span {
+  color: #b8c3ca;
+  font-size: 13px;
+}
+.witness-replies blockquote:first-child {
+  min-height: 110px;
+  margin-top: 0;
+}
+.witness-replies .choice {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .witness-exhibit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .witness-exhibit img {
+    aspect-ratio: 16/9;
+  }
+}

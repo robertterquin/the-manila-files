@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChargeEvidence, ReceiptEvidence } from './PaperEvidence'
+import { TessInterview } from './TessInterview'
 import { ArrowRight, Check, Lock, Star } from 'lucide-react'
 import {
   type FileState,
@@ -47,18 +48,7 @@ const actions: Record<
   },
   tess: {
     title: 'Interview Tess',
-    records: [
-      ['“May kasama ba si Nestor?”', '“Mag-isa siyang kumain.” — He ate alone.'],
-      [
-        '“Anong oras?”',
-        '“Bandang hatinggabi. Hindi ko naorasan.” — Around midnight; I didn’t check the time.',
-      ],
-      [
-        '“Ano ang inorder niya?”',
-        '“Pares at inumin, tapos humingi pa siya ng sabaw.” — Pares and a drink, then he asked for extra broth.',
-      ],
-      ['Till record 013764', 'Pares + drink · ₱80. The order matches the recovered slip.'],
-    ],
+    records: [],
     question: 'Which detail can be checked against the recording to identify the diner?',
     options: [
       ['clock', 'Tess remembers the exact minute'],
@@ -146,8 +136,8 @@ const actions: Record<
   },
 }
 
-type Props = { file: FileState; write: (file: FileState) => void }
-export function InvestigationDesk({ file: f, write }: Props) {
+type Props = { file: FileState; write: (file: FileState) => void; translation: boolean }
+export function InvestigationDesk({ file: f, write, translation }: Props) {
   const [wrong, setWrong] = useState(false)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
@@ -157,7 +147,9 @@ export function InvestigationDesk({ file: f, write }: Props) {
     return (
       <article
         className={
-          f.action === 'receipt' || f.action === 'charges' ? 'desk exhibit-desk' : 'desk compact'
+          f.action === 'receipt' || f.action === 'charges' || f.action === 'tess'
+            ? 'desk exhibit-desk'
+            : 'desk compact'
         }
       >
         <div className="body">
@@ -165,7 +157,8 @@ export function InvestigationDesk({ file: f, write }: Props) {
           <h2>{a.title}</h2>
           {f.action === 'receipt' && <ReceiptEvidence />}
           {f.action === 'charges' && <ChargeEvidence />}
-          {(f.action === 'receipt'
+          {f.action === 'tess' && <TessInterview translation={translation} />}
+          {(f.action === 'receipt' || f.action === 'tess'
             ? []
             : f.action === 'charges'
               ? a.records.slice(-1)

@@ -42,7 +42,7 @@ export function CaseDesk({ file: f, write, prefs, home }: Props) {
     </div>
   )
   if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
-    return <InvestigationDesk file={f} write={write} />
+    return <InvestigationDesk file={f} write={write} translation={prefs.translation} />
   if (f.stage === 'brief')
     return (
       <article className="desk">
