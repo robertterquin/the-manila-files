@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { mastery, newRound, total, type Round } from './search'
 import { sceneItems, sceneFirst, scenes, type Scene, departures, plate } from './terminal'
 import { portraitIds, type PortraitId } from './cast'
+import { bonusIds, bonusMeta, type BonusId } from './bonus'
 
 export const questions = [
   {
@@ -38,6 +39,7 @@ const stages = [
   'report',
   'hub',
   'action',
+  'bonus',
   'accuse',
   'ending',
 ] as const
@@ -55,6 +57,9 @@ export type FileState = {
   scene?: Scene
   sceneScores?: Partial<Record<Scene, number>>
   sceneBest?: Partial<Record<Scene, number>>
+  bonusScores?: Partial<Record<BonusId, number>>
+  bonusBest?: Partial<Record<BonusId, number>>
+  bonusStage?: BonusId
   paid?: ActionId[]
   solved?: ActionId[]
   action?: ActionId
@@ -91,10 +96,27 @@ export const actionScene: Record<ActionId, Scene> = {
 }
 export const scoreFor = (f: FileState, scene: Scene = f.scene ?? 'terminal') =>
   scene === 'terminal' ? f.score : (f.sceneScores?.[scene] ?? 0)
+export const bonusScoreFor = (f: FileState, id: BonusId) => f.bonusScores?.[id] ?? 0
+export const earnedStars = (f: FileState) =>
+  scenes.reduce((sum, scene) => sum + mastery(scoreFor(f, scene)), 0) +
+  bonusIds.reduce((sum, id) => sum + mastery(bonusScoreFor(f, id)), 0)
 export const stars = (f: FileState) =>
-  scenes.reduce((sum, scene) => sum + mastery(scoreFor(f, scene)), 0) -
-  Number(f.unlocked) -
-  (f.paid?.length ?? 0)
+  earnedStars(f) - Number(f.unlocked) - (f.paid?.length ?? 0)
+export const bonusAvailable = (f: FileState, id: BonusId) =>
+  bonusMeta[id].requires.every((scene) => scoreFor(f, scene) > 0)
+export function openBonus(f: FileState, id: BonusId): FileState {
+  if (f.stage !== 'hub' || !bonusAvailable(f, id)) return f
+  return { ...f, stage: 'bonus', bonusStage: id }
+}
+export function recordBonusScore(f: FileState, id: BonusId, points: number): FileState {
+  if (f.stage !== 'bonus' || f.bonusStage !== id || !Number.isFinite(points) || points <= 0)
+    return f
+  return {
+    ...f,
+    bonusScores: { ...f.bonusScores, [id]: bonusScoreFor(f, id) + points },
+    bonusBest: { ...f.bonusBest, [id]: Math.max(points, f.bonusBest?.[id] ?? 0) },
+  }
+}
 export const rudyDone = (f: FileState) => f.matched && f.heard.includes(2)
 export const isSolved = (f: FileState, action: ActionId) => !!f.solved?.includes(action)
 export function available(f: FileState, scene: Scene): boolean {
@@ -315,6 +337,18 @@ export function decode(raw: string | null): FileState | null {
       )
         return null
     }
+    for (const map of [f.bonusScores, f.bonusBest]) {
+      if (
+        map &&
+        Object.entries(map).some(
+          ([key, value]) =>
+            !bonusIds.includes(key as BonusId) || !Number.isFinite(value) || value < 0,
+        )
+      )
+        return null
+    }
+    if (f.bonusStage !== undefined && !bonusIds.includes(f.bonusStage)) return null
+    if (f.stage === 'bonus' && (!f.bonusStage || !bonusAvailable(f, f.bonusStage))) return null
     for (const list of [f.paid, f.solved]) {
       if (
         list !== undefined &&
