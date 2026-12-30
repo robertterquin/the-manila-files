@@ -254,7 +254,11 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
               }}
             >
               <img
-                alt={sceneNames[scene] + ' search photograph'}
+                alt={
+                  scene === 'terminal'
+                    ? 'Quiapo terminal with a jeepney beside the dispatcher’s booth'
+                    : sceneNames[scene] + ' search photograph'
+                }
                 draggable={false}
                 onLoad={() => setReady(true)}
                 ref={image}
