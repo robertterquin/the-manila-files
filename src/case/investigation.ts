@@ -3,6 +3,14 @@ import { mastery, newRound, total, type Round } from './search'
 import { sceneItems, sceneFirst, scenes, type Scene, departures, plate } from './terminal'
 import { portraitIds, type PortraitId } from './cast'
 import { bonusIds, bonusMeta, type BonusId } from './bonus'
+import {
+  createEnvelope,
+  envelopeKey,
+  idbRead,
+  idbWrite,
+  parseEnvelope,
+  type SaveEnvelope,
+} from './storage'
 
 export const questions = [
   {
@@ -401,29 +409,74 @@ export function decode(raw: string | null): FileState | null {
 
 type Store = {
   file: FileState | null
+  envelope: SaveEnvelope | null
   persistent: boolean
   write: (file: FileState | null, save?: boolean) => void
+  replaceEnvelope: (envelope: SaveEnvelope | null) => void
 }
 function restore() {
   try {
-    return { file: decode(window.localStorage.getItem(saveKey)), persistent: true }
+    const file = decode(window.localStorage.getItem(saveKey))
+    const meta = parseEnvelope(window.localStorage.getItem(envelopeKey))
+    const envelope = file
+      ? meta && JSON.stringify(meta.file) === JSON.stringify(file)
+        ? meta
+        : createEnvelope(file, meta?.revision ?? 0)
+      : null
+    return { file, envelope, persistent: true }
   } catch {
-    return { file: null, persistent: false }
+    return { file: null, envelope: null, persistent: false }
   }
 }
-export const useCase = create<Store>((set) => ({
+export const useCase = create<Store>((set, get) => ({
   ...restore(),
   write(file, save = true) {
     if (!save) {
       set({ file })
       return
     }
+    const prevRev = get().envelope?.revision ?? 0
+    const nextEnv = file ? createEnvelope(file, prevRev) : null
     try {
-      if (file) window.localStorage.setItem(saveKey, JSON.stringify(file))
-      else window.localStorage.removeItem(saveKey)
-      set({ file, persistent: true })
+      if (file && nextEnv) {
+        window.localStorage.setItem(saveKey, JSON.stringify(file))
+        window.localStorage.setItem(envelopeKey, JSON.stringify(nextEnv))
+      } else {
+        window.localStorage.removeItem(saveKey)
+        window.localStorage.removeItem(envelopeKey)
+      }
+      void idbWrite(nextEnv)
+      set({ file, envelope: nextEnv, persistent: true })
     } catch {
-      set({ file, persistent: false })
+      void idbWrite(nextEnv)
+      set({ file, envelope: nextEnv, persistent: false })
+    }
+  },
+  replaceEnvelope(envelope) {
+    const file = envelope ? envelope.file : null
+    try {
+      if (file && envelope) {
+        window.localStorage.setItem(saveKey, JSON.stringify(file))
+        window.localStorage.setItem(envelopeKey, JSON.stringify(envelope))
+      } else {
+        window.localStorage.removeItem(saveKey)
+        window.localStorage.removeItem(envelopeKey)
+      }
+      void idbWrite(envelope)
+      set({ file, envelope, persistent: true })
+    } catch {
+      void idbWrite(envelope)
+      set({ file, envelope, persistent: false })
     }
   },
 }))
+
+// Recover from IndexedDB if localStorage was cleared while IDB retained a valid save.
+if (typeof window !== 'undefined') {
+  void idbRead().then((fromIdb) => {
+    const current = useCase.getState()
+    if (!current.file && fromIdb) {
+      current.replaceEnvelope(fromIdb)
+    }
+  })
+}
