@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { mastery, newRound, total, type Round } from './search'
 import { sceneItems, sceneFirst, scenes, type Scene, departures, plate } from './terminal'
+import { portraitIds, type PortraitId } from './cast'
 
 export const questions = [
   {
@@ -22,6 +23,11 @@ export const questions = [
     translation: 'It stayed parked after ten. Nestor’s jeep didn’t make another trip.',
   },
 ] as const
+
+export const tessRoutes = ['who', 'slip', 'when'] as const
+export type TessRoute = (typeof tessRoutes)[number]
+export const tessTones = ['respectful', 'pressed'] as const
+export type TessTone = (typeof tessTones)[number]
 
 const stages = [
   'brief',
@@ -45,6 +51,7 @@ export type FileState = {
   unlocked: boolean
   heard: number[]
   matched: boolean
+  portrait?: PortraitId
   scene?: Scene
   sceneScores?: Partial<Record<Scene, number>>
   sceneBest?: Partial<Record<Scene, number>>
@@ -52,9 +59,17 @@ export type FileState = {
   solved?: ActionId[]
   action?: ActionId
   closed?: boolean
+  tessRoute?: TessRoute
+  tessTone?: TessTone
+  tessHeard?: number[]
+  migsHeard?: number[]
+  garageHeard?: string[]
+  pinned?: string[]
+  labReviewed?: boolean
+  epilogueStep?: number
 }
 
-export const start = (name: string): FileState => ({
+export const start = (name: string, portrait?: PortraitId): FileState => ({
   name: name.trim().slice(0, 24) || 'Cruz',
   stage: 'brief',
   round: newRound(),
@@ -63,6 +78,7 @@ export const start = (name: string): FileState => ({
   unlocked: false,
   heard: [],
   matched: false,
+  ...(portrait ? { portrait } : {}),
 })
 export const actionIds = ['receipt', 'tess', 'street', 'charges', 'sync'] as const
 export type ActionId = (typeof actionIds)[number]
@@ -164,6 +180,63 @@ export function ask(f: FileState, index: number): FileState {
   // The last entry is the open reply. Older saves already record first visits in order.
   return { ...f, heard: [...f.heard.filter((id) => id !== index), index] }
 }
+export function setTessInterview(
+  f: FileState,
+  update: { route?: TessRoute; tone?: TessTone; heard?: number },
+): FileState {
+  const nextHeard =
+    update.heard !== undefined && !(f.tessHeard ?? []).includes(update.heard)
+      ? [...(f.tessHeard ?? []), update.heard]
+      : f.tessHeard
+  return {
+    ...f,
+    ...(update.route && !f.tessRoute ? { tessRoute: update.route } : {}),
+    ...(update.tone ? { tessTone: update.tone } : {}),
+    ...(nextHeard ? { tessHeard: nextHeard } : {}),
+  }
+}
+export function askMigs(f: FileState, index: number): FileState {
+  if (index < 0 || index > 3) return f
+  const old = f.migsHeard ?? []
+  if (old.at(-1) === index) return f
+  return { ...f, migsHeard: [...old.filter((id) => id !== index), index] }
+}
+export function askGarage(f: FileState, id: string): FileState {
+  const allowed = ['ben-job', 'ben-copy', 'luz-dispute', 'luz-access']
+  if (!allowed.includes(id)) return f
+  const old = f.garageHeard ?? []
+  if (old.at(-1) === id) return f
+  return { ...f, garageHeard: [...old.filter((x) => x !== id), id] }
+}
+export function togglePin(f: FileState, id: string): FileState {
+  const old = f.pinned ?? []
+  const next = old.includes(id) ? old.filter((x) => x !== id) : [...old, id]
+  return { ...f, pinned: next }
+}
+export function markLabReviewed(f: FileState): FileState {
+  if (!isSolved(f, 'sync') || f.labReviewed) return f
+  return { ...f, labReviewed: true }
+}
+export function setEpilogueStep(f: FileState, step: number): FileState {
+  if (f.stage !== 'ending' || step < 0 || step > 2) return f
+  return { ...f, epilogueStep: step }
+}
+export function reopenForReview(f: FileState, action: ActionId | 'log'): FileState {
+  if (action === 'log') {
+    if (!f.unlocked) return f
+    return { ...f, stage: f.matched ? 'interview' : 'log' }
+  }
+  if (!f.paid?.includes(action)) return f
+  return { ...f, stage: 'action', action }
+}
+export function abandonSearch(f: FileState): FileState {
+  if (f.stage !== 'search' || f.score <= 0) return f
+  return {
+    ...f,
+    stage: 'hub',
+    round: { ...f.round, queue: [], found: [...f.round.found, ...f.round.queue] },
+  }
+}
 export const replay = (f: FileState): FileState => ({
   ...f,
   stage: 'search',
@@ -188,6 +261,45 @@ export function decode(raw: string | null): FileState | null {
       !Array.isArray(r.found) ||
       !Array.isArray(r.recentMisses) ||
       !Array.isArray(f.heard)
+    )
+      return null
+    if (f.portrait !== undefined && !portraitIds.includes(f.portrait)) return null
+    if (f.tessRoute !== undefined && !tessRoutes.includes(f.tessRoute)) return null
+    if (f.tessTone !== undefined && !tessTones.includes(f.tessTone)) return null
+    if (
+      f.tessHeard !== undefined &&
+      (!Array.isArray(f.tessHeard) ||
+        new Set(f.tessHeard).size !== f.tessHeard.length ||
+        f.tessHeard.some((i) => !Number.isInteger(i) || i < 0 || i > 5))
+    )
+      return null
+    if (
+      f.migsHeard !== undefined &&
+      (!Array.isArray(f.migsHeard) ||
+        new Set(f.migsHeard).size !== f.migsHeard.length ||
+        f.migsHeard.some((i) => !Number.isInteger(i) || i < 0 || i > 3))
+    )
+      return null
+    if (
+      f.garageHeard !== undefined &&
+      (!Array.isArray(f.garageHeard) ||
+        new Set(f.garageHeard).size !== f.garageHeard.length ||
+        f.garageHeard.some(
+          (id) => !['ben-job', 'ben-copy', 'luz-dispute', 'luz-access'].includes(id),
+        ))
+    )
+      return null
+    if (
+      f.pinned !== undefined &&
+      (!Array.isArray(f.pinned) ||
+        new Set(f.pinned).size !== f.pinned.length ||
+        f.pinned.some((id) => typeof id !== 'string' || id.length > 40))
+    )
+      return null
+    if (f.labReviewed !== undefined && typeof f.labReviewed !== 'boolean') return null
+    if (
+      f.epilogueStep !== undefined &&
+      (!Number.isInteger(f.epilogueStep) || f.epilogueStep < 0 || f.epilogueStep > 2)
     )
       return null
     const scene = f.scene ?? 'terminal'

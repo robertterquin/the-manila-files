@@ -13,9 +13,18 @@ import {
   accuse,
   decode,
   available,
+  setTessInterview,
+  askMigs,
+  askGarage,
+  togglePin,
+  markLabReviewed,
+  setEpilogueStep,
+  reopenForReview,
+  abandonSearch,
   type FileState,
   type ActionId,
 } from './investigation'
+import { diagnoseAccusation, openCaseNote, suspects } from './cast'
 import { advance, pick, newRound } from './search'
 import { center, hitTest, sceneItems, sceneFirst, scenes, targets, width, height } from './terminal'
 
@@ -95,4 +104,66 @@ test('all six scenes have separate valid photograph coordinates and replay pools
     expect(new Set(replay.queue).size).toBe(9)
     expect(replay.queue.every((id) => pool.includes(id))).toBe(true)
   }
+})
+
+test('full cast, Tess branching, pinning, Lab review, accusation diagnostics and epilogue persist safely', () => {
+  expect(suspects.map((s) => s.name)).toEqual([
+    'Rudy Santos',
+    'Migs Rivera',
+    'Cora Lim',
+    'Ben Flores',
+    'Luz Ramos',
+  ])
+  let f = checked(start('Reyes', 'det-2'))
+  expect(openCaseNote(f).question).toContain('TVN 642')
+  f = board(clear(f))
+  f = rudy(f)
+  f = board(clear(visit(f, 'cab')))
+  f = solve(f, 'receipt', 'serial')
+  f = board(clear(visit(f, 'counter')))
+  f = checked(setTessInterview(f, { route: 'who', heard: 0 }))
+  f = checked(setTessInterview(f, { route: 'when', tone: 'pressed', heard: 1 }))
+  expect(f.tessRoute).toBe('who')
+  expect(f.tessTone).toBe('pressed')
+  f = checked(setTessInterview(f, { tone: 'respectful', heard: 2 }))
+  f = solve(f, 'tess', 'broth')
+  f = board(clear(visit(f, 'shelf')))
+  f = checked(askMigs(askMigs(f, 0), 3))
+  expect(f.migsHeard).toEqual([0, 3])
+  f = solve(f, 'street', 'migs')
+  f = checked(togglePin(f, 'obs-migs'))
+  expect(f.pinned).toEqual(['obs-migs'])
+  expect(togglePin(f, 'obs-migs').pinned).toEqual([])
+  f = board(clear(visit(f, 'garage')))
+  const midRound = visit(f, 'office')
+  expect(checked(abandonSearch(midRound)).stage).toBe('hub')
+  f = board(clear(visit(f, 'office')))
+  f = checked(askGarage(askGarage(f, 'ben-job'), 'luz-access'))
+  expect(f.garageHeard).toEqual(['ben-job', 'luz-access'])
+  f = solve(f, 'charges', 'duplicate')
+  expect(markLabReviewed(f)).toBe(f)
+  f = solve(f, 'sync', 'minus4')
+  f = checked(markLabReviewed(f))
+  expect(f.labReviewed).toBe(true)
+
+  const migsDiag = diagnoseAccusation('migs', ['fare', 'identity', 'motive'])
+  expect(migsDiag.liaTaglish).toContain('Pagbalik ng jeep')
+  expect(migsDiag.reopenAction).toBe('street')
+  const reopened = checked(reopenForReview({ ...f, stage: 'accuse' }, migsDiag.reopenAction))
+  expect(reopened.stage).toBe('action')
+  expect(reopened.action).toBe('street')
+  expect(stars(reopened)).toBe(stars(f))
+
+  expect(diagnoseAccusation('cora', ['identity', 'motive']).reopenAction).toBe('street')
+  expect(diagnoseAccusation('cora', ['fare', 'motive']).reopenAction).toBe('sync')
+  expect(diagnoseAccusation('cora', ['fare', 'identity']).reopenAction).toBe('charges')
+
+  let closed = checked(accuse({ ...f, stage: 'accuse' }, 'cora', ['fare', 'identity', 'motive']))
+  closed = checked(setEpilogueStep(closed, 2))
+  expect(closed.epilogueStep).toBe(2)
+  expect(openCaseNote(closed).nextStep).toContain('Binondo')
+
+  expect(decode(JSON.stringify({ ...closed, portrait: 'bad' }))).toBeNull()
+  expect(decode(JSON.stringify({ ...closed, tessRoute: 'bad' }))).toBeNull()
+  expect(decode(JSON.stringify({ ...closed, epilogueStep: 9 }))).toBeNull()
 })
