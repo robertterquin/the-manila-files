@@ -27,3 +27,10 @@ Open **Start investigation** to create a local detective profile. Search for nin
 Drag the scene to pan, use the zoom controls to inspect details and tap a label for its translation. Keyboard players can use Tab and Enter to inspect targets and Escape to pause. No account is required.
 
 Run `npm run standalone` to package the game, images and fonts together in `dist/The-Manila-Files.html`. Open that file in a modern desktop browser. Some browsers restrict local saves for downloaded HTML files. Use the same browser and file location when resuming, or play through the development server.
+
+## Browser checks
+
+Run `npx playwright install chromium firefox webkit` once. Run `npm run build` and
+`npm run test:browser` to test the production build with isolated guest profiles.
+The suite uses desktop Chromium and Firefox, portrait WebKit and landscape Chromium.
+Phone projects emulate touch and viewport size. Keep a separate check on a physical phone.
