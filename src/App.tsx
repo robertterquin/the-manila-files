@@ -105,7 +105,8 @@ export function App() {
     setHome(true)
     setPanel(null)
   }
-  const dismiss = () => setPanel(null)
+  const dismiss = () =>
+    setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (!panel && inCase && e.key === 'Escape') {
