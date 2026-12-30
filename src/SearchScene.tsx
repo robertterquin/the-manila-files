@@ -20,9 +20,18 @@ import {
   targets,
   height,
   width,
+  type Scene,
   type Target,
 } from './case/terminal'
 import { sound } from './audio'
+
+// Subtle non-interactive fan blade airflow overlays aligned to each scene's electric fan cage.
+const fanOverlays: Partial<Record<Scene, { cx: number; cy: number; size: number }>> = {
+  terminal: { cx: 1092, cy: 420, size: 172 },
+  counter: { cx: 723, cy: 106, size: 140 },
+  shelf: { cx: 1315, cy: 385, size: 210 },
+  office: { cx: 1532, cy: 112, size: 190 },
+}
 
 type Props = {
   file: FileState
@@ -212,6 +221,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     write(updateRound(file, next))
   }
   const p = hinted && center(hinted)
+  const fan = !prefs.still && ready && !paused ? fanOverlays[scene] : undefined
   return (
     <section className="playground">
       <header className="row bar">
@@ -298,6 +308,17 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   choose(hitTest(active, rect, e.clientX, e.clientY), e.clientX, e.clientY)
                 }}
               />
+              {fan && (
+                <span
+                  className="fan-motion"
+                  aria-hidden="true"
+                  style={{
+                    left: (fan.cx / width) * 100 + '%',
+                    top: (fan.cy / height) * 100 + '%',
+                    width: (fan.size / width) * 100 + '%',
+                  }}
+                />
+              )}
               {active.map((id) => {
                 const pt = center(id)
                 return (

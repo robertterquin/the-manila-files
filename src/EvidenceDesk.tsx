@@ -464,7 +464,7 @@ export function InvestigationDesk({
         </div>
 
         {tab === 'scenes' && (
-          <>
+          <div key="scenes" className="tab-panel">
             <div className="case-note">
               <BookOpen size={18} />
               <div>
@@ -610,22 +610,32 @@ export function InvestigationDesk({
                 Complete the searches and evidence reviews to unlock the final assessment.
               </p>
             )}
-          </>
+          </div>
         )}
 
-        {tab === 'evidence' && <EvidenceJournalView file={f} write={write} />}
+        {tab === 'evidence' && (
+          <div key="evidence" className="tab-panel">
+            <EvidenceJournalView file={f} write={write} />
+          </div>
+        )}
 
         {tab === 'lab' && (
-          <LabReport
-            file={f}
-            reducedGore={reducedGore}
-            onOpenSync={
-              f.paid?.includes('sync') ? () => write(reopenForReview(f, 'sync')) : undefined
-            }
-          />
+          <div key="lab" className="tab-panel">
+            <LabReport
+              file={f}
+              reducedGore={reducedGore}
+              onOpenSync={
+                f.paid?.includes('sync') ? () => write(reopenForReview(f, 'sync')) : undefined
+              }
+            />
+          </div>
         )}
 
-        {tab === 'suspects' && <SuspectsBoardView file={f} />}
+        {tab === 'suspects' && (
+          <div key="suspects" className="tab-panel">
+            <SuspectsBoardView file={f} />
+          </div>
+        )}
       </div>
     </article>
   )

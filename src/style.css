@@ -2732,3 +2732,44 @@ dialog.wide-dialog {
   font: 600 11px/1.4 var(--mono);
   pointer-events: none;
 }
+
+
+/* Phase 4: Subtle live fan motion and smooth stage/tab transitions. */
+.playground {
+  animation: fade-scene 0.35s ease-out;
+}
+.tab-panel {
+  animation: enter 0.22s ease-out;
+}
+.fan-motion {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.16;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 35deg,
+    #d6e6ec90 55deg,
+    transparent 85deg 155deg,
+    #d6e6ec90 175deg,
+    transparent 205deg 275deg,
+    #d6e6ec90 295deg,
+    transparent 325deg 360deg
+  );
+  animation: fan-spin 0.85s linear infinite;
+}
+@keyframes fan-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes fade-scene {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
