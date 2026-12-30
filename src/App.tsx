@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   ChevronRight,
@@ -25,11 +26,21 @@ import {
 import { Title } from './Title'
 import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
+import { ProfileView } from './ProfileView'
 import { abandonSearch, start, useCase, stars } from './case/investigation'
 import { detectivePortraits, districts, portraitIds, type PortraitId } from './case/cast'
 import { sound } from './audio'
 
-type Panel = 'help' | 'settings' | 'pause' | 'profile' | 'files' | 'reset' | 'abandon' | null
+type Panel =
+  | 'help'
+  | 'settings'
+  | 'pause'
+  | 'profile'
+  | 'medals'
+  | 'files'
+  | 'reset'
+  | 'abandon'
+  | null
 const defaults = {
   sound: true,
   translation: true,
@@ -49,10 +60,12 @@ function preferences(): SettingsState {
 }
 function Sheet({
   title,
+  wide = false,
   children,
   close,
 }: {
   title: string
+  wide?: boolean
   children: ReactNode
   close: () => void
 }) {
@@ -65,6 +78,7 @@ function Sheet({
   return (
     <dialog
       ref={box}
+      className={wide ? 'wide-dialog' : undefined}
       onCancel={(e) => {
         e.preventDefault()
         close()
@@ -132,7 +146,9 @@ export function App() {
     setPanel(null)
   }
   const dismiss = () =>
-    setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
+    setPanel(
+      inCase && (panel === 'help' || panel === 'settings' || panel === 'medals') ? 'pause' : null,
+    )
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (!panel && inCase && e.key === 'Escape') {
@@ -191,6 +207,16 @@ export function App() {
   }, [error])
   const controls = (
     <div className="flex gap-2">
+      {file && (
+        <button
+          aria-label="Profile and medals"
+          title="Profile and medals"
+          className="icon"
+          onClick={() => openPanel('medals')}
+        >
+          <Award />
+        </button>
+      )}
       <button
         aria-label={prefs.sound ? 'Mute sounds' : 'Enable sounds'}
         title="Sound effects"
@@ -291,6 +317,14 @@ export function App() {
                   <ArrowLeft /> Main menu
                 </button>
                 <div className="flex gap-3 items-center">
+                  <button
+                    className="icon"
+                    aria-label="Profile and medals"
+                    title="Profile and medals"
+                    onClick={() => openPanel('medals')}
+                  >
+                    <Award />
+                  </button>
                   <span className="stars">
                     <Star />
                     {stars(file)}
@@ -381,6 +415,14 @@ export function App() {
               Open case 01 <ArrowRight />
             </button>
           </form>
+        </Sheet>
+      )}
+      {panel === 'medals' && file && (
+        <Sheet title="Detective record &amp; medals" wide close={() => setPanel(null)}>
+          <ProfileView file={file} persistent={persistent} />
+          <button className="primary mt-4" onClick={() => setPanel(null)}>
+            Done
+          </button>
         </Sheet>
       )}
       {panel === 'files' && (
