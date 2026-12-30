@@ -60,9 +60,9 @@ export const terminalDifferences: readonly DifferenceSpot[] = [
     filipino: 'Kulay ng tsinelas',
     box: [679, 756, 792, 815],
   },
-  { id: 'clock', label: 'Wall clock face', filipino: 'Orasan sa dingding', box: [1417, 39, 1621, 250] },
-  { id: 'ball', label: 'Basketball tint', filipino: 'Kulay ng bola', box: [954, 755, 1102, 908] },
-  { id: 'bottle', label: 'Plastic bottle tint', filipino: 'Kulay ng bote', box: [778, 695, 854, 746] },
+  { id: 'clock', label: 'Wall clock hands', filipino: 'Orasan sa dingding', box: [1417, 39, 1621, 250] },
+  { id: 'ball', label: 'Basketball color', filipino: 'Kulay ng bola', box: [954, 755, 1102, 908] },
+  { id: 'umbrella', label: 'Umbrella color', filipino: 'Kulay ng payong', box: [539, 425, 663, 878] },
 ]
 
 export const maxMasteryStars = 45
