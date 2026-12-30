@@ -680,6 +680,32 @@ blockquote em {
   height: 100%;
   background: var(--gold);
 }
+.detail {
+  position: absolute;
+  bottom: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #091115f5;
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+  box-shadow: 0 6px 30px #0008;
+  padding: 8px 18px 8px 8px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.detail svg {
+  height: 78px;
+  max-width: 36vw;
+  overflow: hidden;
+}
+.detail span {
+  display: block;
+  color: var(--gold);
+  font-size: 14px;
+}
 .notice,
 .flash {
   position: fixed;

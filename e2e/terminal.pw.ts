@@ -101,3 +101,32 @@ test('a fresh guest can reopen the terminal, the paid log and the report', async
   await expect(page.locator('.stars')).toHaveText('0')
   expect(errors).toEqual([])
 })
+
+test('object previews are free and the search can be completed by keyboard', async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const title of [
+    'Mute sounds',
+    'Start investigation',
+    'Open case 01',
+    'Search the terminal',
+  ]) {
+    if (hasTouch) await button(title).tap()
+    else await button(title).press('Enter')
+  }
+  await expect(button('Hint, 3 remaining')).toBeEnabled()
+  if (hasTouch) await button('Umbrella').tap()
+  else await button('Umbrella').focus()
+  await expect(page.getByRole('status')).toContainText('Payong')
+  await expect(page.locator('.detail svg')).toBeInViewport()
+  await expect(button('Hint, 3 remaining')).toBeEnabled()
+  await expect(page.locator('.count')).toHaveText('0 / 9')
+  for (const [label] of scene) {
+    await button('Inspect ' + label).press('Enter')
+  }
+  await expect(page.getByRole('heading', { name: 'Scene searched' })).toBeVisible()
+  await expect(page.getByText(/Accuracy 1000 · Hints 1500/)).toBeVisible()
+})

@@ -326,7 +326,7 @@ export function App() {
           </h3>
           <p>
             Find the listed items in the photograph. Drag or use the arrows to explore the whole
-            scene. Tap a label for its Filipino or English name.
+            scene. Tap or focus a label for a close-up and both names. This costs no hints.
           </p>
           <h3>
             <Star />

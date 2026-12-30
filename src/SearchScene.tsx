@@ -24,6 +24,34 @@ type Props = {
 }
 type Flash = { x: number; y: number; value: string; kind: string }
 
+const terminalPhoto = './art/terminal.webp'
+
+function Detail({ id, local }: { id: Target; local: boolean }) {
+  const [english, filipino, [left, top, right, bottom]] = targets[id]
+  const w = right - left,
+    h = bottom - top
+  // Crop the original photograph so even very narrow props stay recognizable.
+  const cropWidth = Math.min(width, Math.max(w + 12, h * 0.64))
+  const cropHeight = Math.min(height, Math.max(h + 12, w * 0.55))
+  const x = Math.max(0, Math.min(width - cropWidth, (left + right - cropWidth) / 2))
+  const y = Math.max(0, Math.min(height - cropHeight, (top + bottom - cropHeight) / 2))
+  return (
+    <div className="detail" role="status">
+      <svg
+        aria-hidden="true"
+        viewBox={[x, y, cropWidth, cropHeight].join(' ')}
+        style={{ aspectRatio: cropWidth / cropHeight }}
+      >
+        <image href={terminalPhoto} width={width} height={height} />
+      </svg>
+      <div>
+        <b>{local ? filipino : english}</b>
+        <span>{local ? english : filipino}</span>
+      </div>
+    </div>
+  )
+}
+
 // Keep the indicator in sync with drags, keyboard focus, hints and device rotation.
 function PanControls({ viewport }: { viewport: HTMLDivElement }) {
   const [view, setView] = useState({ left: 0, width: 0, total: 0 })
@@ -81,7 +109,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [zoom, setZoom] = useState(1)
   const [ready, setReady] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
-  const [label, setLabel] = useState('')
+  const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
   const r = file.round
   const active = r.queue.slice(0, 4)
@@ -125,7 +153,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   }, [flash])
   useEffect(() => {
     if (label) {
-      const t = setTimeout(() => setLabel(''), 2000)
+      const t = setTimeout(() => setLabel(null), 3000)
       return () => clearTimeout(t)
     }
   }, [label])
@@ -160,6 +188,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     write(updateRound(file, next))
     const id = active[0],
       p = center(id)
+    setLabel(null)
     setHinted(id)
     focusAt(p.x, p.y)
   }
@@ -167,6 +196,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     if (!ready || paused || locked) return
     const next = pick(r, id)
     if (next === r) return
+    setLabel(null)
     if (hinted === id) setHinted(null)
     sound(id ? 'find' : 'miss', prefs.sound)
     setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
@@ -219,9 +249,10 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                 draggable={false}
                 onLoad={() => setReady(true)}
                 ref={image}
-                src="./art/terminal.webp"
+                src={terminalPhoto}
                 onPointerDown={(e) => {
                   if (!e.isPrimary || e.button !== 0) return
+                  setLabel(null)
                   const v = viewport!
                   drag.current = {
                     x: e.clientX,
@@ -299,9 +330,12 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             {flash.value}
           </span>
         )}
-        {(label || locked || !ready) && (
+        {label && ready && !locked && !paused && <Detail id={label} local={prefs.local} />}
+        {(locked || !ready) && (
           <div className="notice" role="status">
-            {!ready ? 'Loading scene…' : locked ? 'Slow down · 2s' : label}
+            {!ready
+              ? 'Loading scene…'
+              : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
           </div>
         )}
       </div>
@@ -312,7 +346,13 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
         </span>
         <div className="objects" aria-live="polite">
           {active.map((id) => (
-            <button key={id} onClick={() => setLabel(targets[id].slice(0, 2).join(' · '))}>
+            <button
+              key={id}
+              onPointerDown={() => setLabel(id)}
+              onFocus={() => setLabel(id)}
+              onClick={() => setLabel(id)}
+              onBlur={() => setLabel(null)}
+            >
               {targets[id][prefs.local ? 1 : 0]}
             </button>
           ))}
