@@ -18,10 +18,11 @@ type Props = {
   file: FileState
   write: (f: FileState) => void
   prefs: SettingsState
+  togglePref?: (k: keyof SettingsState) => void
   paused: boolean
   home: () => void
 }
-export function CaseDesk({ file: f, write, prefs, home, paused }: Props) {
+export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Props) {
   const [wrong, setWrong] = useState(false)
   const answer = f.heard.at(-1)
   const reply = useRef<HTMLQuoteElement>(null)
@@ -44,30 +45,62 @@ export function CaseDesk({ file: f, write, prefs, home, paused }: Props) {
   )
   if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
     return (
-      <InvestigationDesk file={f} write={write} translation={prefs.translation} paused={paused} />
+      <InvestigationDesk
+        file={f}
+        write={write}
+        translation={prefs.translation}
+        reducedGore={prefs.reducedGore}
+        tapControls={prefs.tapControls}
+        paused={paused}
+      />
     )
   if (f.stage === 'brief')
     return (
-      <article className="desk">
+      <article className="desk opening-desk">
         <div className="photo">
-          <img src="./art/terminal.webp" alt="Jeep at the dispatch booth" />
+          <img src="./art/lia.webp" alt="Detective Lia Dizon outside the Quiapo jeepney terminal" />
           <span className="place">
-            <MapPin size={15} /> Quiapo · 06:20 AM
+            <MapPin size={15} /> Quiapo · 06:20 AM · Pre-dawn arrival
           </span>
         </div>
         <div className="body">
-          <div className="label">Case 01 &nbsp; / &nbsp; Chapter 1</div>
+          <div className="label">Case 01 &nbsp; / &nbsp; Opening</div>
           <h2>Huling Biyahe</h2>
           <p>
-            Jeepney driver Nestor Reyes was found dead beside his vehicle shortly after midnight.
-            Dispatcher Rudy Santos says the jeep stayed parked all night.
+            After overnight rain in Quiapo, jeepney driver Nestor Reyes was found dead beside his
+            vehicle shortly after midnight. Dispatcher Rudy Santos insists the jeep stayed parked
+            all night.
           </p>
           <blockquote>
-            <b>Det. Lia Dizon</b>“Det. {f.name}, tingnan muna natin ang plaka at ’yung logbook.”
-            {prefs.translation && <em>Let’s check the plate and the logbook first.</em>}
+            <b>Det. Lia Dizon</b>“Det. {f.name}, bago tayo pumasok sa terminal, tingnan muna natin
+            ang plaka at ’yung logbook.”
+            {prefs.translation && (
+              <em>Before we step inside the terminal, let’s check the plate and the logbook.</em>
+            )}
           </blockquote>
+          {togglePref && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={prefs.reducedGore}
+              className="switch row comfort-switch"
+              onClick={() => togglePref('reducedGore')}
+            >
+              <span>
+                Reduced gore mode
+                <small className="comfort-sub">
+                  Softens sensitive crime-scene and medical details while keeping all clues
+                  searchable.
+                </small>
+              </span>
+              <i />
+            </button>
+          )}
           <button className="primary" onClick={() => write({ ...f, stage: 'search' })}>
             Search the terminal <ArrowRight />
+          </button>
+          <button className="quiet" onClick={() => write({ ...f, stage: 'search' })}>
+            Skip opening &amp; begin
           </button>
         </div>
       </article>

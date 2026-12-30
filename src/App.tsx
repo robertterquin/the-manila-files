@@ -8,6 +8,7 @@ import {
   CircleHelp,
   FileSearch,
   FolderOpen,
+  Lock,
   MapPin,
   Maximize,
   Minimize,
@@ -15,6 +16,7 @@ import {
   Play,
   RotateCcw,
   Settings,
+  Shield,
   Star,
   Volume2,
   VolumeX,
@@ -23,11 +25,20 @@ import {
 import { Title } from './Title'
 import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
-import { start, useCase, stars } from './case/investigation'
+import { abandonSearch, start, useCase, stars } from './case/investigation'
+import { detectivePortraits, districts, portraitIds, type PortraitId } from './case/cast'
 import { sound } from './audio'
 
-type Panel = 'help' | 'settings' | 'pause' | 'profile' | 'files' | 'reset' | null
-const defaults = { sound: true, translation: true, local: false, still: false }
+type Panel = 'help' | 'settings' | 'pause' | 'profile' | 'files' | 'reset' | 'abandon' | null
+const defaults = {
+  sound: true,
+  translation: true,
+  local: false,
+  still: false,
+  reducedGore: false,
+  largeText: false,
+  tapControls: false,
+}
 export type SettingsState = typeof defaults
 function preferences(): SettingsState {
   try {
@@ -75,6 +86,14 @@ function Sheet({
   )
 }
 
+function pushGuard(tag: string) {
+  try {
+    window.history.pushState({ manila: tag }, '')
+  } catch {
+    /* Ignore history restrictions on sandboxed file origins. */
+  }
+}
+
 export function App() {
   const { file, write, persistent } = useCase()
   const [home, setHome] = useState(true)
@@ -82,8 +101,14 @@ export function App() {
   const [prefs, setPrefs] = useState(preferences)
   const [full, setFull] = useState(false)
   const [error, setError] = useState('')
+  const [draftName, setDraftName] = useState('')
+  const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
   const inCase = !home && file !== null
   const searching = inCase && file.stage === 'search'
+  function openPanel(next: Panel) {
+    if (next && !panel) pushGuard('panel:' + next)
+    setPanel(next)
+  }
   function toggle(k: keyof SettingsState) {
     const next = { ...prefs, [k]: !prefs[k] }
     setPrefs(next)
@@ -95,9 +120,10 @@ export function App() {
   }
   function resume() {
     if (!file) {
-      setPanel('profile')
+      openPanel('profile')
       return
     }
+    pushGuard('case')
     setHome(false)
     setPanel(null)
   }
@@ -111,8 +137,26 @@ export function App() {
     const escape = (e: KeyboardEvent) => {
       if (!panel && inCase && e.key === 'Escape') {
         e.preventDefault()
+        pushGuard('panel:pause')
         setPanel('pause')
       }
+    }
+    const back = () => {
+      if (panel) {
+        setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
+        return
+      }
+      if (!inCase || !file) return
+      if (file.stage === 'search') {
+        pushGuard('search-guard')
+        setPanel(file.score > 0 ? 'abandon' : 'pause')
+        return
+      }
+      if (['action', 'accuse', 'log', 'interview', 'report', 'ending'].includes(file.stage)) {
+        write({ ...file, stage: 'hub' })
+        return
+      }
+      setHome(true)
     }
     const change = () => setFull(!!document.fullscreenElement)
     const hide = () => {
@@ -121,12 +165,14 @@ export function App() {
     document.addEventListener('fullscreenchange', change)
     document.addEventListener('keydown', escape)
     document.addEventListener('visibilitychange', hide)
+    window.addEventListener('popstate', back)
     return () => {
       document.removeEventListener('keydown', escape)
       document.removeEventListener('fullscreenchange', change)
       document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('popstate', back)
     }
-  }, [inCase, panel, searching])
+  }, [file, inCase, panel, searching, write])
   const toggleFull = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -155,7 +201,7 @@ export function App() {
         aria-label="Settings"
         title="Settings"
         className="icon"
-        onClick={() => setPanel('settings')}
+        onClick={() => openPanel('settings')}
       >
         <Settings />
       </button>
@@ -171,9 +217,18 @@ export function App() {
       )}
     </div>
   )
+  const gameClass = [
+    'game',
+    prefs.still && 'still',
+    prefs.largeText && 'large-text',
+    prefs.reducedGore && 'reduced-gore',
+    prefs.tapControls && 'tap-mode',
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <main
-      className={'game' + (prefs.still ? ' still' : '')}
+      className={gameClass}
       onClickCapture={(e) => {
         if ((e.target as Element).closest('button')) sound('click', prefs.sound)
       }}
@@ -196,12 +251,12 @@ export function App() {
               <ChevronRight className="ml-auto" size={21} />
             </button>
             <div className="links">
-              <button onClick={() => setPanel('files')}>
+              <button onClick={() => openPanel('files')}>
                 <FolderOpen />
                 Case files
               </button>
               <i />
-              <button onClick={() => setPanel('help')}>
+              <button onClick={() => openPanel('help')}>
                 <CircleHelp />
                 How to play
               </button>
@@ -225,7 +280,7 @@ export function App() {
               write={write}
               prefs={prefs}
               paused={!!panel}
-              pause={() => setPanel('pause')}
+              pause={() => openPanel('pause')}
             />
           ) : (
             <section key={file.stage} className="case-view">
@@ -238,24 +293,44 @@ export function App() {
                     <Star />
                     {stars(file)}
                   </span>
-                  <button className="icon" aria-label="Pause" onClick={() => setPanel('pause')}>
+                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
                     <Pause />
                   </button>
                 </div>
               </header>
-              <CaseDesk file={file} write={write} prefs={prefs} home={toHome} paused={!!panel} />
+              <CaseDesk
+                file={file}
+                write={write}
+                prefs={prefs}
+                togglePref={toggle}
+                home={toHome}
+                paused={!!panel}
+              />
             </section>
           )}
         </>
       )}
       {panel === 'profile' && (
         <Sheet title="Detective profile" close={dismiss}>
-          <p>Detective Lia Dizon will be your partner on this case.</p>
+          <div className="partner-preview">
+            <img src="./art/lia.webp" alt="Detective Lia Dizon in Quiapo" />
+            <div>
+              <small className="label">Assigned partnership</small>
+              <strong>
+                Det. {draftName.trim() || 'Cruz'} &amp; Det. Lia Dizon
+              </strong>
+              <span>
+                {detectivePortraits[draftPortrait].division} · Badge{' '}
+                {detectivePortraits[draftPortrait].badge}
+              </span>
+            </div>
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault()
               const name = String(new FormData(e.currentTarget).get('name') || '')
-              write(start(name))
+              write(start(name, draftPortrait))
+              pushGuard('case')
               dismiss()
               setHome(false)
             }}
@@ -263,7 +338,38 @@ export function App() {
             <label className="label" htmlFor="name">
               Detective’s surname
             </label>
-            <input id="name" name="name" autoComplete="off" maxLength={24} placeholder="Cruz" />
+            <input
+              id="name"
+              name="name"
+              autoComplete="off"
+              maxLength={24}
+              placeholder="Cruz"
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+            />
+            <fieldset className="portrait-picker">
+              <legend className="label">Detective badge</legend>
+              <div className="portrait-grid" role="radiogroup" aria-label="Detective badge">
+                {portraitIds.map((id) => {
+                  const info = detectivePortraits[id]
+                  const active = draftPortrait === id
+                  return (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      key={id}
+                      className={'portrait-option' + (active ? ' active' : '')}
+                      onClick={() => setDraftPortrait(id)}
+                    >
+                      <Shield size={18} />
+                      <strong>{info.badge}</strong>
+                      <small>{info.label}</small>
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
             <p className="fine">
               {persistent
                 ? 'Your progress saves in this browser.'
@@ -276,24 +382,39 @@ export function App() {
         </Sheet>
       )}
       {panel === 'files' && (
-        <Sheet title="Case files" close={dismiss}>
-          <button className="folder" onClick={resume}>
-            <img src="./art/terminal.webp" alt="" />
-            <span>
-              <small>Case 01 · Quiapo</small>
-              <strong>Huling Biyahe</strong>
-              <em>
-                {file?.closed || file?.stage === 'ending'
-                  ? 'Case closed'
-                  : file?.stage === 'report'
-                    ? 'Interview complete'
-                    : file
-                      ? 'In progress'
-                      : 'Open case'}
-              </em>
-            </span>
-            <ChevronRight />
-          </button>
+        <Sheet title="Manila districts &amp; cases" close={dismiss}>
+          <div className="district-list" aria-label="Manila city map">
+            {districts.map((d) =>
+              d.status === 'active' ? (
+                <button key={d.id} className="folder" onClick={resume}>
+                  <img src="./art/terminal.webp" alt="" />
+                  <span>
+                    <small>{d.caseCode}</small>
+                    <strong>{d.name} · Huling Biyahe</strong>
+                    <em>
+                      {file?.closed || file?.stage === 'ending'
+                        ? 'Case closed'
+                        : file?.stage === 'report'
+                          ? 'Interview complete'
+                          : file
+                            ? 'In progress'
+                            : 'Open case'}
+                    </em>
+                  </span>
+                  <ChevronRight />
+                </button>
+              ) : (
+                <div key={d.id} className="district-locked" aria-disabled="true">
+                  <div>
+                    <small className="label">{d.caseCode}</small>
+                    <strong>{d.name}</strong>
+                    <p>{d.summary}</p>
+                  </div>
+                  <Lock size={16} />
+                </div>
+              ),
+            )}
+          </div>
           {file && (
             <button className="quiet" onClick={() => setPanel('reset')}>
               <RotateCcw /> Restart investigation
@@ -317,6 +438,26 @@ export function App() {
           </button>
           <button className="quiet" onClick={() => setPanel('files')}>
             Keep my save
+          </button>
+        </Sheet>
+      )}
+      {panel === 'abandon' && file && (
+        <Sheet title="Leave current search?" close={() => setPanel('pause')}>
+          <p>
+            Leaving mid-round ends this search attempt and returns to the investigation board
+            without scoring this run.
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              write(abandonSearch(file))
+              setPanel(null)
+            }}
+          >
+            Return to case board
+          </button>
+          <button className="quiet" onClick={() => setPanel(null)}>
+            Continue searching
           </button>
         </Sheet>
       )}
@@ -368,12 +509,18 @@ export function App() {
                   translation: 'English translations',
                   local: 'Filipino object labels',
                   still: 'Reduce motion',
+                  reducedGore: 'Reduced gore',
+                  largeText: 'Larger text',
+                  tapControls: 'Tap-focused controls',
                 }[k]
               }
               <i />
             </button>
           ))}
-          <p className="fine">Dialogue stays in Taglish. Translations appear below each line.</p>
+          <p className="fine">
+            Dialogue stays in Taglish. Translations appear below each line. Reduced gore softens
+            clinical details while keeping every clue searchable.
+          </p>
           <button className="primary" onClick={dismiss}>
             Done
           </button>
@@ -386,6 +533,12 @@ export function App() {
             <Play />
             Resume
           </button>
+          {searching && file.score > 0 && (
+            <button className="quiet" onClick={() => setPanel('abandon')}>
+              <FolderOpen />
+              Leave to case board
+            </button>
+          )}
           <button className="quiet" onClick={() => setPanel('settings')}>
             <Settings />
             Settings

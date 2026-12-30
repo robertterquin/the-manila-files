@@ -216,7 +216,9 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     <section className="playground">
       <header className="row bar">
         <div>
-          <small className="label">Case 01 · Quiapo</small>
+          <small className="label">
+            Case 01 · Quiapo{prefs.reducedGore ? ' · Reduced gore' : ''}
+          </small>
           <h2>{sceneNames[scene]}</h2>
         </div>
         <div className="row stats">
