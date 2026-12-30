@@ -127,10 +127,19 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [flash, setFlash] = useState<Flash | null>(null)
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
+  const [wideTray, setWideTray] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024,
+  )
+  useEffect(() => {
+    const onResize = () => setWideTray(window.innerWidth >= 1024)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
   const scene = file.scene ?? 'terminal'
   const photo = photos[scene]
   const r = file.round
-  const active = r.queue.slice(0, 4)
+  const visibleCount = wideTray ? 6 : 4
+  const active = r.queue.slice(0, visibleCount)
   const locked = r.elapsed < r.frozenUntil
   const seconds = Math.floor(r.elapsed / 1000)
   const mmss = [Math.floor(seconds / 60), seconds % 60]
@@ -212,7 +221,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   }
   function choose(id: Target | null, x: number, y: number) {
     if (!ready || paused || locked) return
-    const next = pick(r, id)
+    const next = pick(r, id, visibleCount)
     if (next === r) return
     setLabel(null)
     if (hinted === id) setHinted(null)
@@ -382,7 +391,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           <ScanSearch />
           {r.found.length} / {r.found.length + r.queue.length}
         </span>
-        <div className="objects" aria-live="polite">
+        <div className={'objects' + (wideTray ? ' wide' : '')} aria-live="polite">
           {active.map((id) => (
             <button
               key={id}

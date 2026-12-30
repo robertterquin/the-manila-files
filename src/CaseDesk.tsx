@@ -10,7 +10,16 @@ import {
   scoreFor,
 } from './case/investigation'
 import { bonus, mastery, total } from './case/search'
-import { departures, plate, sceneNames } from './case/terminal'
+import { departures, plate, sceneNames, type Scene } from './case/terminal'
+
+const sceneKeyClues: Record<Scene, string> = {
+  terminal: 'Key evidence: License plate TVN 642 & Dispatch log',
+  cab: 'Key evidence: Creased pink sales slip under the coin purse',
+  counter: 'Key evidence: Paresan ni Tess duplicate order pad',
+  shelf: 'Key evidence: Street camera remote & handwritten shift roster',
+  garage: 'Key evidence: Brake service job card J-184 & side passage view',
+  office: 'Key evidence: Driver deduction ledger, signed reconciliation & camera feed',
+}
 import { InvestigationDesk } from './EvidenceDesk'
 import { BonusDifferences } from './BonusDifferences'
 import { BonusReconstruction } from './BonusReconstruction'
@@ -135,6 +144,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
             Objects {r.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
             {tally.accuracy} · Hints {tally.unused}
           </p>
+          <div className="found-clue">{sceneKeyClues[f.scene ?? 'terminal']}</div>
           <p>
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {!terminal
