@@ -22,6 +22,13 @@ test('play through the terminal, resume a save, resolve the log and challenge Ru
     this.open = false
   }
   HTMLElement.prototype.scrollTo = vi.fn()
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   HTMLElement.prototype.setPointerCapture = vi.fn()
   const node = document.createElement('div')
   document.body.append(node)

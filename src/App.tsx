@@ -324,8 +324,8 @@ export function App() {
             Search the scene
           </h3>
           <p>
-            Find the listed items in the photograph. Drag to look around when zoomed. Tap a label
-            for its Filipino or English name.
+            Find the listed items in the photograph. Drag or use the arrows to explore the whole
+            scene. Tap a label for its Filipino or English name.
           </p>
           <h3>
             <Star />

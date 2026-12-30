@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Clock3, Lightbulb, Minus, Pause, Plus, ScanSearch } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Lightbulb,
+  Minus,
+  Pause,
+  Plus,
+  ScanSearch,
+} from 'lucide-react'
 import type { SettingsState } from './App'
 import { useCase, updateRound, type FileState } from './case/investigation'
 import { advance, pick, hint } from './case/search'
@@ -14,8 +23,57 @@ type Props = {
   prefs: SettingsState
 }
 type Flash = { x: number; y: number; value: string; kind: string }
+
+// Keep the indicator in sync with drags, keyboard focus, hints and device rotation.
+function PanControls({ viewport }: { viewport: HTMLDivElement }) {
+  const [view, setView] = useState({ left: 0, width: 0, total: 0 })
+  useEffect(() => {
+    function measure() {
+      setView({
+        left: viewport.scrollLeft,
+        width: viewport.clientWidth,
+        total: viewport.scrollWidth,
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(viewport)
+    observer.observe(viewport.firstElementChild!)
+    viewport.addEventListener('scroll', measure)
+    return () => {
+      observer.disconnect()
+      viewport.removeEventListener('scroll', measure)
+    }
+  }, [viewport])
+  if (view.total <= view.width + 1) return null
+  function pan(direction: number) {
+    viewport.scrollBy({ left: direction * view.width * 0.72, behavior: 'instant' })
+  }
+  return (
+    <div className="pan" role="group" aria-label="Pan across the scene">
+      <button aria-label="Pan left" disabled={view.left < 1} onClick={() => pan(-1)}>
+        <ChevronLeft />
+      </button>
+      <span className="pan-track" aria-hidden="true">
+        <i
+          style={{
+            width: (view.width / view.total) * 100 + '%',
+            left: (view.left / view.total) * 100 + '%',
+          }}
+        />
+      </span>
+      <button
+        aria-label="Pan right"
+        disabled={view.left + view.width >= view.total - 1}
+        onClick={() => pan(1)}
+      >
+        <ChevronRight />
+      </button>
+    </div>
+  )
+}
 export function SearchScene({ file, write, paused, pause, prefs }: Props) {
-  const viewport = useRef<HTMLDivElement>(null)
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const image = useRef<HTMLImageElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number; moving: boolean } | null>(
     null,
@@ -78,7 +136,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     }
   }, [hinted])
   function focusAt(x: number, y: number) {
-    const v = viewport.current!,
+    const v = viewport!,
       img = image.current!
     v.scrollTo({
       left: img.parentElement!.offsetLeft + x * img.clientWidth - v.clientWidth / 2,
@@ -87,13 +145,13 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     })
   }
   function resize(scale: number) {
-    const v = viewport.current!,
+    const v = viewport!,
       img = image.current!
     const x = (v.scrollLeft + v.clientWidth / 2 - img.parentElement!.offsetLeft) / img.clientWidth
     const y = (v.scrollTop + v.clientHeight / 2 - img.parentElement!.offsetTop) / img.clientHeight
     setZoom(scale)
     requestAnimationFrame(() => {
-      if (viewport.current) focusAt(x, y)
+      if (image.current) focusAt(x, y)
     })
   }
   function reveal() {
@@ -134,7 +192,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
         </div>
       </header>
       <div className="field">
-        <div className="viewport" ref={viewport}>
+        <div className="viewport" ref={setViewport}>
           <div
             className="canvas"
             style={{
@@ -164,7 +222,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                 src="./art/terminal.webp"
                 onPointerDown={(e) => {
                   if (!e.isPrimary || e.button !== 0) return
-                  const v = viewport.current!
+                  const v = viewport!
                   drag.current = {
                     x: e.clientX,
                     y: e.clientY,
@@ -180,7 +238,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   const dx = e.clientX - d.x,
                     dy = e.clientY - d.y
                   if (Math.hypot(dx, dy) > 6) d.moving = true
-                  if (d.moving) viewport.current!.scrollTo(d.left - dx, d.top - dy)
+                  if (d.moving) viewport!.scrollTo(d.left - dx, d.top - dy)
                 }}
                 onPointerCancel={() => {
                   drag.current = null
@@ -216,10 +274,19 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           </div>
         </div>
         <div className="zoom">
-          <button aria-label="Zoom out" disabled={zoom === 1} onClick={() => resize(zoom - 0.5)}>
+          {viewport && ready && <PanControls viewport={viewport} />}
+          <button
+            aria-label="Zoom out"
+            disabled={!ready || zoom === 1}
+            onClick={() => resize(zoom - 0.5)}
+          >
             <Minus />
           </button>
-          <button disabled={zoom >= 3} aria-label="Zoom in" onClick={() => resize(zoom + 0.5)}>
+          <button
+            disabled={!ready || zoom >= 3}
+            aria-label="Zoom in"
+            onClick={() => resize(zoom + 0.5)}
+          >
             <Plus />
           </button>
         </div>

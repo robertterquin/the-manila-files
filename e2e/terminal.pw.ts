@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test'
-import { center, first, targets } from '../src/case/terminal'
+
+// Points picked by sight in the 1,672 × 941 photograph, independent of the game's hit boxes.
+const scene = [
+  ['Umbrella', 585, 654],
+  ['Wall clock', 1520, 143],
+  ['License plate', 206, 555],
+  ['Scissors', 1317, 467],
+  ['Orange cat', 900, 391],
+  ['Walkie-talkie', 1422, 545],
+  ['Flip-flop', 736, 785],
+  ['Rosary', 1348, 274],
+  ['Dispatch log', 1189, 681],
+] as const
 
 test('a fresh guest can reopen the terminal, the paid log and the report', async ({
   context,
@@ -29,25 +41,32 @@ test('a fresh guest can reopen the terminal, the paid log and the report', async
   await page.getByLabel('Detective’s surname').fill('Ramos')
   await press('Open case 01')
   await press('Search the terminal')
-  for (const [i, id] of first.entries()) {
+  for (const [i, [label, u, v]] of scene.entries()) {
     if (i === 2) await resume()
     await expect(page.locator('.count')).toHaveText(i + ' / 9')
     await expect(page.getByText('Loading scene…')).toHaveCount(0)
-    const label = targets[id][0]
     await expect(page.locator('.objects').getByText(label, { exact: true })).toBeInViewport({
       ratio: 0.95,
     })
-    // Scroll the picture if needed. Score only via the photo, never via the keyboard shortcut.
-    await page.getByRole('button', { name: 'Inspect ' + label }).scrollIntoViewIfNeeded()
-    const box = await page.locator('.frame img').boundingBox()
-    if (!box) throw new Error('Search photograph is missing')
-    const pt = center(id)
-    const x = box.x + box.width * pt.x
-    const y = box.y + box.height * pt.y
+    const photo = page.getByRole('img', { name: /Quiapo terminal/ })
+    const point = async () => {
+      const rect = await photo.boundingBox()
+      if (!rect) throw new Error('Search photograph is missing')
+      return { x: rect.x + (rect.width * u) / 1672, y: rect.y + (rect.height * v) / 941 }
+    }
+    const width = page.viewportSize()!.width
+    let { x, y } = await point()
+    for (let step = 0; step < 5 && (x < 10 || x > width - 10); step++) {
+      await press(x < 10 ? 'Pan left' : 'Pan right')
+      ;({ x, y } = await point())
+    }
+    expect(x, label).toBeGreaterThan(0)
+    expect(x, label).toBeLessThan(width)
     if (hasTouch) await page.touchscreen.tap(x, y)
     else await page.mouse.click(x, y)
   }
   await expect(page.locator('.stars')).toHaveText('1')
+  await expect(page.getByText(/Accuracy 1000/)).toBeVisible()
   await press(/Examine log/)
   await expect(page.locator('.stars')).toHaveText('0')
   await press(/TVN 418/)

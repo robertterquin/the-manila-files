@@ -647,20 +647,38 @@ blockquote em {
 }
 .zoom {
   display: flex;
+  align-items: center;
   gap: 5px;
   position: absolute;
   right: 16px;
+  left: 16px;
+  justify-content: flex-end;
   bottom: 14px;
   pointer-events: none;
 }
 .zoom button {
   pointer-events: auto;
-  width: 39px;
-  height: 39px;
+  width: 44px;
+  height: 44px;
   background: #091115ca;
 }
-.zoom button:disabled {
-  pointer-events: none;
+.pan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+.pan-track {
+  position: relative;
+  width: clamp(48px, 18vw, 120px);
+  height: 4px;
+  background: #64696d;
+  box-shadow: 0 0 0 1px #03070980;
+}
+.pan-track i {
+  position: absolute;
+  height: 100%;
+  background: var(--gold);
 }
 .notice,
 .flash {
@@ -823,14 +841,15 @@ blockquote em {
   }
   .objects button {
     font-size: 13px;
-    min-height: 34px;
+    min-height: 44px;
   }
   .objects button:nth-child(2) {
     border-right: 1px solid var(--line);
   }
   .zoom {
     right: 10px;
-    bottom: 10px;
+    left: 10px;
+    bottom: 2px;
   }
   .notice {
     bottom: 20%;
