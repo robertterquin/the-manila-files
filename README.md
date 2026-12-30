@@ -19,6 +19,11 @@ Use Node 24 LTS. Install with `npm ci` and run `npm run dev`. Vite prints the lo
 - `npm run build` checks TypeScript and writes the static game to `dist/`.
 - `npm run preview` serves that build.
 - `npm run check` runs lint, tests, and the production build.
+- `npm run test:release` runs `check`, builds `dist/The-Manila-Files.html`, and runs all Playwright browser suites.
+
+## Optional cloud sync & hosting
+
+Guest local saves work out of the box (persisted in both `localStorage` and IndexedDB, with JSON export/import backup and conflict resolution). To enable optional cross-device Supabase cloud sync, run `supabase/schema.sql` in your Supabase SQL Editor and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`). `vercel.json` is preconfigured for static SPA deployment on Vercel; see `docs/release-checklist.md` before external playtests.
 
 ## Playing the pilot
 
@@ -42,5 +47,5 @@ Phone projects emulate touch and viewport size. Keep a separate check on a physi
 - Phases 0–2: planning, foundation and core playable search completed.
 - Phase 3: complete Case 01 (*Huling Biyahe*) investigation — pre-dawn opening with reduced-gore comfort choice, detective badge & partner preview, Manila districts overview, Case File workspace (`Case file | Evidence | Lab | Suspects`) with observation/inference pinning, interactive creased-receipt alignment, Tess’s 3-route branching interview, CCTV driver marking with Migs Rivera’s interview, Ben Flores & Luz Ramos garage interviews, Dr. Ana Soriano’s medico-legal lab report paired with the −4 min clock-sync puzzle, 5-suspect assessment with Lia’s targeted free follow-ups, and an interactive epilogue leading to Case 02. Continuous surveillance footage remains a presentation task, not a claim made by the current build.
 - Phase 4: completed — three optional bonus stages (Stage 03 Spot the Differences with pixel-aligned `terminaldiff.webp`, Stage 06 Photo Reconstruction 9-piece puzzle, Stage 09 Time Attack 45s + Relaxed 12-find mode), 45-star mastery tracking across nine stages, Detective Profile & 15/30/45-star Commendations screen, procedural Manila ambient soundscapes & sparse noir music with separate music/SFX volume sliders and audio cue captions, subtle live fan motion, smooth stage transitions, desktop 6-label tray support, and key evidence result summaries.
-- Phase 5: optional accounts/cloud progress (IndexedDB + Supabase Auth/PostgreSQL with cross-device conflict resolution), real device testing (desktop Safari, physical Android Chrome & iPhone Safari), external playtest and production hosting (Vercel + Cloudflare R2).
-- Phase 6: additional cases and post-launch content.
+- Phase 5: completed (code & release engineering) — IndexedDB persistence with `localStorage` migration and recovery, save revision envelopes with JSON backup/restore, optional Supabase magic-link auth/cloud sync + PostgreSQL RLS schema (`supabase/schema.sql`), cross-device Save Conflict Resolution UI (`Keep this device` / `Use incoming` / `Merge highest progress`), automated Case 01 content integrity test suite, pointer-click E2E coverage across all six scenes + backup/conflict/slow-network E2E checks, `vercel.json` hosting config, CI standalone artifact upload, and `docs/release-checklist.md` for physical device QA and external playtesting.
+- Phase 6: additional cases (starting with Case 02 in Binondo, following the reused `J-184` lead) and post-launch content.
