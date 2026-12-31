@@ -249,23 +249,43 @@ export function BinondoCase({
           {f.action === 'audit' && (
             <>
               <InvoiceAuditEvidence />
-              <VictorInterview file={f} write={write} translation={prefs.translation} />
+              <VictorInterview
+                file={f}
+                write={write}
+                translation={prefs.translation}
+                still={prefs.still}
+              />
             </>
           )}
           {f.action === 'stub' && <TornStubEvidence tapControls={prefs.tapControls} />}
           {f.action === 'sally' && (
-            <SallyInterview file={f} write={write} translation={prefs.translation} />
+            <SallyInterview
+              file={f}
+              write={write}
+              translation={prefs.translation}
+              still={prefs.still}
+            />
           )}
           {f.action === 'delivery' && (
             <>
               <BinondoCamera mode="delivery" offset={offset} onOffset={setOffset} />
-              <JunInterview file={f} write={write} translation={prefs.translation} />
+              <JunInterview
+                file={f}
+                write={write}
+                translation={prefs.translation}
+                still={prefs.still}
+              />
             </>
           )}
           {f.action === 'books' && (
             <>
               <TwinLedgerEvidence />
-              <AnnexInterviews file={f} write={write} translation={prefs.translation} />
+              <AnnexInterviews
+                file={f}
+                write={write}
+                translation={prefs.translation}
+                still={prefs.still}
+              />
             </>
           )}
           {f.action === 'alleySync' && (

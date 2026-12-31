@@ -3080,3 +3080,22 @@ dialog.wide-dialog {
 .link-banner.is-linked svg {
   color: #4bd88e;
 }
+
+/* Phase 7B: SpokenLine typewriter dialogue cadence. */
+.spoken-quote.is-typing {
+  cursor: pointer;
+}
+.type-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--gold);
+  animation: blink-caret 0.7s steps(2, start) infinite;
+}
+@keyframes blink-caret {
+  to {
+    opacity: 0;
+  }
+}

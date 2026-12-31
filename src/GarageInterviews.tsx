@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronRight } from 'lucide-react'
 import { askGarage, type FileState } from './case/investigation'
+import { SpokenLine } from './SpokenLine'
 
 const garageCast = {
   ben: {
@@ -61,10 +62,12 @@ export function GarageInterviews({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: FileState
   write: (f: FileState) => void
   translation: boolean
+  still?: boolean
 }) {
   const [speaker, setSpeaker] = useState<'ben' | 'luz'>('ben')
   const heard = file.garageHeard ?? []
@@ -97,10 +100,13 @@ export function GarageInterviews({
           </figcaption>
         </figure>
         <div className="witness-replies">
-          <blockquote aria-live="polite">
-            <b>{person.name}</b>“{reply?.answer ?? person.greeting}”
-            {translation && <em>{reply?.translation ?? person.greetingEn}</em>}
-          </blockquote>
+          <SpokenLine
+            speaker={person.name}
+            text={reply?.answer ?? person.greeting}
+            translation={reply?.translation ?? person.greetingEn}
+            showTranslation={translation}
+            instant={still}
+          />
           {person.questions.map((q) => (
             <button
               type="button"

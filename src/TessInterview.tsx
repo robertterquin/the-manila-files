@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronRight, RotateCcw } from 'lucide-react'
 import { setTessInterview, type FileState, type TessRoute } from './case/investigation'
+import { SpokenLine } from './SpokenLine'
 
 const questions: readonly {
   route: TessRoute
@@ -52,10 +53,12 @@ export function TessInterview({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: FileState
   write: (f: FileState) => void
   translation: boolean
+  still?: boolean
 }) {
   const [selected, setSelected] = useState<number | null>(() => file.tessHeard?.at(-1) ?? null)
   const asked = file.tessHeard ?? []
@@ -77,20 +80,21 @@ export function TessInterview({
         </figcaption>
       </figure>
       <div className="witness-replies">
-        <blockquote aria-live="polite">
-          <b>Aling Tess</b>“
-          {pressed
-            ? 'Pasensya na, Detective, abala talaga sa counter kagabi. Hindi ko kayang magbigay ng eksaktong minuto.'
-            : (reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.')}
-          ”
-          {translation && (
-            <em>
-              {pressed
-                ? 'Sorry, Detective, the counter was busy last night. I can’t give you an exact minute.'
-                : (reply?.translation ?? 'Yes, Detective. Please ask your questions.')}
-            </em>
-          )}
-        </blockquote>
+        <SpokenLine
+          speaker="Aling Tess"
+          text={
+            pressed
+              ? 'Pasensya na, Detective, abala talaga sa counter kagabi. Hindi ko kayang magbigay ng eksaktong minuto.'
+              : (reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.')
+          }
+          translation={
+            pressed
+              ? 'Sorry, Detective, the counter was busy last night. I can’t give you an exact minute.'
+              : (reply?.translation ?? 'Yes, Detective. Please ask your questions.')
+          }
+          showTranslation={translation}
+          instant={still}
+        />
         {file.tessRoute && (
           <div className="route-chip">
             <span className="label">Interview route</span>

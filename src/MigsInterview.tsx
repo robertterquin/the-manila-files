@@ -1,5 +1,6 @@
 import { Check, ChevronRight } from 'lucide-react'
 import { askMigs, type FileState } from './case/investigation'
+import { SpokenLine } from './SpokenLine'
 
 const migsQuestions = [
   {
@@ -40,10 +41,12 @@ export function MigsInterview({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: FileState
   write: (f: FileState) => void
   translation: boolean
+  still?: boolean
 }) {
   const heard = file.migsHeard ?? []
   const current = heard.at(-1)
@@ -60,16 +63,18 @@ export function MigsInterview({
         </figcaption>
       </figure>
       <div className="witness-replies">
-        <blockquote aria-live="polite">
-          <b>Migs Rivera</b>“
-          {reply?.answer ?? 'Detective, kung tungkol sa biyahe kagabi, magpapaliwanag naman ako.'}”
-          {translation && (
-            <em>
-              {reply?.translation ??
-                'Detective, if this is about last night’s trip, I’ll explain everything.'}
-            </em>
-          )}
-        </blockquote>
+        <SpokenLine
+          speaker="Migs Rivera"
+          text={
+            reply?.answer ?? 'Detective, kung tungkol sa biyahe kagabi, magpapaliwanag naman ako.'
+          }
+          translation={
+            reply?.translation ??
+            'Detective, if this is about last night’s trip, I’ll explain everything.'
+          }
+          showTranslation={translation}
+          instant={still}
+        />
         {visible.map((q) => (
           <button
             type="button"

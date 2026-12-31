@@ -21,6 +21,7 @@ const sceneKeyClues: Record<Scene, string> = {
   office: 'Key evidence: Driver deduction ledger, signed reconciliation & camera feed',
 }
 import { InvestigationDesk } from './EvidenceDesk'
+import { SpokenLine } from './SpokenLine'
 import { BonusDifferences } from './BonusDifferences'
 import { BonusReconstruction } from './BonusReconstruction'
 import { BonusTimeAttack } from './BonusTimeAttack'
@@ -72,6 +73,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
         translation={prefs.translation}
         reducedGore={prefs.reducedGore}
         tapControls={prefs.tapControls}
+        still={prefs.still}
         paused={paused}
       />
     )
@@ -219,16 +221,18 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
         <div className="body">
           {tag}
           <h2>Rudy Santos</h2>
-          <blockquote ref={reply} aria-live="polite">
-            <b>Dispatcher</b>“
-            {show
-              ? show.answer.slice(1, -1)
-              : 'Sandali lang, Detective. Ano po ang gusto ninyong malaman?'}
-            ”
-            {prefs.translation && (
-              <em>{show?.translation ?? 'One moment, Detective. What would you like to know?'}</em>
-            )}
-          </blockquote>
+          <SpokenLine
+            blockRef={reply}
+            speaker="Dispatcher"
+            text={
+              show
+                ? show.answer.slice(1, -1)
+                : 'Sandali lang, Detective. Ano po ang gusto ninyong malaman?'
+            }
+            translation={show?.translation ?? 'One moment, Detective. What would you like to know?'}
+            showTranslation={prefs.translation}
+            instant={prefs.still}
+          />
           {questions.map((q, i) => (
             <button
               className="choice row"

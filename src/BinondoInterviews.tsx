@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronRight, RotateCcw } from 'lucide-react'
 import type { BinondoState } from './case/binondo'
+import { SpokenLine } from './SpokenLine'
 
 const victorQuestions = [
   {
@@ -23,10 +24,12 @@ export function VictorInterview({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   translation: boolean
+  still?: boolean
 }) {
   const active = file.victorHeard.at(-1)
   const reply = active === undefined ? null : victorQuestions[active]
@@ -40,17 +43,19 @@ export function VictorInterview({
         </figcaption>
       </figure>
       <div className="witness-replies">
-        <blockquote aria-live="polite">
-          <b>Victor Lim</b>“
-          {reply?.answer ?? 'Detective, matagal na sa akin si Ernie. Hindi ko inakalang mangyayari ito.'}
-          ”
-          {translation && (
-            <em>
-              {reply?.translation ??
-                'Detective, Ernie worked with me for years. I never thought this would happen.'}
-            </em>
-          )}
-        </blockquote>
+        <SpokenLine
+          speaker="Victor Lim"
+          text={
+            reply?.answer ??
+            'Detective, matagal na sa akin si Ernie. Hindi ko inakalang mangyayari ito.'
+          }
+          translation={
+            reply?.translation ??
+            'Detective, Ernie worked with me for years. I never thought this would happen.'
+          }
+          showTranslation={translation}
+          instant={still}
+        />
         {victorQuestions.map((q, i) => (
           <button
             type="button"
@@ -115,10 +120,12 @@ export function SallyInterview({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   translation: boolean
+  still?: boolean
 }) {
   const [selected, setSelected] = useState<number | null>(() => file.sallyHeard.at(-1) ?? null)
   const pressed = file.sallyTone === 'pressed'
@@ -134,20 +141,22 @@ export function SallyInterview({
         </figcaption>
       </figure>
       <div className="witness-replies">
-        <blockquote aria-live="polite">
-          <b>Ate Sally</b>“
-          {pressed
-            ? 'Naku, Detective, nagluluto ako ng sabaw noon—hindi ko na matandaan ang eksaktong minuto.'
-            : (reply?.answer ?? 'Sige po, Detective. Ano ang gusto ninyong itanong tungkol kay Mang Ernie?')}
-          ”
-          {translation && (
-            <em>
-              {pressed
-                ? 'I was tending the broth pot then, Detective—I can’t give you an exact minute.'
-                : (reply?.translation ?? 'Go ahead, Detective. What do you want to ask about Ernie?')}
-            </em>
-          )}
-        </blockquote>
+        <SpokenLine
+          speaker="Ate Sally"
+          text={
+            pressed
+              ? 'Naku, Detective, nagluluto ako ng sabaw noon—hindi ko na matandaan ang eksaktong minuto.'
+              : (reply?.answer ??
+                'Sige po, Detective. Ano ang gusto ninyong itanong tungkol kay Mang Ernie?')
+          }
+          translation={
+            pressed
+              ? 'I was tending the broth pot then, Detective—I can’t give you an exact minute.'
+              : (reply?.translation ?? 'Go ahead, Detective. What do you want to ask about Ernie?')
+          }
+          showTranslation={translation}
+          instant={still}
+        />
         {pressed ? (
           <div className="branch-recovery">
             <p className="fine">
@@ -276,10 +285,12 @@ export function JunInterview({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   translation: boolean
+  still?: boolean
 }) {
   const active = file.junHeard.at(-1)
   const reply = active === undefined ? null : junQuestions[active]
@@ -294,17 +305,19 @@ export function JunInterview({
         </figcaption>
       </figure>
       <div className="witness-replies">
-        <blockquote aria-live="polite">
-          <b>Jun Bautista</b>“
-          {reply?.answer ?? 'Detective, nag-deliver lang ako nang madaling-araw. Buhay pa si Mang Ernie nang umalis ako.'}
-          ”
-          {translation && (
-            <em>
-              {reply?.translation ??
-                'Detective, I only made my early delivery. Ernie was alive when I left.'}
-            </em>
-          )}
-        </blockquote>
+        <SpokenLine
+          speaker="Jun Bautista"
+          text={
+            reply?.answer ??
+            'Detective, nag-deliver lang ako nang madaling-araw. Buhay pa si Mang Ernie nang umalis ako.'
+          }
+          translation={
+            reply?.translation ??
+            'Detective, I only made my early delivery. Ernie was alive when I left.'
+          }
+          showTranslation={translation}
+          instant={still}
+        />
         {visible.map((q) => (
           <button
             type="button"
@@ -383,10 +396,12 @@ export function AnnexInterviews({
   file,
   write,
   translation,
+  still = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   translation: boolean
+  still?: boolean
 }) {
   const [speaker, setSpeaker] = useState<'dante' | 'gina'>('dante')
   const person = annexCast[speaker]
@@ -418,10 +433,13 @@ export function AnnexInterviews({
           </figcaption>
         </figure>
         <div className="witness-replies">
-          <blockquote aria-live="polite">
-            <b>{person.name}</b>“{reply?.answer ?? person.greeting}”
-            {translation && <em>{reply?.translation ?? person.greetingEn}</em>}
-          </blockquote>
+          <SpokenLine
+            speaker={person.name}
+            text={reply?.answer ?? person.greeting}
+            translation={reply?.translation ?? person.greetingEn}
+            showTranslation={translation}
+            instant={still}
+          />
           {person.questions.map((q) => (
             <button
               type="button"

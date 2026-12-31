@@ -116,6 +116,7 @@ type Props = {
   translation: boolean
   reducedGore?: boolean
   tapControls?: boolean
+  still?: boolean
   paused: boolean
 }
 export function InvestigationDesk({
@@ -124,6 +125,7 @@ export function InvestigationDesk({
   translation,
   reducedGore = false,
   tapControls = false,
+  still = false,
   paused,
 }: Props) {
   const [wrong, setWrong] = useState(false)
@@ -144,16 +146,16 @@ export function InvestigationDesk({
           {f.action === 'charges' && (
             <>
               <ChargeEvidence />
-              <GarageInterviews file={f} write={write} translation={translation} />
+              <GarageInterviews file={f} write={write} translation={translation} still={still} />
             </>
           )}
           {f.action === 'tess' && (
-            <TessInterview file={f} write={write} translation={translation} />
+            <TessInterview file={f} write={write} translation={translation} still={still} />
           )}
           {f.action === 'street' && (
             <>
               <CameraReview mode="street" paused={paused} offset={offset} onOffset={setOffset} />
-              <MigsInterview file={f} write={write} translation={translation} />
+              <MigsInterview file={f} write={write} translation={translation} still={still} />
             </>
           )}
           {f.action === 'sync' && (
