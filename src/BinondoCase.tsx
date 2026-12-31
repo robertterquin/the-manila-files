@@ -45,6 +45,7 @@ import { InvoiceAuditEvidence, TornStubEvidence, TwinLedgerEvidence } from './Bi
 import { AnnexInterviews, JunInterview, SallyInterview, VictorInterview } from './BinondoInterviews'
 import { BinondoCamera, binondoAligned } from './BinondoCamera'
 import { BinondoLab } from './BinondoLab'
+import { BinondoTimeline } from './CaseTimeline'
 
 const binondoKeyClues: Record<BinondoScene, string> = {
   storefront: 'Key evidence: Counter receipt spike with duplicate J-184 invoice & accounting ledger',
@@ -674,6 +675,10 @@ export function BinondoCase({
 
         {tab === 'evidence' && (
           <div key="evidence" className="tab-panel journal-view">
+            <BinondoTimeline
+              file={f}
+              onOpenAction={(action) => write({ ...f, stage: 'action', action })}
+            />
             {entries.length === 0 ? (
               <p className="fine">
                 Search the auto supply counter and audit invoice J-184 to log your first Binondo

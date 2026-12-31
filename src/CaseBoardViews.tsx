@@ -1,6 +1,7 @@
 import { Pin, PinOff } from 'lucide-react'
 import { evidenceJournal, suspects } from './case/cast'
-import { togglePin, type FileState } from './case/investigation'
+import { openLead, reopenForReview, togglePin, type FileState } from './case/investigation'
+import { QuiapoTimeline } from './CaseTimeline'
 
 export function EvidenceJournalView({
   file,
@@ -14,6 +15,11 @@ export function EvidenceJournalView({
   const pinnedEntries = entries.filter((entry) => pinned.includes(entry.id))
   return (
     <section className="journal-view" aria-label="Evidence journal">
+      <QuiapoTimeline
+        file={file}
+        onOpenLead={() => write(openLead(file))}
+        onOpenAction={(action) => write(reopenForReview(file, action))}
+      />
       {pinnedEntries.length > 0 && (
         <div className="pinboard" aria-label="Pinned findings">
           <div className="label">Pinned claims ({pinnedEntries.length})</div>

@@ -3146,3 +3146,127 @@ dialog.wide-dialog {
   background: #ffcb3826;
   color: var(--gold);
 }
+
+/* Phase 7C: Interactive Midnight Timeline on Evidence boards. */
+.timeline-card {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #0b1318;
+  border: 1px solid var(--line);
+}
+.timeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.timeline-head h3 {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+}
+.timeline-head h3 svg {
+  color: var(--gold);
+}
+.timeline-progress {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #ffcb3816;
+  border: 1px solid #ffcb3844;
+}
+.timeline-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 8px;
+}
+.timeline-node {
+  position: relative;
+  appearance: none;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #121b22;
+  color: var(--ink);
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.timeline-node time {
+  font: 700 11px var(--mono);
+  color: var(--gold);
+}
+.timeline-node strong {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.timeline-node.locked {
+  opacity: 0.6;
+}
+.timeline-node.locked time {
+  color: #8b99a1;
+}
+.timeline-node.active {
+  border-color: var(--gold);
+  background: #192630;
+  box-shadow: 0 0 0 1px #ffcb3855;
+}
+.timeline-lock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #8b99a1;
+}
+.timeline-detail {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: #121c24;
+  border-left: 3px solid var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.timeline-detail-text {
+  flex: 1 1 260px;
+}
+.timeline-detail-text strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.timeline-detail-text p {
+  margin: 0 !important;
+  font-size: 13px;
+  color: #c7d1d6;
+}
+.timeline-jump {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  background: #ffcb381c;
+  color: var(--gold);
+  font: 700 12px var(--font);
+  cursor: pointer;
+}
+.timeline-jump:hover {
+  background: #ffcb3833;
+}

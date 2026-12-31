@@ -1,0 +1,237 @@
+import { useState } from 'react'
+import { ArrowRight, Clock, Lock } from 'lucide-react'
+import {
+  isSolved,
+  rudyDone,
+  type ActionId,
+  type FileState,
+} from './case/investigation'
+import { binondoSolved, type BinondoActionId, type BinondoState } from './case/binondo'
+
+type TimelineItem = {
+  id: string
+  time: string
+  title: string
+  summary: string
+  unlocked: boolean
+  canJump: boolean
+  jumpLabel: string
+  onJump: () => void
+}
+
+function TimelineStrip({
+  label,
+  title,
+  items,
+}: {
+  label: string
+  title: string
+  items: TimelineItem[]
+}) {
+  const firstOpen = items.find((i) => i.unlocked)?.id ?? items[0].id
+  const [selectedId, setSelectedId] = useState<string>(firstOpen)
+  const active = items.find((i) => i.id === selectedId) ?? items[0]
+  const unlockedCount = items.filter((i) => i.unlocked).length
+
+  return (
+    <section className="timeline-card" aria-label={title}>
+      <header className="timeline-head">
+        <div>
+          <div className="label">{label}</div>
+          <h3>
+            <Clock size={16} /> {title}
+          </h3>
+        </div>
+        <span className="timeline-progress">
+          {unlockedCount} / {items.length} verified
+        </span>
+      </header>
+      <div className="timeline-track" role="tablist" aria-label={title + ' events'}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active.id === item.id}
+            className={
+              'timeline-node' +
+              (item.unlocked ? ' unlocked' : ' locked') +
+              (active.id === item.id ? ' active' : '')
+            }
+            onClick={() => setSelectedId(item.id)}
+          >
+            <time>{item.time}</time>
+            <strong>{item.unlocked ? item.title : 'Unverified'}</strong>
+            {!item.unlocked && <Lock size={12} className="timeline-lock" />}
+          </button>
+        ))}
+      </div>
+      <div className="timeline-detail" aria-live="polite">
+        <div className="timeline-detail-text">
+          <strong>
+            {active.time} · {active.unlocked ? active.title : 'Pending verification'}
+          </strong>
+          <p>
+            {active.unlocked
+              ? active.summary
+              : 'Complete the matching scene search and evidence review to pin this timestamp.'}
+          </p>
+        </div>
+        {active.unlocked && active.canJump && (
+          <button type="button" className="timeline-jump" onClick={active.onJump}>
+            {active.jumpLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function QuiapoTimeline({
+  file,
+  onOpenLead,
+  onOpenAction,
+}: {
+  file: FileState
+  onOpenLead: () => void
+  onOpenAction: (action: ActionId) => void
+}) {
+  const paid = file.paid ?? []
+  const items: TimelineItem[] = [
+    {
+      id: 'q-1204',
+      time: '12:04 AM',
+      title: 'Paresan ni Tess',
+      summary:
+        'Nestor eats pares and asks for extra broth (slip 013764, ₱80). A younger driver waits near the curb outside.',
+      unlocked: isSolved(file, 'receipt') || isSolved(file, 'tess'),
+      canJump: paid.includes('tess') || paid.includes('receipt'),
+      jumpLabel: paid.includes('tess') ? 'Open Tess interview' : 'Open receipt review',
+      onJump: () => onOpenAction(paid.includes('tess') ? 'tess' : 'receipt'),
+    },
+    {
+      id: 'q-1208',
+      time: '12:08 AM',
+      title: 'TVN 642 departs',
+      summary:
+        'Dispatch log and street CCTV record TVN 642 leaving Quiapo while Nestor eats—driven by relief driver Migs Rivera.',
+      unlocked: rudyDone(file) || isSolved(file, 'street'),
+      canJump: paid.includes('street') || file.unlocked,
+      jumpLabel: paid.includes('street') ? 'Open street CCTV' : 'Review Rudy & log',
+      onJump: () => (paid.includes('street') ? onOpenAction('street') : onOpenLead()),
+    },
+    {
+      id: 'q-1219',
+      time: '12:19 AM',
+      title: 'Migs returns jeep',
+      summary:
+        'Migs hands back TVN 642 and leaves on foot. Nestor stays alive beside the jeep expecting someone from the garage.',
+      unlocked: isSolved(file, 'street'),
+      canJump: paid.includes('street'),
+      jumpLabel: 'Inspect 12:19 frame',
+      onJump: () => onOpenAction('street'),
+    },
+    {
+      id: 'q-1221',
+      time: '12:21 AM',
+      title: 'Passage entry',
+      summary:
+        'After −4 min garage clock correction, Cora Lim enters the side passage with the disputed J-184 repair deduction file (₱2,400 vs ₱1,200).',
+      unlocked: isSolved(file, 'sync'),
+      canJump: paid.includes('sync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('sync'),
+    },
+    {
+      id: 'q-1224',
+      time: '12:24 AM',
+      title: 'Passage exit',
+      summary:
+        'Cora Lim exits past the garage gate inside Dr. Soriano’s 12:15–12:35 AM medico-legal trauma window (ML-25-0118).',
+      unlocked: isSolved(file, 'sync'),
+      canJump: paid.includes('sync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('sync'),
+    },
+  ]
+  return (
+    <TimelineStrip
+      label="18 Jan 2025 · Quiapo reconstruction"
+      title="Midnight Timeline"
+      items={items}
+    />
+  )
+}
+
+export function BinondoTimeline({
+  file,
+  onOpenAction,
+}: {
+  file: BinondoState
+  onOpenAction: (action: BinondoActionId) => void
+}) {
+  const items: TimelineItem[] = [
+    {
+      id: 'b-1245',
+      time: '12:45 AM',
+      title: 'Panciteria mami',
+      summary:
+        'Ernie Tan buys beef mami from Ate Sally and rushes back to the stockroom expecting a fleet accountant.',
+      unlocked: binondoSolved(file, 'sally'),
+      canJump: file.paid.includes('sally'),
+      jumpLabel: 'Open Sally interview',
+      onJump: () => onOpenAction('sally'),
+    },
+    {
+      id: 'b-0102',
+      time: '1:02 AM',
+      title: 'Dock 3 drop-off',
+      summary:
+        'Courier Jun Bautista unloads brake boxes under carbon stub B-409 (initialed M.C.) while Ernie signs.',
+      unlocked: binondoSolved(file, 'delivery') || binondoSolved(file, 'stub'),
+      canJump: file.paid.includes('delivery') || file.paid.includes('stub'),
+      jumpLabel: file.paid.includes('delivery') ? 'Open alley CCTV' : 'Open stub B-409',
+      onJump: () => onOpenAction(file.paid.includes('delivery') ? 'delivery' : 'stub'),
+    },
+    {
+      id: 'b-0108',
+      time: '1:08 AM',
+      title: 'Courier exits alley',
+      summary:
+        'Jun Bautista’s delivery van drives out of the estero alley, clearing him seven minutes before the assault.',
+      unlocked: binondoSolved(file, 'delivery'),
+      canJump: file.paid.includes('delivery'),
+      jumpLabel: 'Inspect 1:08 frame',
+      onJump: () => onOpenAction('delivery'),
+    },
+    {
+      id: 'b-0115',
+      time: '1:15 AM',
+      title: 'Spare key #3 entry',
+      summary:
+        'After −6 min corridor clock alignment, Marco Chua unlocks the rear steel door with counting-room spare key #3.',
+      unlocked: binondoSolved(file, 'alleySync'),
+      canJump: file.paid.includes('alleySync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('alleySync'),
+    },
+    {
+      id: 'b-0121',
+      time: '1:21 AM',
+      title: 'Ledger removed',
+      summary:
+        'Marco Chua exits carrying Ernie’s audited J-184 twin ledger inside Dr. Soriano’s 1:10–1:25 AM window (ML-25-0122).',
+      unlocked: binondoSolved(file, 'alleySync'),
+      canJump: file.paid.includes('alleySync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('alleySync'),
+    },
+  ]
+  return (
+    <TimelineStrip
+      label="22 Jan 2025 · Binondo reconstruction"
+      title="Midnight Timeline"
+      items={items}
+    />
+  )
+}
