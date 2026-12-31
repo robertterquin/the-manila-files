@@ -266,16 +266,79 @@ h3 {
   z-index: 1;
   width: min(30vw, 54vh, 485px);
   margin: 30px 0 25px 2.2vw;
-  animation: enter 0.6s ease-out;
+}
+.topbar {
+  animation: rise-fade 0.45s var(--ease-out) both;
+}
+.home-foot {
+  animation: rise-fade 0.5s var(--ease-out) 0.28s both;
 }
 .wordmark {
   margin: 0 0 clamp(24px, 6vh, 72px);
   color: #f7f3e9;
-  filter: drop-shadow(0 4px 8px #03070c55);
+  filter: drop-shadow(0 6px 14px #03070c75);
 }
 .wordmark > svg {
   width: 100%;
   overflow: visible;
+}
+.wm-the {
+  animation: rise-fade 0.36s var(--ease-out) 0.04s both;
+}
+.wm-rule {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: draw-rule 0.5s var(--ease-out) 0.1s both;
+}
+.wm-title {
+  animation: rise-fade 0.52s var(--ease-out) 0.12s both;
+}
+.wm-print {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp-print 0.44s var(--ease-out) 0.24s both;
+}
+.menu-start {
+  animation: rise-fade 0.46s var(--ease-out) 0.22s both;
+}
+.menu-start svg:last-child {
+  transition: transform 0.2s var(--ease-out);
+}
+.menu-start:hover svg:last-child {
+  transform: translateX(4px);
+}
+.links {
+  animation: rise-fade 0.46s var(--ease-out) 0.3s both;
+}
+@keyframes rise-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes draw-rule {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes stamp-print {
+  from {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .primary {
   display: flex;

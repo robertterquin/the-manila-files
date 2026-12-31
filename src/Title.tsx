@@ -32,10 +32,13 @@ export function Title() {
           />
         </defs>
         <g fill="#fac63c">
-          <path d="M1 1H21V6H14V26H8V6H1ZM29 1H35V10H43V1H49V26H43V16H35V26H29ZM59 1H76V6H65V11H75V16H65V21H76V26H59Z" />
-          <path d="M91 12H349V15H91Z" />
+          <path
+            className="wm-the"
+            d="M1 1H21V6H14V26H8V6H1ZM29 1H35V10H43V1H49V26H43V16H35V26H29ZM59 1H76V6H65V11H75V16H65V21H76V26H59Z"
+          />
+          <path className="wm-rule" d="M91 12H349V15H91Z" />
         </g>
-        <g mask="url(#grain)">
+        <g mask="url(#grain)" className="wm-title">
           <g transform="translate(0 37)">
             <path d="M1 103V0H32L39 55L46 0H77V103H56V44L48 103H30L22 44V103Z" />
             <use href="#letter-a" x="82" />
@@ -48,7 +51,9 @@ export function Title() {
           </g>
         </g>
         <g transform="translate(249 146) rotate(13 52 52)" color="#fac63c">
-          <Fingerprint width={104} height={104} strokeWidth={1.1} />
+          <g className="wm-print">
+            <Fingerprint width={104} height={104} strokeWidth={1.1} />
+          </g>
         </g>
       </svg>
     </h1>
