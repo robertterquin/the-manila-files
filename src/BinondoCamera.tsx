@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BookmarkCheck, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
+import { sound } from './audio'
 import { clock } from './case/camera'
 
 type CamId = 'alley' | 'back'
@@ -131,6 +132,24 @@ export function BinondoCamera({
   const [marked, setMarked] = useState<number[]>([])
   const current = moments[index]
   const cameras: CamId[] = mode === 'delivery' ? ['alley'] : ['alley', 'back']
+  const isMarked = marked.includes(current.minute)
+  const toggleMark = () => {
+    sound('shutter', true, 0.55)
+    setMarked((old) =>
+      old.includes(current.minute)
+        ? old.filter((x) => x !== current.minute)
+        : [...old, current.minute],
+    )
+  }
+  const go = (next: number) => {
+    const clamped = Math.max(0, Math.min(next, moments.length - 1))
+    if (clamped !== index) sound('shutter', true, 0.45)
+    setIndex(clamped)
+  }
+  const nudgeOffset = (next: number) => {
+    onOffset(next)
+    sound(binondoAligned(next) ? 'star' : 'click', true, 0.5)
+  }
 
   return (
     <section className="camera-review" aria-label="Binondo camera review station">
@@ -141,6 +160,7 @@ export function BinondoCamera({
       <div className="camera-grid">
         {cameras.map((cam) => {
           const frame = current.frames.find((f) => f.camera === cam)
+          const canTag = mode === 'delivery' && cam === 'alley' && !!frame
           return (
             <figure className="camera-figure" key={cam}>
               <figcaption>
@@ -152,7 +172,14 @@ export function BinondoCamera({
                 )}
               </figcaption>
               {frame ? (
-                <div className="camera-screen">
+                <div
+                  className={
+                    'camera-screen' +
+                    (canTag ? ' is-taggable' : '') +
+                    (canTag && isMarked ? ' is-tagged' : '')
+                  }
+                  onClick={canTag ? toggleMark : undefined}
+                >
                   <img
                     src={binondoCamPhotos[cam]}
                     alt={frame.caption}
@@ -161,6 +188,23 @@ export function BinondoCamera({
                       top: frame.index > 1 ? '-100%' : '0',
                     }}
                   />
+                  <i className="camera-scanlines" aria-hidden="true" />
+                  <span className="camera-hud" aria-hidden="true">
+                    <b>● REC</b> {cam === 'alley' ? 'CAM-B1' : 'CAM-B2'} · {clock(frame.raw)}
+                  </span>
+                  {canTag && (
+                    <button
+                      type="button"
+                      className={'frame-tag' + (isMarked ? ' is-tagged' : '')}
+                      aria-pressed={isMarked}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleMark()
+                      }}
+                    >
+                      {isMarked ? 'TAGGED' : 'Tag frame'}
+                    </button>
+                  )}
                   <span className="camera-disclaimer">Reconstructed still</span>
                 </div>
               ) : (
@@ -180,7 +224,7 @@ export function BinondoCamera({
           className="icon"
           aria-label="Previous Binondo event"
           disabled={index === 0}
-          onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          onClick={() => go(index - 1)}
         >
           <ChevronLeft />
         </button>
@@ -189,7 +233,7 @@ export function BinondoCamera({
           className="icon"
           aria-label="Next Binondo event"
           disabled={index === moments.length - 1}
-          onClick={() => setIndex((i) => Math.min(moments.length - 1, i + 1))}
+          onClick={() => go(index + 1)}
         >
           <ChevronRight />
         </button>
@@ -204,7 +248,7 @@ export function BinondoCamera({
             key={m.minute}
             className="camera-marker"
             aria-pressed={i === index}
-            onClick={() => setIndex(i)}
+            onClick={() => go(i)}
           >
             <span>{m.title}</span>
             <small>{clock(m.minute)}</small>
@@ -223,17 +267,11 @@ export function BinondoCamera({
           </div>
           <button
             type="button"
-            className={'mark-btn' + (marked.includes(current.minute) ? ' marked' : '')}
-            onClick={() =>
-              setMarked((old) =>
-                old.includes(current.minute)
-                  ? old.filter((x) => x !== current.minute)
-                  : [...old, current.minute],
-              )
-            }
+            className={'mark-btn' + (isMarked ? ' marked' : '')}
+            onClick={toggleMark}
           >
             <BookmarkCheck size={16} />
-            {marked.includes(current.minute) ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
+            {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
           </button>
         </div>
       )}
@@ -249,7 +287,7 @@ export function BinondoCamera({
               className="icon"
               aria-label="Subtract one minute"
               disabled={offset <= -10}
-              onClick={() => onOffset(offset - 1)}
+              onClick={() => nudgeOffset(offset - 1)}
             >
               <Minus />
             </button>
@@ -262,7 +300,7 @@ export function BinondoCamera({
               className="icon"
               aria-label="Add one minute"
               disabled={offset >= 10}
-              onClick={() => onOffset(offset + 1)}
+              onClick={() => nudgeOffset(offset + 1)}
             >
               <Plus />
             </button>
@@ -287,7 +325,7 @@ export function BinondoCamera({
                 ))}
             </tbody>
           </table>
-          <span className="clock-match" role="status">
+          <span className={'clock-match' + (binondoAligned(offset) ? ' synced' : '')} role="status">
             {binondoAligned(offset)
               ? 'Both Binondo event clocks agree.'
               : 'The two event clocks do not yet agree.'}

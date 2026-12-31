@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BookmarkCheck, ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
+import { sound } from './audio'
 import {
   aligned,
   cameraPhotos,
@@ -15,7 +16,26 @@ const titles: Record<Camera, string> = {
   counter: 'Pares counter',
   garage: 'Garage passage',
 }
-function CameraFrame({ camera, frame, offset }: { camera: Camera; frame?: Frame; offset: number }) {
+const camCodes: Record<Camera, string> = {
+  street: 'CAM-01',
+  counter: 'CAM-02',
+  garage: 'CAM-03',
+}
+function CameraFrame({
+  camera,
+  frame,
+  offset,
+  canTag,
+  tagged,
+  onTag,
+}: {
+  camera: Camera
+  frame?: Frame
+  offset: number
+  canTag?: boolean
+  tagged?: boolean
+  onTag?: () => void
+}) {
   return (
     <figure className="camera-figure">
       <figcaption>
@@ -27,12 +47,32 @@ function CameraFrame({ camera, frame, offset }: { camera: Camera; frame?: Frame;
         )}
       </figcaption>
       {frame ? (
-        <div className="camera-screen">
+        <div
+          className={'camera-screen' + (canTag ? ' is-taggable' : '') + (tagged ? ' is-tagged' : '')}
+          onClick={canTag ? onTag : undefined}
+        >
           <img
             src={cameraPhotos[camera]}
             alt={frame.caption}
             style={{ left: frame.index % 2 ? '-100%' : '0', top: frame.index > 1 ? '-100%' : '0' }}
           />
+          <i className="camera-scanlines" aria-hidden="true" />
+          <span className="camera-hud" aria-hidden="true">
+            <b>● REC</b> {camCodes[camera]} · {clock(frame.raw)}
+          </span>
+          {canTag && onTag && (
+            <button
+              type="button"
+              className={'frame-tag' + (tagged ? ' is-tagged' : '')}
+              aria-pressed={tagged}
+              onClick={(e) => {
+                e.stopPropagation()
+                onTag()
+              }}
+            >
+              {tagged ? 'TAGGED' : 'Tag frame'}
+            </button>
+          )}
           <span className="camera-disclaimer">Reconstructed still</span>
         </div>
       ) : (
@@ -66,6 +106,7 @@ export function CameraReview({
   const canMark = mode === 'street' && (current.minute === 8 || current.minute === 19)
   const isMarked = marked.includes(current.minute)
   function toggleMark(minute: number) {
+    sound('shutter', true, 0.55)
     setMarked((old) => (old.includes(minute) ? old.filter((m) => m !== minute) : [...old, minute]))
   }
   useEffect(() => {
@@ -83,8 +124,14 @@ export function CameraReview({
     return () => document.removeEventListener('visibilitychange', hide)
   }, [])
   function go(next: number) {
+    const clamped = Math.max(0, Math.min(next, events.length - 1))
+    if (clamped !== index) sound('shutter', true, 0.45)
     setPlaying(false)
-    setIndex(Math.max(0, Math.min(next, events.length - 1)))
+    setIndex(clamped)
+  }
+  function nudgeOffset(next: number) {
+    onOffset(next)
+    sound(aligned(next) ? 'star' : 'click', true, 0.5)
   }
   const second: Camera = mode === 'street' ? 'counter' : 'garage'
   return (
@@ -100,6 +147,9 @@ export function CameraReview({
             camera={camera}
             frame={current.frames.find((f) => f.camera === camera)}
             offset={offset}
+            canTag={canMark && camera === 'street'}
+            tagged={isMarked}
+            onTag={() => toggleMark(current.minute)}
           />
         ))}
       </div>
@@ -194,7 +244,7 @@ export function CameraReview({
               className="icon"
               aria-label="Subtract one minute"
               disabled={offset <= -8}
-              onClick={() => onOffset(offset - 1)}
+              onClick={() => nudgeOffset(offset - 1)}
             >
               <Minus />
             </button>
@@ -206,7 +256,7 @@ export function CameraReview({
               className="icon"
               aria-label="Add one minute"
               disabled={offset >= 8}
-              onClick={() => onOffset(offset + 1)}
+              onClick={() => nudgeOffset(offset + 1)}
             >
               <Plus />
             </button>
@@ -231,7 +281,7 @@ export function CameraReview({
                 ))}
             </tbody>
           </table>
-          <span className="clock-match" role="status">
+          <span className={'clock-match' + (aligned(offset) ? ' synced' : '')} role="status">
             {aligned(offset)
               ? 'Both event clocks agree.'
               : 'The two event clocks do not yet agree.'}
