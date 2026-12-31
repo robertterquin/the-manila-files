@@ -8,6 +8,8 @@ import {
 } from './case/bonus'
 import { detectivePortraits } from './case/cast'
 import { bonusScoreFor, earnedStars, scoreFor, stars, type FileState } from './case/investigation'
+import { binondoEarnedStars, type BinondoState } from './case/binondo'
+import { seasonMasteryStars, seasonMaxStars } from './case/season'
 import { mastery } from './case/search'
 import { sceneNames, type Scene } from './case/terminal'
 
@@ -28,16 +30,19 @@ const nineStages: readonly (
 
 export function ProfileView({
   file,
+  case2 = null,
   persistent,
   onOpenAccount,
 }: {
   file: FileState
+  case2?: BinondoState | null
   persistent: boolean
   onOpenAccount?: () => void
 }) {
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
   const unspent = stars(file)
+  const careerStars = seasonMasteryStars(file, case2)
 
   return (
     <section className="profile-view" aria-label="Detective profile and commendations">
@@ -73,6 +78,14 @@ export function ProfileView({
 
       <div className="mastery-bar" aria-hidden="true">
         <i style={{ width: `${Math.min(100, (totalMastery / maxMasteryStars) * 100)}%` }} />
+      </div>
+
+      <div className="route-chip">
+        <span className="label">Season 01 career total</span>
+        <span>
+          {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02:{' '}
+          {case2 ? binondoEarnedStars(case2) : 0}/30)
+        </span>
       </div>
 
       <section className="commendations" aria-label="Mastery commendations">

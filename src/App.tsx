@@ -27,9 +27,14 @@ import {
 import { Title } from './Title'
 import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
+import { BinondoSearch } from './BinondoSearch'
+import { BinondoCase } from './BinondoCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { abandonSearch, start, useCase, stars } from './case/investigation'
+import { binondoStars, startBinondo, useCase2 } from './case/binondo'
+import { binondoSceneFirst } from './case/binondoScenes'
+import type { CaseId } from './case/season'
 import {
   fetchAuthUser,
   loadCloudSession,
@@ -142,6 +147,9 @@ function pushGuard(tag: string) {
 
 export function App() {
   const { file, write, persistent } = useCase()
+  const { file: case2, write: writeCase2 } = useCase2()
+  const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
+  const [pendingCase, setPendingCase] = useState<CaseId>('quiapo')
   const [home, setHome] = useState(true)
   const [panel, setPanel] = useState<Panel>(null)
   const [prefs, setPrefs] = useState(preferences)
@@ -150,7 +158,7 @@ export function App() {
   const [draftName, setDraftName] = useState('')
   const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
-  const inCase = !home && file !== null
+  const inCase = !home && (activeCase === 'binondo' ? case2 !== null : file !== null)
   useEffect(() => {
     const callback = parseAuthCallbackHash(window.location.hash)
     if (!callback) return
@@ -166,7 +174,8 @@ export function App() {
       }
     })
   }, [])
-  const searching = inCase && file.stage === 'search'
+  const searching =
+    inCase && (activeCase === 'binondo' ? case2?.stage === 'search' : file?.stage === 'search')
   function openPanel(next: Panel) {
     if (next && !panel) pushGuard('panel:' + next)
     setPanel(next)
@@ -185,14 +194,36 @@ export function App() {
   function setVolume(k: 'musicVolume' | 'sfxVolume', value: number) {
     savePrefs({ ...prefs, [k]: Math.max(0, Math.min(1, value)) })
   }
-  function resume() {
-    if (!file) {
+  function openCase(id: CaseId) {
+    setActiveCase(id)
+    setPendingCase(id)
+    if (id === 'quiapo') {
+      if (!file) {
+        openPanel('profile')
+        return
+      }
+      pushGuard('case')
+      setHome(false)
+      setPanel(null)
+      return
+    }
+    if (!case2) {
+      if (file) {
+        writeCase2(startBinondo(file.name, binondoSceneFirst('storefront'), file.portrait))
+        pushGuard('case')
+        setHome(false)
+        setPanel(null)
+        return
+      }
       openPanel('profile')
       return
     }
     pushGuard('case')
     setHome(false)
     setPanel(null)
+  }
+  function resume() {
+    openCase(activeCase)
   }
   function toHome() {
     setHome(true)
@@ -215,7 +246,21 @@ export function App() {
         setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
         return
       }
-      if (!inCase || !file) return
+      if (!inCase) return
+      if (activeCase === 'binondo' && case2) {
+        if (case2.stage === 'search') {
+          pushGuard('search-guard')
+          setPanel('pause')
+          return
+        }
+        if (['action', 'accuse', 'ending'].includes(case2.stage)) {
+          writeCase2({ ...case2, stage: 'hub' })
+          return
+        }
+        setHome(true)
+        return
+      }
+      if (!file) return
       if (file.stage === 'search') {
         pushGuard('search-guard')
         setPanel(file.score > 0 ? 'abandon' : 'pause')
@@ -243,7 +288,7 @@ export function App() {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
     }
-  }, [file, inCase, panel, searching, write])
+  }, [activeCase, case2, file, inCase, panel, searching, write, writeCase2])
   const toggleFull = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -253,9 +298,13 @@ export function App() {
     }
   }
   const activeAmbience =
-    !inCase || !file || panel
+    !inCase || panel
       ? 'silent'
-      : sceneAmbience(file.stage, file.scene, file.bonusStage)
+      : activeCase === 'binondo' && case2
+        ? sceneAmbience(case2.stage, case2.scene)
+        : file
+          ? sceneAmbience(file.stage, file.scene, file.bonusStage)
+          : 'silent'
   useEffect(() => {
     syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
     return () => stopAmbience()
@@ -372,7 +421,47 @@ export function App() {
             </span>
           </footer>
         </section>
-      ) : (
+      ) : activeCase === 'binondo' && case2 ? (
+        <>
+          {searching ? (
+            <BinondoSearch
+              file={case2}
+              write={writeCase2}
+              prefs={prefs}
+              paused={!!panel}
+              pause={() => openPanel('pause')}
+            />
+          ) : (
+            <section key={'c2-' + case2.stage} className="case-view">
+              <header className="row bar">
+                <button className="quiet" onClick={toHome}>
+                  <ArrowLeft /> Main menu
+                </button>
+                <div className="flex gap-3 items-center">
+                  {file && (
+                    <button
+                      className="icon"
+                      aria-label="Profile and medals"
+                      title="Profile and medals"
+                      onClick={() => openPanel('medals')}
+                    >
+                      <Award />
+                    </button>
+                  )}
+                  <span className="stars">
+                    <Star />
+                    {binondoStars(case2)}
+                  </span>
+                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
+                    <Pause />
+                  </button>
+                </div>
+              </header>
+              <BinondoCase file={case2} write={writeCase2} prefs={prefs} togglePref={toggle} />
+            </section>
+          )}
+        </>
+      ) : file ? (
         <>
           {searching ? (
             <SearchScene
@@ -417,7 +506,7 @@ export function App() {
             </section>
           )}
         </>
-      )}
+      ) : null}
       {panel === 'profile' && (
         <Sheet title="Detective profile" close={dismiss}>
           <div className="partner-preview">
@@ -437,7 +526,13 @@ export function App() {
             onSubmit={(e) => {
               e.preventDefault()
               const name = String(new FormData(e.currentTarget).get('name') || '')
-              write(start(name, draftPortrait))
+              if (pendingCase === 'binondo') {
+                writeCase2(startBinondo(name, binondoSceneFirst('storefront'), draftPortrait))
+                setActiveCase('binondo')
+              } else {
+                write(start(name, draftPortrait))
+                setActiveCase('quiapo')
+              }
               pushGuard('case')
               dismiss()
               setHome(false)
@@ -484,7 +579,7 @@ export function App() {
                 : 'Storage is unavailable. Progress will last until you reload.'}
             </p>
             <button className="primary">
-              Open case 01 <ArrowRight />
+              {pendingCase === 'binondo' ? 'Open case 02' : 'Open case 01'} <ArrowRight />
             </button>
           </form>
         </Sheet>
@@ -493,6 +588,7 @@ export function App() {
         <Sheet title="Detective record &amp; medals" wide close={() => setPanel(null)}>
           <ProfileView
             file={file}
+            case2={case2}
             persistent={persistent}
             onOpenAccount={() => setPanel('account')}
           />
@@ -514,19 +610,34 @@ export function App() {
           <div className="district-list" aria-label="Manila city map">
             {districts.map((d) =>
               d.status === 'active' ? (
-                <button key={d.id} className="folder" onClick={resume}>
-                  <img src="./art/terminal.webp" alt="" />
+                <button
+                  key={d.id}
+                  className="folder"
+                  onClick={() => openCase(d.id === 'binondo' ? 'binondo' : 'quiapo')}
+                >
+                  <img
+                    src={d.id === 'binondo' ? './art/storefront.webp' : './art/terminal.webp'}
+                    alt=""
+                  />
                   <span>
                     <small>{d.caseCode}</small>
-                    <strong>{d.name} · Huling Biyahe</strong>
+                    <strong>
+                      {d.id === 'binondo' ? 'Binondo · Kambal na Tala' : 'Quiapo · Huling Biyahe'}
+                    </strong>
                     <em>
-                      {file?.closed || file?.stage === 'ending'
-                        ? 'Case closed'
-                        : file?.stage === 'report'
-                          ? 'Interview complete'
-                          : file
+                      {d.id === 'binondo'
+                        ? case2?.closed || case2?.stage === 'ending'
+                          ? 'Case closed'
+                          : case2
                             ? 'In progress'
-                            : 'Open case'}
+                            : 'Open case 02'
+                        : file?.closed || file?.stage === 'ending'
+                          ? 'Case closed'
+                          : file?.stage === 'report'
+                            ? 'Interview complete'
+                            : file
+                              ? 'In progress'
+                              : 'Open case'}
                     </em>
                   </span>
                   <ChevronRight />
@@ -543,7 +654,7 @@ export function App() {
               ),
             )}
           </div>
-          {file && (
+          {(file || case2) && (
             <button className="quiet" onClick={() => setPanel('reset')}>
               <RotateCcw /> Restart investigation
             </button>
@@ -559,6 +670,9 @@ export function App() {
             className="primary"
             onClick={() => {
               write(null)
+              writeCase2(null)
+              setActiveCase('quiapo')
+              setPendingCase('quiapo')
               setPanel('profile')
             }}
           >
@@ -674,12 +788,12 @@ export function App() {
       )}
       {panel === 'pause' && (
         <Sheet title="Paused" close={dismiss}>
-          <p>Case 01 · Huling Biyahe</p>
+          <p>{activeCase === 'binondo' ? 'Case 02 · Kambal na Tala' : 'Case 01 · Huling Biyahe'}</p>
           <button className="primary" onClick={dismiss}>
             <Play />
             Resume
           </button>
-          {searching && file.score > 0 && (
+          {searching && activeCase === 'quiapo' && file && file.score > 0 && (
             <button className="quiet" onClick={() => setPanel('abandon')}>
               <FolderOpen />
               Leave to case board

@@ -24,9 +24,10 @@ export const districts = [
   {
     id: 'binondo',
     name: 'Binondo',
-    status: 'locked',
-    caseCode: 'Case 02 · Locked',
-    summary: 'Follow the reused repair-job ledger across the river once Case 01 is cleared.',
+    status: 'active',
+    caseCode: 'Case 02 · Kambal na Tala',
+    summary:
+      'Follow the reused J-184 repair slip across the Pasig River to Tan & Sons Auto Supply.',
   },
   {
     id: 'intramuros',

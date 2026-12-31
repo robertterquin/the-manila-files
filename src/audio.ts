@@ -17,8 +17,15 @@ export function sceneAmbience(stage: string, scene?: string, bonusStage?: string
     if (bonusStage === 'timeAttack') return 'garage'
     return 'street'
   }
-  if (scene === 'counter' || scene === 'shelf') return 'diner'
-  if (scene === 'garage' || scene === 'office') return 'garage'
+  if (scene === 'counter' || scene === 'shelf' || scene === 'teahouse') return 'diner'
+  if (
+    scene === 'garage' ||
+    scene === 'office' ||
+    scene === 'stockroom' ||
+    scene === 'annex' ||
+    scene === 'counting'
+  )
+    return 'garage'
   return 'street'
 }
 
