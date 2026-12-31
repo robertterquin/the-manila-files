@@ -2,6 +2,102 @@ import { useState } from 'react'
 import { Check, ChevronRight, RotateCcw } from 'lucide-react'
 import type { BinondoState } from './case/binondo'
 import { SpokenLine } from './SpokenLine'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const victorExhibits: readonly PresentOption[] = [
+  {
+    id: 'victor-j184',
+    label: 'Duplicate J-184',
+    answer:
+      'Teka—bakit may Quiapo fleet code sa kopya namin? Hindi ko kailanman pinirmahan ang dobleng resibo!',
+    translation:
+      'Wait—why is there a Quiapo fleet code on our copy? I never approved a duplicate invoice!',
+  },
+  {
+    id: 'victor-keys',
+    label: 'Stockroom Key Roster',
+    answer:
+      'Ah... tama ka, Detective. May ikatlong susi pala kaming ibinigay dati sa counting room para sa night drop-off.',
+    translation:
+      'Ah… you’re right, Detective. We did leave a third spare key with the counting room for night drop-offs.',
+  },
+]
+
+const sallyExhibits: readonly PresentOption[] = [
+  {
+    id: 'sally-stub',
+    label: 'Carbon Stub B-409',
+    answer:
+      'Tama, diyan sa Dock 3 nagbababa ang van nila, pero parang may ibang pumasok pagkatapos umalis ng van.',
+    translation:
+      'Right, their van unloads at Dock 3, though it felt like someone else slipped in after the van left.',
+  },
+  {
+    id: 'sally-ticket',
+    label: '12:45 AM Mami Ticket',
+    answer:
+      'Oo, sulat ko ’yan—isang beef mami nang 12:45. Nagmamadali si Mang Ernie pabalik sa bodega.',
+    translation:
+      'Yes, my handwriting—one beef mami at 12:45. Ernie was hurrying right back to the stockroom.',
+  },
+]
+
+const junExhibits: readonly PresentOption[] = [
+  {
+    id: 'jun-frame',
+    label: '1:02 AM Alley Frame',
+    answer:
+      'Kita naman sa oras, Detective—1:02 ako nagbaba at 1:08 lumabas ang van ko. Wala akong hawak na libro.',
+    translation:
+      'You can see the timestamp, Detective—I unloaded at 1:02 and drove out at 1:08. I never touched any ledger.',
+  },
+  {
+    id: 'jun-stub',
+    label: 'Carbon Stub B-409',
+    answer: 'May inisyal na M.C. sa ibaba—kay Marco Chua ’yan sa counting room, hindi sa akin.',
+    translation:
+      'Those M.C. initials at the bottom belong to Marco Chua in the counting room, not me.',
+  },
+]
+
+const annexExhibits: Record<'dante' | 'gina', readonly PresentOption[]> = {
+  dante: [
+    {
+      id: 'dante-ledger',
+      label: 'Twin Ledger (₱28,000)',
+      answer:
+        '₱28,000?! Walong brake set lang ang inilabas ko—₱9,600 lang lahat! Imposible ’yang dagdag!',
+      translation:
+        '₱28,000?! I only released eight brake sets—₱9,600 total! That extra balance is impossible!',
+    },
+    {
+      id: 'dante-key3',
+      label: 'Spare Key #3',
+      answer:
+        'Nasa sobre ng counting room ang susi #3. Si Marco lang ang pumapasok doon pagkatapos ng hatinggabi.',
+      translation:
+        'Key #3 stays in the counting-room envelope. Only Marco goes in there past midnight.',
+    },
+  ],
+  gina: [
+    {
+      id: 'gina-ledger',
+      label: 'Twin Ledger (₱28,000)',
+      answer:
+        'Ayan mismo ang pinakita ko kay Mang Ernie kagabi—parehong J-184 ang ginamit para lumobo sa ₱28,000.',
+      translation:
+        'That’s the exact sheet I flagged for Ernie last night—reused J-184 lines inflated it to ₱28,000.',
+    },
+    {
+      id: 'gina-key3',
+      label: 'Spare Key #3',
+      answer:
+        'Kaya pala walang sirang kandado sa likod—gamit ni Marco ang spare key #3 mula sa opisina niya.',
+      translation:
+        'So that’s why the rear padlock wasn’t forced—Marco used spare key #3 from his own office.',
+    },
+  ],
+}
 
 const victorQuestions = [
   {
@@ -31,6 +127,7 @@ export function VictorInterview({
   translation: boolean
   still?: boolean
 }) {
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const active = file.victorHeard.at(-1)
   const reply = active === undefined ? null : victorQuestions[active]
   return (
@@ -44,14 +141,18 @@ export function VictorInterview({
       </figure>
       <div className="witness-replies">
         <SpokenLine
-          speaker="Victor Lim"
+          speaker={presented ? 'Victor Lim · Exhibit reaction' : 'Victor Lim'}
           text={
-            reply?.answer ??
-            'Detective, matagal na sa akin si Ernie. Hindi ko inakalang mangyayari ito.'
+            presented
+              ? presented.answer
+              : (reply?.answer ??
+                'Detective, matagal na sa akin si Ernie. Hindi ko inakalang mangyayari ito.')
           }
           translation={
-            reply?.translation ??
-            'Detective, Ernie worked with me for years. I never thought this would happen.'
+            presented
+              ? presented.translation
+              : (reply?.translation ??
+                'Detective, Ernie worked with me for years. I never thought this would happen.')
           }
           showTranslation={translation}
           instant={still}
@@ -60,9 +161,10 @@ export function VictorInterview({
           <button
             type="button"
             className="choice row"
-            aria-pressed={active === i}
+            aria-pressed={!presented && active === i}
             key={q.ask}
             onClick={() => {
+              setPresented(null)
               const nextHeard = [...file.victorHeard.filter((x) => x !== i), i]
               write({ ...file, victorHeard: nextHeard })
             }}
@@ -71,6 +173,11 @@ export function VictorInterview({
             {file.victorHeard.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}
           </button>
         ))}
+        <PresentShelf
+          items={victorExhibits}
+          activeId={presented?.id ?? null}
+          onPresent={(item) => setPresented(item)}
+        />
       </div>
     </section>
   )
@@ -128,6 +235,7 @@ export function SallyInterview({
   still?: boolean
 }) {
   const [selected, setSelected] = useState<number | null>(() => file.sallyHeard.at(-1) ?? null)
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const pressed = file.sallyTone === 'pressed'
   const reply = selected === null ? null : sallyQuestions[selected]
 
@@ -142,17 +250,21 @@ export function SallyInterview({
       </figure>
       <div className="witness-replies">
         <SpokenLine
-          speaker="Ate Sally"
+          speaker={presented ? 'Ate Sally · Exhibit reaction' : 'Ate Sally'}
           text={
-            pressed
-              ? 'Naku, Detective, nagluluto ako ng sabaw noon—hindi ko na matandaan ang eksaktong minuto.'
-              : (reply?.answer ??
-                'Sige po, Detective. Ano ang gusto ninyong itanong tungkol kay Mang Ernie?')
+            presented
+              ? presented.answer
+              : pressed
+                ? 'Naku, Detective, nagluluto ako ng sabaw noon—hindi ko na matandaan ang eksaktong minuto.'
+                : (reply?.answer ??
+                  'Sige po, Detective. Ano ang gusto ninyong itanong tungkol kay Mang Ernie?')
           }
           translation={
-            pressed
-              ? 'I was tending the broth pot then, Detective—I can’t give you an exact minute.'
-              : (reply?.translation ?? 'Go ahead, Detective. What do you want to ask about Ernie?')
+            presented
+              ? presented.translation
+              : pressed
+                ? 'I was tending the broth pot then, Detective—I can’t give you an exact minute.'
+                : (reply?.translation ?? 'Go ahead, Detective. What do you want to ask about Ernie?')
           }
           showTranslation={translation}
           instant={still}
@@ -186,9 +298,10 @@ export function SallyInterview({
                 type="button"
                 className="choice row"
                 aria-label={q.ask}
-                aria-pressed={selected === i}
+                aria-pressed={!presented && selected === i}
                 key={q.ask}
                 onClick={() => {
+                  setPresented(null)
                   setSelected(i)
                   write({
                     ...file,
@@ -231,6 +344,11 @@ export function SallyInterview({
             )}
           </>
         )}
+        <PresentShelf
+          items={sallyExhibits}
+          activeId={presented?.id ?? null}
+          onPresent={(item) => setPresented(item)}
+        />
         <section className="transcript-box" aria-label="Sally transcript notes">
           <div className="label">Transcript · Observation vs. Inference</div>
           <ul>
@@ -292,6 +410,7 @@ export function JunInterview({
   translation: boolean
   still?: boolean
 }) {
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const active = file.junHeard.at(-1)
   const reply = active === undefined ? null : junQuestions[active]
   const visible = file.sallyRoute === 'who' ? junQuestions : junQuestions.slice(0, 2)
@@ -306,14 +425,18 @@ export function JunInterview({
       </figure>
       <div className="witness-replies">
         <SpokenLine
-          speaker="Jun Bautista"
+          speaker={presented ? 'Jun Bautista · Exhibit reaction' : 'Jun Bautista'}
           text={
-            reply?.answer ??
-            'Detective, nag-deliver lang ako nang madaling-araw. Buhay pa si Mang Ernie nang umalis ako.'
+            presented
+              ? presented.answer
+              : (reply?.answer ??
+                'Detective, nag-deliver lang ako nang madaling-araw. Buhay pa si Mang Ernie nang umalis ako.')
           }
           translation={
-            reply?.translation ??
-            'Detective, I only made my early delivery. Ernie was alive when I left.'
+            presented
+              ? presented.translation
+              : (reply?.translation ??
+                'Detective, I only made my early delivery. Ernie was alive when I left.')
           }
           showTranslation={translation}
           instant={still}
@@ -322,16 +445,22 @@ export function JunInterview({
           <button
             type="button"
             className="choice row"
-            aria-pressed={active === q.id}
+            aria-pressed={!presented && active === q.id}
             key={q.id}
-            onClick={() =>
+            onClick={() => {
+              setPresented(null)
               write({ ...file, junHeard: [...file.junHeard.filter((x) => x !== q.id), q.id] })
-            }
+            }}
           >
             {q.ask}
             {file.junHeard.includes(q.id) ? <Check size={18} /> : <ChevronRight size={18} />}
           </button>
         ))}
+        <PresentShelf
+          items={junExhibits}
+          activeId={presented?.id ?? null}
+          onPresent={(item) => setPresented(item)}
+        />
       </div>
     </section>
   )
@@ -404,6 +533,7 @@ export function AnnexInterviews({
   still?: boolean
 }) {
   const [speaker, setSpeaker] = useState<'dante' | 'gina'>('dante')
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const person = annexCast[speaker]
   const activeId = file.annexHeard.filter((id) => id.startsWith(speaker)).at(-1)
   const reply = person.questions.find((q) => q.id === activeId)
@@ -418,7 +548,10 @@ export function AnnexInterviews({
             role="tab"
             aria-selected={speaker === key}
             className={'tab-btn' + (speaker === key ? ' active' : '')}
-            onClick={() => setSpeaker(key)}
+            onClick={() => {
+              setSpeaker(key)
+              setPresented(null)
+            }}
           >
             {annexCast[key].name} · {annexCast[key].role}
           </button>
@@ -434,9 +567,11 @@ export function AnnexInterviews({
         </figure>
         <div className="witness-replies">
           <SpokenLine
-            speaker={person.name}
-            text={reply?.answer ?? person.greeting}
-            translation={reply?.translation ?? person.greetingEn}
+            speaker={presented ? person.name + ' · Exhibit reaction' : person.name}
+            text={presented ? presented.answer : (reply?.answer ?? person.greeting)}
+            translation={
+              presented ? presented.translation : (reply?.translation ?? person.greetingEn)
+            }
             showTranslation={translation}
             instant={still}
           />
@@ -444,19 +579,25 @@ export function AnnexInterviews({
             <button
               type="button"
               className="choice row"
-              aria-pressed={activeId === q.id}
+              aria-pressed={!presented && activeId === q.id}
               key={q.id}
-              onClick={() =>
+              onClick={() => {
+                setPresented(null)
                 write({
                   ...file,
                   annexHeard: [...file.annexHeard.filter((x) => x !== q.id), q.id],
                 })
-              }
+              }}
             >
               {q.ask}
               {file.annexHeard.includes(q.id) ? <Check size={18} /> : <ChevronRight size={18} />}
             </button>
           ))}
+          <PresentShelf
+            items={annexExhibits[speaker]}
+            activeId={presented?.id ?? null}
+            onPresent={(item) => setPresented(item)}
+          />
         </div>
       </div>
     </section>
