@@ -2921,3 +2921,69 @@ dialog.wide-dialog {
   background: var(--gold);
   transition: width 0.09s linear;
 }
+
+
+/* Phase 7A: Found-object pulse ring, subtle miss shake, and Key Evidence logged banner. */
+.find-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 18px #ffcb3888;
+  transform: translate(-50%, -50%) scale(0.5);
+  pointer-events: none;
+  animation: ring-pop 0.65s ease-out forwards;
+}
+.miss-shake {
+  animation: miss-jolt 0.25s ease-in-out;
+}
+.clue-toast {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #0c1419f2;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: 0 8px 28px #000a;
+  pointer-events: none;
+  animation: enter 0.22s ease-out;
+  white-space: nowrap;
+}
+.clue-toast small {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.clue-toast strong {
+  font-size: 13px;
+}
+@keyframes ring-pop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+@keyframes miss-jolt {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}

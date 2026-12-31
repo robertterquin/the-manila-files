@@ -33,6 +33,20 @@ const fanOverlays: Partial<Record<Scene, { cx: number; cy: number; size: number 
   office: { cx: 1532, cy: 112, size: 190 },
 }
 
+const keyEvidenceIds = new Set<Target>([
+  'plate',
+  'log',
+  'cabReceipt',
+  'cabPurse',
+  'counterPad',
+  'shelfMonitor',
+  'shelfRemote',
+  'garageJob',
+  'officeLedger',
+  'officeRecon',
+  'officeMonitor',
+])
+
 type Props = {
   file: FileState
   write: (file: FileState, save?: boolean) => void
@@ -128,6 +142,9 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   zoomRef.current = zoom
   const [ready, setReady] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
+  const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
+  const [shaking, setShaking] = useState(false)
+  const [clueToast, setClueToast] = useState<string | null>(null)
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
   const [wideTray, setWideTray] = useState(
@@ -181,6 +198,21 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       return () => clearTimeout(t)
     }
   }, [flash])
+  useEffect(() => {
+    if (!ring) return
+    const t = setTimeout(() => setRing(null), 680)
+    return () => clearTimeout(t)
+  }, [ring])
+  useEffect(() => {
+    if (!shaking) return
+    const t = setTimeout(() => setShaking(false), 280)
+    return () => clearTimeout(t)
+  }, [shaking])
+  useEffect(() => {
+    if (!clueToast) return
+    const t = setTimeout(() => setClueToast(null), 2400)
+    return () => clearTimeout(t)
+  }, [clueToast])
   useEffect(() => {
     if (label) {
       const t = setTimeout(() => setLabel(null), 3000)
@@ -291,6 +323,16 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     setLabel(null)
     if (hinted === id) setHinted(null)
     sound(id ? (next.queue.length ? 'find' : 'star') : 'miss', prefs.sound, prefs.sfxVolume, next.streak)
+    if (id) {
+      const pt = center(id)
+      setRing({ x: pt.x, y: pt.y, key: next.points })
+      if (keyEvidenceIds.has(id)) {
+        sound('paper', prefs.sound, prefs.sfxVolume)
+        setClueToast(targets[id][0])
+      }
+    } else {
+      setShaking(true)
+    }
     setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
     write(updateRound(file, next))
   }
@@ -335,7 +377,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             }}
           >
             <div
-              className="frame"
+              className={'frame' + (shaking ? ' miss-shake' : '')}
               style={{
                 width:
                   'max(min(' +
@@ -417,6 +459,14 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   />
                 )
               })}
+              {ring && (
+                <span
+                  key={ring.key}
+                  className="find-ring"
+                  aria-hidden="true"
+                  style={{ left: ring.x * 100 + '%', top: ring.y * 100 + '%' }}
+                />
+              )}
               {p && (
                 <span className="reveal" style={{ left: p.x * 100 + '%', top: p.y * 100 + '%' }} />
               )}
@@ -440,6 +490,12 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             <Plus />
           </button>
         </div>
+        {clueToast && (
+          <div className="clue-toast" aria-live="polite">
+            <small>Key evidence logged</small>
+            <strong>{clueToast}</strong>
+          </div>
+        )}
         {flash && (
           <span
             key={r.points + '-' + r.misses}
