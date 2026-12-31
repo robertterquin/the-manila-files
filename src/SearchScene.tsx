@@ -8,6 +8,7 @@ import {
   Pause,
   Plus,
   ScanSearch,
+  Search,
 } from 'lucide-react'
 import type { SettingsState } from './App'
 import { useCase, updateRound, type FileState } from './case/investigation'
@@ -145,6 +146,10 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
   const [shaking, setShaking] = useState(false)
   const [clueToast, setClueToast] = useState<string | null>(null)
+  const [loupeOn, setLoupeOn] = useState(false)
+  const [loupePos, setLoupePos] = useState<{ x: number; y: number; u: number; v: number } | null>(
+    null,
+  )
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
   const [wideTray, setWideTray] = useState(
@@ -208,6 +213,16 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     const t = setTimeout(() => setShaking(false), 280)
     return () => clearTimeout(t)
   }, [shaking])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!paused && (e.key === 'l' || e.key === 'L')) {
+        setLoupeOn((v) => !v)
+        setLoupePos(null)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [paused])
   useEffect(() => {
     if (!clueToast) return
     const t = setTimeout(() => setClueToast(null), 2400)
@@ -414,6 +429,14 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   e.currentTarget.setPointerCapture(e.pointerId)
                 }}
                 onPointerMove={(e) => {
+                  if (loupeOn && image.current) {
+                    const rect = image.current.getBoundingClientRect()
+                    if (rect.width > 0 && rect.height > 0) {
+                      const u = Math.max(0, Math.min(width, ((e.clientX - rect.left) * width) / rect.width))
+                      const v = Math.max(0, Math.min(height, ((e.clientY - rect.top) * height) / rect.height))
+                      setLoupePos({ x: e.clientX, y: e.clientY, u, v })
+                    }
+                  }
                   const d = drag.current
                   if (!d || !e.isPrimary) return
                   const dx = e.clientX - d.x,
@@ -421,6 +444,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   if (Math.hypot(dx, dy) > 6) d.moving = true
                   if (d.moving) viewport!.scrollTo(d.left - dx, d.top - dy)
                 }}
+                onPointerLeave={() => setLoupePos(null)}
                 onPointerCancel={() => {
                   drag.current = null
                 }}
@@ -476,6 +500,20 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
         <div className="zoom">
           {viewport && ready && <PanControls viewport={viewport} />}
           <button
+            type="button"
+            aria-label="Toggle magnifying loupe"
+            aria-pressed={loupeOn}
+            title="Magnifying loupe (L)"
+            className={loupeOn ? 'loupe-active' : undefined}
+            disabled={!ready}
+            onClick={() => {
+              setLoupeOn((v) => !v)
+              setLoupePos(null)
+            }}
+          >
+            <Search />
+          </button>
+          <button
             aria-label="Zoom out"
             disabled={!ready || zoom === 1}
             onClick={() => resize(zoom - 0.5)}
@@ -490,6 +528,18 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             <Plus />
           </button>
         </div>
+        {loupeOn && loupePos && ready && !paused && (
+          <div
+            className="loupe-lens"
+            aria-hidden="true"
+            style={{ left: loupePos.x, top: loupePos.y }}
+          >
+            <svg viewBox={`${loupePos.u - 105} ${loupePos.v - 105} 210 210`}>
+              <image href={photo} width={width} height={height} />
+            </svg>
+            <i />
+          </div>
+        )}
         {clueToast && (
           <div className="clue-toast" aria-live="polite">
             <small>Key evidence logged</small>
