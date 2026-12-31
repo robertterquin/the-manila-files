@@ -1,7 +1,16 @@
 import { useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
+import { sound } from './audio'
 
 export function InvoiceAuditEvidence() {
+  const [picked, setPicked] = useState<string[]>([])
+  const togglePick = (id: string) => {
+    sound('paper', true, 0.55)
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  }
+  const linked =
+    (picked.includes('quiapo') && picked.includes('binondo')) ||
+    (picked.includes('release') && (picked.includes('quiapo') || picked.includes('binondo')))
   return (
     <section className="paper-layout" aria-label="Duplicate J-184 invoice comparison">
       <figure className="paper-exhibit">
@@ -9,7 +18,18 @@ export function InvoiceAuditEvidence() {
         <div className="case-paper">
           <header>
             <strong>Tan &amp; Sons Auto Supply</strong>
-            <span>Job J-184 · Fleet Q-09 (Quiapo)</span>
+            <button
+              type="button"
+              className={
+                'exhibit-field' +
+                (picked.includes('quiapo') ? ' selected' : '') +
+                (linked && picked.includes('quiapo') ? ' linked' : '')
+              }
+              aria-pressed={picked.includes('quiapo')}
+              onClick={() => togglePick('quiapo')}
+            >
+              Job J-184 · Fleet Q-09 (Quiapo)
+            </button>
           </header>
           <dl>
             <div>
@@ -32,7 +52,18 @@ export function InvoiceAuditEvidence() {
         <div className="case-paper">
           <header>
             <strong>Tan &amp; Sons Auto Supply</strong>
-            <span>Job J-184 · Fleet B-14 (Binondo)</span>
+            <button
+              type="button"
+              className={
+                'exhibit-field' +
+                (picked.includes('binondo') ? ' selected' : '') +
+                (linked && picked.includes('binondo') ? ' linked' : '')
+              }
+              aria-pressed={picked.includes('binondo')}
+              onClick={() => togglePick('binondo')}
+            >
+              Job J-184 · Fleet B-14 (Binondo)
+            </button>
           </header>
           <dl>
             <div>
@@ -60,7 +91,20 @@ export function InvoiceAuditEvidence() {
           <dl>
             <div>
               <dt>Units released</dt>
-              <dd>1 set only</dd>
+              <dd>
+                <button
+                  type="button"
+                  className={
+                    'exhibit-field' +
+                    (picked.includes('release') ? ' selected' : '') +
+                    (linked && picked.includes('release') ? ' linked' : '')
+                  }
+                  aria-pressed={picked.includes('release')}
+                  onClick={() => togglePick('release')}
+                >
+                  1 set only
+                </button>
+              </dd>
             </div>
             <div>
               <dt>Clerk</dt>
@@ -73,6 +117,14 @@ export function InvoiceAuditEvidence() {
           </dl>
         </div>
       </figure>
+      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <Link2 size={15} />
+        <span>
+          {linked
+            ? 'Duplicate linked · One released brake set billed to two separate fleets under J-184.'
+            : 'Tap matching J-184 lines or the stockroom release count to highlight the duplicate.'}
+        </span>
+      </div>
     </section>
   )
 }
@@ -197,6 +249,12 @@ export function TornStubEvidence({ tapControls = false }: { tapControls?: boolea
 }
 
 export function TwinLedgerEvidence() {
+  const [picked, setPicked] = useState<string[]>([])
+  const togglePick = (id: string) => {
+    sound('paper', true, 0.55)
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  }
+  const linked = picked.includes('shop') && (picked.includes('phantom') || picked.includes('fleet'))
   return (
     <section className="paper-layout charges-layout" aria-label="Twin ledger comparison">
       <figure className="paper-exhibit">
@@ -209,7 +267,20 @@ export function TwinLedgerEvidence() {
           <dl>
             <div>
               <dt>Genuine brake sets</dt>
-              <dd>8 sets · ₱9,600.00</dd>
+              <dd>
+                <button
+                  type="button"
+                  className={
+                    'exhibit-field' +
+                    (picked.includes('shop') ? ' selected' : '') +
+                    (linked && picked.includes('shop') ? ' linked' : '')
+                  }
+                  aria-pressed={picked.includes('shop')}
+                  onClick={() => togglePick('shop')}
+                >
+                  8 sets · ₱9,600.00
+                </button>
+              </dd>
             </div>
             <div>
               <dt>Verified by</dt>
@@ -239,18 +310,52 @@ export function TwinLedgerEvidence() {
               </tr>
               <tr>
                 <td>Phantom duplicate J-184 slips</td>
-                <td>₱18,400.00</td>
+                <td>
+                  <button
+                    type="button"
+                    className={
+                      'exhibit-field' +
+                      (picked.includes('phantom') ? ' selected' : '') +
+                      (linked && picked.includes('phantom') ? ' linked' : '')
+                    }
+                    aria-pressed={picked.includes('phantom')}
+                    onClick={() => togglePick('phantom')}
+                  >
+                    ₱18,400.00
+                  </button>
+                </td>
               </tr>
             </tbody>
             <tfoot>
               <tr>
                 <th>Posted total</th>
-                <td>₱28,000.00</td>
+                <td>
+                  <button
+                    type="button"
+                    className={
+                      'exhibit-field' +
+                      (picked.includes('fleet') ? ' selected' : '') +
+                      (linked && picked.includes('fleet') ? ' linked' : '')
+                    }
+                    aria-pressed={picked.includes('fleet')}
+                    onClick={() => togglePick('fleet')}
+                  >
+                    ₱28,000.00
+                  </button>
+                </td>
               </tr>
             </tfoot>
           </table>
         </div>
       </figure>
+      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <Link2 size={15} />
+        <span>
+          {linked
+            ? 'Contradiction linked · ₱9,600 verified stock inflated to ₱28,000 payout (₱18,400 skim by M.C.).'
+            : 'Tap ₱9,600.00 on Dante’s receiving ledger and ₱18,400.00 or ₱28,000.00 on Marco’s ledger to link the skim.'}
+        </span>
+      </div>
     </section>
   )
 }

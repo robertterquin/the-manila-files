@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
+import { sound } from './audio'
 
 type Receipt = { source: string; serial: string }
 const duplicates: Receipt[] = [
@@ -7,11 +8,23 @@ const duplicates: Receipt[] = [
   { source: 'Stall duplicate B', serial: '013746' },
 ]
 
-function ReceiptSlip({ source, serial, highlight }: Receipt & { highlight?: boolean }) {
+function ReceiptSlip({
+  source,
+  serial,
+  highlight,
+  selected,
+  linked,
+  onPick,
+}: Receipt & {
+  highlight?: boolean
+  selected?: boolean
+  linked?: boolean
+  onPick: () => void
+}) {
   return (
     <figure className="paper-exhibit">
       <figcaption>{source}</figcaption>
-      <div className={'receipt-slip' + (highlight ? ' receipt-match' : '')}>
+      <div className={'receipt-slip' + (highlight || linked ? ' receipt-match' : '')}>
         <header>
           <strong>Paresan ni Tess</strong>
           <span>Quiapo, Manila · Sales slip</span>
@@ -19,7 +32,14 @@ function ReceiptSlip({ source, serial, highlight }: Receipt & { highlight?: bool
         </header>
         <div className="slip-serial">
           <span>Serial no.</span>
-          <b>{serial}</b>
+          <button
+            type="button"
+            className={'exhibit-field' + (selected ? ' selected' : '') + (linked ? ' linked' : '')}
+            aria-pressed={selected}
+            onClick={onPick}
+          >
+            <b>{serial}</b>
+          </button>
         </div>
         <dl>
           <div>
@@ -39,9 +59,16 @@ function ReceiptSlip({ source, serial, highlight }: Receipt & { highlight?: bool
 
 export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean }) {
   const [shift, setShift] = useState(-2)
+  const [picked, setPicked] = useState<string[]>([])
   const drag = useRef<{ x: number; start: number } | null>(null)
   const aligned = shift === 0
   const clamp = (n: number) => Math.max(-3, Math.min(3, n))
+  const togglePick = (id: string) => {
+    sound('paper', true, 0.55)
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  }
+  const linked = picked.includes('cab') && picked.includes('Stall duplicate A')
+  const mismatch = picked.includes('cab') && picked.includes('Stall duplicate B') && !linked
   return (
     <section className="paper-layout" aria-label="Recovered receipt and comparison slips">
       <figure className="paper-exhibit">
@@ -81,7 +108,19 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
           >
             <div className="slip-serial">
               <span>Serial no.</span>
-              <b>013764</b>
+              <button
+                type="button"
+                className={
+                  'exhibit-field' +
+                  (picked.includes('cab') ? ' selected' : '') +
+                  (linked ? ' linked' : '')
+                }
+                aria-pressed={picked.includes('cab')}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => togglePick('cab')}
+              >
+                <b>013764</b>
+              </button>
             </div>
             <dl>
               <div>
@@ -138,13 +177,34 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
           key={receipt.source}
           {...receipt}
           highlight={aligned && receipt.serial === '013764'}
+          selected={picked.includes(receipt.source)}
+          linked={linked && receipt.source === 'Stall duplicate A'}
+          onPick={() => togglePick(receipt.source)}
         />
       ))}
+      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <Link2 size={15} />
+        <span>
+          {linked
+            ? 'Match linked · Cab slip & Stall duplicate A share identical serial #013764.'
+            : mismatch
+              ? 'Digits transposed (64 vs 46) — tap the serial on Stall duplicate A to compare.'
+              : 'Tap serial numbers across two slips to highlight and link the match.'}
+        </span>
+      </div>
     </section>
   )
 }
 
 export function ChargeEvidence() {
+  const [picked, setPicked] = useState<string[]>([])
+  const togglePick = (id: string) => {
+    sound('paper', true, 0.55)
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  }
+  const linked =
+    (picked.includes('job') || picked.includes('copy')) &&
+    (picked.includes('ledger') || picked.includes('recon'))
   return (
     <section className="paper-layout charges-layout" aria-label="Repair records">
       <figure className="paper-exhibit">
@@ -161,7 +221,20 @@ export function ChargeEvidence() {
             </div>
             <div>
               <dt>Approved</dt>
-              <dd>₱1,200.00</dd>
+              <dd>
+                <button
+                  type="button"
+                  className={
+                    'exhibit-field' +
+                    (picked.includes('job') ? ' selected' : '') +
+                    (linked && picked.includes('job') ? ' linked' : '')
+                  }
+                  aria-pressed={picked.includes('job')}
+                  onClick={() => togglePick('job')}
+                >
+                  ₱1,200.00
+                </button>
+              </dd>
             </div>
             <div>
               <dt>Authorized by</dt>
@@ -197,7 +270,20 @@ export function ChargeEvidence() {
             <tfoot>
               <tr>
                 <th>Total</th>
-                <td>₱2,400.00</td>
+                <td>
+                  <button
+                    type="button"
+                    className={
+                      'exhibit-field' +
+                      (picked.includes('ledger') ? ' selected' : '') +
+                      (linked && picked.includes('ledger') ? ' linked' : '')
+                    }
+                    aria-pressed={picked.includes('ledger')}
+                    onClick={() => togglePick('ledger')}
+                  >
+                    ₱2,400.00
+                  </button>
+                </td>
               </tr>
             </tfoot>
           </table>
@@ -217,7 +303,20 @@ export function ChargeEvidence() {
             </div>
             <div>
               <dt>Amount</dt>
-              <dd>₱1,200.00</dd>
+              <dd>
+                <button
+                  type="button"
+                  className={
+                    'exhibit-field' +
+                    (picked.includes('copy') ? ' selected' : '') +
+                    (linked && picked.includes('copy') ? ' linked' : '')
+                  }
+                  aria-pressed={picked.includes('copy')}
+                  onClick={() => togglePick('copy')}
+                >
+                  ₱1,200.00
+                </button>
+              </dd>
             </div>
             <div>
               <dt>Plate</dt>
@@ -236,7 +335,20 @@ export function ChargeEvidence() {
           <dl>
             <div>
               <dt>Approved total</dt>
-              <dd>₱2,400.00</dd>
+              <dd>
+                <button
+                  type="button"
+                  className={
+                    'exhibit-field' +
+                    (picked.includes('recon') ? ' selected' : '') +
+                    (linked && picked.includes('recon') ? ' linked' : '')
+                  }
+                  aria-pressed={picked.includes('recon')}
+                  onClick={() => togglePick('recon')}
+                >
+                  ₱2,400.00
+                </button>
+              </dd>
             </div>
             <div>
               <dt>Signed by</dt>
@@ -249,6 +361,14 @@ export function ChargeEvidence() {
           </dl>
         </div>
       </figure>
+      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <Link2 size={15} />
+        <span>
+          {linked
+            ? 'Contradiction linked · Single ₱1,200 job card posted twice as ₱2,400 under Cora’s signature.'
+            : 'Tap a ₱1,200 figure and a ₱2,400 total across the documents to flag the double charge.'}
+        </span>
+      </div>
     </section>
   )
 }
