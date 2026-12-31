@@ -139,10 +139,12 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     null,
   )
   const pinch = useRef<{ dist: number; zoom: number } | null>(null)
+  const finishTimer = useRef<number | null>(null)
   const zoomRef = useRef(1)
   const [zoom, setZoom] = useState(1)
   zoomRef.current = zoom
   const [ready, setReady] = useState(false)
+  const [finishing, setFinishing] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
   const [shaking, setShaking] = useState(false)
@@ -347,8 +349,13 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     setHinted(id)
     focusAt(p.x, p.y)
   }
-  function choose(id: Target | null, x: number, y: number) {
-    if (!ready || paused || locked) return
+  useEffect(() => {
+    return () => {
+      if (finishTimer.current !== null) window.clearTimeout(finishTimer.current)
+    }
+  }, [])
+  function choose(id: Target | null, x: number, y: number, fromTouch = false) {
+    if (!ready || paused || locked || finishing) return
     const next = pick(r, id, visibleCount)
     if (next === r) return
     setLabel(null)
@@ -365,6 +372,15 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       setShaking(true)
     }
     setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
+    if (fromTouch && next.queue.length === 0) {
+      // Brief pause lets WebKit's synthetic touch click settle before Results mounts.
+      setFinishing(true)
+      finishTimer.current = window.setTimeout(() => {
+        finishTimer.current = null
+        write(updateRound(file, next))
+      }, 240)
+      return
+    }
     write(updateRound(file, next))
   }
   const p = hinted && center(hinted)
@@ -487,7 +503,12 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   drag.current = null
                   if (!d || d.moving || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return
                   const rect = e.currentTarget.getBoundingClientRect()
-                  choose(hitTest(active, rect, e.clientX, e.clientY), e.clientX, e.clientY)
+                  choose(
+                    hitTest(active, rect, e.clientX, e.clientY),
+                    e.clientX,
+                    e.clientY,
+                    e.pointerType === 'touch',
+                  )
                 }}
               />
               {fan && (
