@@ -23,6 +23,7 @@ const sceneKeyClues: Record<Scene, string> = {
 import { InvestigationDesk } from './EvidenceDesk'
 import { SpokenLine } from './SpokenLine'
 import { PresentShelf, type PresentOption } from './PresentShelf'
+import { AnimatedPoints, MasteryStars } from './ResultsTally'
 
 const rudyExhibits: readonly PresentOption[] = [
   {
@@ -156,14 +157,8 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
         <div className="body">
           {tag}
           <h2>Scene searched</h2>
-          <div className="medals" aria-label={mastery(score) + ' mastery stars'}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} className={mastery(score) >= n ? 'lit' : ''} />
-            ))}
-          </div>
-          <div className="points">
-            {points.toLocaleString('en-US')} <small>pts</small>
-          </div>
+          <MasteryStars count={mastery(score)} />
+          <AnimatedPoints value={points} instant={prefs.still} />
           <p className="!my-2 text-sm">
             Objects {r.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
             {tally.accuracy} · Hints {tally.unused}

@@ -330,6 +330,9 @@ export function InvestigationDesk({
             src="./art/ending.webp"
             alt="Drivers quietly collect Nestor’s notebook at the jeepney terminal at sunrise"
           />
+          <span className="closed-stamp" aria-hidden="true">
+            CASE CLOSED
+          </span>
           <figcaption>Quiapo · After the investigation</figcaption>
         </figure>
         <div className="body">

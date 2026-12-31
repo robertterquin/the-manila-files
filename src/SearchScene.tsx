@@ -400,7 +400,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           <span>
             <Clock3 /> {mmss}
           </span>
-          <div className="streak-box">
+          <div className={'streak-box' + (r.streak >= 4 ? ' streak-hot' : '')}>
             <strong>×{Math.max(1, r.streak)}</strong>
             {streakLeft > 0 && (
               <i className="streak-meter" aria-hidden="true">

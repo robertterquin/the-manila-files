@@ -46,6 +46,7 @@ import { AnnexInterviews, JunInterview, SallyInterview, VictorInterview } from '
 import { BinondoCamera, binondoAligned } from './BinondoCamera'
 import { BinondoLab } from './BinondoLab'
 import { BinondoTimeline } from './CaseTimeline'
+import { AnimatedPoints, MasteryStars } from './ResultsTally'
 
 const binondoKeyClues: Record<BinondoScene, string> = {
   storefront: 'Key evidence: Counter receipt spike with duplicate J-184 invoice & accounting ledger',
@@ -209,14 +210,8 @@ export function BinondoCase({
         <div className="body">
           <div className="label">Case 02 &nbsp; / &nbsp; Kambal na Tala</div>
           <h2>Scene searched</h2>
-          <div className="medals" aria-label={mastery(score) + ' mastery stars'}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} className={mastery(score) >= n ? 'lit' : ''} />
-            ))}
-          </div>
-          <div className="points">
-            {points.toLocaleString('en-US')} <small>pts</small>
-          </div>
+          <MasteryStars count={mastery(score)} />
+          <AnimatedPoints value={points} instant={prefs.still} />
           <p className="!my-2 text-sm">
             Objects {r.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
             {tally.accuracy} · Hints {tally.unused}
@@ -459,6 +454,9 @@ export function BinondoCase({
             src="./art/binondoend.webp"
             alt="Morning sunrise over Tan and Sons Auto Supply in Binondo"
           />
+          <span className="closed-stamp" aria-hidden="true">
+            CASE CLOSED
+          </span>
           <figcaption>Binondo · After the investigation</figcaption>
         </figure>
         <div className="body">
