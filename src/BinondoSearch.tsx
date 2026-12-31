@@ -20,7 +20,6 @@ import {
   pickBinondoRound,
   updateBinondoRound,
   useCase2,
-  type BinondoScene,
   type BinondoState,
 } from './case/binondo'
 import {
@@ -31,13 +30,7 @@ import {
 } from './case/binondoScenes'
 import { height, width } from './case/terminal'
 import { sound } from './audio'
-
-const fanOverlays: Partial<Record<BinondoScene, { cx: number; cy: number; size: number }>> = {
-  storefront: { cx: 1418, cy: 454, size: 170 },
-  teahouse: { cx: 1130, cy: 132, size: 185 },
-  annex: { cx: 1358, cy: 334, size: 180 },
-  counting: { cx: 1272, cy: 114, size: 165 },
-}
+import { SceneAtmosphere } from './SceneAtmosphere'
 
 const binondoKeyEvidence = new Set<BinondoTarget>([
   'storeSpike',
@@ -394,7 +387,6 @@ export function BinondoSearch({
   }
 
   const p = hinted && binondoCenter(hinted)
-  const fan = !prefs.still && ready && !paused ? fanOverlays[file.scene] : undefined
   const streakLeft =
     r.streak > 1 && r.lastFind !== null ? Math.max(0, Math.min(1, 1 - (r.elapsed - r.lastFind) / 4000)) : 0
 
@@ -518,17 +510,7 @@ export function BinondoSearch({
                   )
                 }}
               />
-              {fan && (
-                <span
-                  className="fan-motion"
-                  aria-hidden="true"
-                  style={{
-                    left: (fan.cx / width) * 100 + '%',
-                    top: (fan.cy / height) * 100 + '%',
-                    width: (fan.size / width) * 100 + '%',
-                  }}
-                />
-              )}
+              <SceneAtmosphere scene={file.scene} active={!prefs.still && ready && !paused} />
               {active.map((id) => {
                 const pt = binondoCenter(id)
                 return (

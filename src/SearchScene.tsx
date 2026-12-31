@@ -22,18 +22,10 @@ import {
   targets,
   height,
   width,
-  type Scene,
   type Target,
 } from './case/terminal'
 import { sound } from './audio'
-
-// Subtle non-interactive fan blade airflow overlays aligned to each scene's electric fan cage.
-const fanOverlays: Partial<Record<Scene, { cx: number; cy: number; size: number }>> = {
-  terminal: { cx: 1092, cy: 420, size: 172 },
-  counter: { cx: 723, cy: 106, size: 140 },
-  shelf: { cx: 1315, cy: 385, size: 210 },
-  office: { cx: 1532, cy: 112, size: 190 },
-}
+import { SceneAtmosphere } from './SceneAtmosphere'
 
 const keyEvidenceIds = new Set<Target>([
   'plate',
@@ -384,7 +376,6 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     write(updateRound(file, next))
   }
   const p = hinted && center(hinted)
-  const fan = !prefs.still && ready && !paused ? fanOverlays[scene] : undefined
   const streakLeft =
     r.streak > 1 && r.lastFind !== null ? Math.max(0, Math.min(1, 1 - (r.elapsed - r.lastFind) / 4000)) : 0
   return (
@@ -511,17 +502,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   )
                 }}
               />
-              {fan && (
-                <span
-                  className="fan-motion"
-                  aria-hidden="true"
-                  style={{
-                    left: (fan.cx / width) * 100 + '%',
-                    top: (fan.cy / height) * 100 + '%',
-                    width: (fan.size / width) * 100 + '%',
-                  }}
-                />
-              )}
+              <SceneAtmosphere scene={scene} active={!prefs.still && ready && !paused} />
               {active.map((id) => {
                 const pt = center(id)
                 return (
