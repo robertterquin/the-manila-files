@@ -2,6 +2,46 @@ import { useState } from 'react'
 import { Check, ChevronRight } from 'lucide-react'
 import { askGarage, type FileState } from './case/investigation'
 import { SpokenLine } from './SpokenLine'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const garageExhibits: Record<'ben' | 'luz', readonly PresentOption[]> = {
+  ben: [
+    {
+      id: 'ben-card',
+      label: 'Job Card J-184 (₱1,200)',
+      answer:
+        'Tingnan mo, Detective—isang linya lang ang may inisyal ko. ₱1,200 lang ang brake job na ’yan.',
+      translation:
+        'Look right there, Detective—only one line has my initials. That brake job was ₱1,200 flat.',
+    },
+    {
+      id: 'ben-ledger',
+      label: 'Deduction Ledger (₱2,400)',
+      answer:
+        'Hindi ko pirmado ang pangalawang kaltas na ’yan! Dalawang beses ipinasok ang parehong J-184.',
+      translation:
+        'I never signed off on that second deduction! Someone posted the same J-184 twice.',
+    },
+  ],
+  luz: [
+    {
+      id: 'luz-recon',
+      label: 'Signed Reconciliation (Cora)',
+      answer:
+        'Pirma ni Cora ’yan sa posting sheet. Hindi niya ipinakita sa akin ang dobleng kaltas ni Nestor.',
+      translation:
+        'That’s Cora’s signature on the posting sheet. She never brought Nestor’s double deduction to me.',
+    },
+    {
+      id: 'luz-card',
+      label: 'Job Card J-184 (₱1,200)',
+      answer:
+        'Kung ₱1,200 lang ang nasa card ni Ben, malinaw na may mali sa reconciliation ni Cora.',
+      translation:
+        'If Ben’s card only shows ₱1,200, then Cora’s reconciliation is plainly wrong.',
+    },
+  ],
+}
 
 const garageCast = {
   ben: {
@@ -70,6 +110,7 @@ export function GarageInterviews({
   still?: boolean
 }) {
   const [speaker, setSpeaker] = useState<'ben' | 'luz'>('ben')
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const heard = file.garageHeard ?? []
   const person = garageCast[speaker]
   const activeId = heard.filter((id) => id.startsWith(speaker)).at(-1)
@@ -85,7 +126,10 @@ export function GarageInterviews({
             role="tab"
             aria-selected={speaker === key}
             className={'tab-btn' + (speaker === key ? ' active' : '')}
-            onClick={() => setSpeaker(key)}
+            onClick={() => {
+              setSpeaker(key)
+              setPresented(null)
+            }}
           >
             {garageCast[key].name} · {garageCast[key].role}
           </button>
@@ -101,9 +145,11 @@ export function GarageInterviews({
         </figure>
         <div className="witness-replies">
           <SpokenLine
-            speaker={person.name}
-            text={reply?.answer ?? person.greeting}
-            translation={reply?.translation ?? person.greetingEn}
+            speaker={presented ? person.name + ' · Exhibit reaction' : person.name}
+            text={presented ? presented.answer : (reply?.answer ?? person.greeting)}
+            translation={
+              presented ? presented.translation : (reply?.translation ?? person.greetingEn)
+            }
             showTranslation={translation}
             instant={still}
           />
@@ -111,14 +157,22 @@ export function GarageInterviews({
             <button
               type="button"
               className="choice row"
-              aria-pressed={activeId === q.id}
+              aria-pressed={!presented && activeId === q.id}
               key={q.id}
-              onClick={() => write(askGarage(file, q.id))}
+              onClick={() => {
+                setPresented(null)
+                write(askGarage(file, q.id))
+              }}
             >
               {q.ask}
               {heard.includes(q.id) ? <Check size={18} /> : <ChevronRight size={18} />}
             </button>
           ))}
+          <PresentShelf
+            items={garageExhibits[speaker]}
+            activeId={presented?.id ?? null}
+            onPresent={(item) => setPresented(item)}
+          />
         </div>
       </div>
     </section>

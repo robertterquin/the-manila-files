@@ -1,6 +1,27 @@
+import { useState } from 'react'
 import { Check, ChevronRight } from 'lucide-react'
 import { askMigs, type FileState } from './case/investigation'
 import { SpokenLine } from './SpokenLine'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const migsExhibits: readonly PresentOption[] = [
+  {
+    id: 'migs-frame',
+    label: '12:08 AM Departure Frame',
+    answer:
+      'Sige na, Detective—ako nga ’yang nasa manibela nang 12:08. Humingi lang ako ng mabilis na biyahe kay Rudy.',
+    translation:
+      'Alright, Detective—that’s me at the wheel at 12:08. I just asked Rudy to let me take a quick fare.',
+  },
+  {
+    id: 'migs-slip',
+    label: 'Pink Slip 013764',
+    answer:
+      'Habang kumakain si Mang Nestor sa paresan ni Tess, kinuha ko ang susi. Pero buhay siya nang ibalik ko nang 12:19.',
+    translation:
+      'While Nestor was eating at Tess’s stall, I borrowed the key. He was alive when I returned it at 12:19.',
+  },
+]
 
 const migsQuestions = [
   {
@@ -48,6 +69,7 @@ export function MigsInterview({
   translation: boolean
   still?: boolean
 }) {
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const heard = file.migsHeard ?? []
   const current = heard.at(-1)
   const reply = current === undefined ? null : migsQuestions[current]
@@ -64,13 +86,18 @@ export function MigsInterview({
       </figure>
       <div className="witness-replies">
         <SpokenLine
-          speaker="Migs Rivera"
+          speaker={presented ? 'Migs Rivera · Exhibit reaction' : 'Migs Rivera'}
           text={
-            reply?.answer ?? 'Detective, kung tungkol sa biyahe kagabi, magpapaliwanag naman ako.'
+            presented
+              ? presented.answer
+              : (reply?.answer ??
+                'Detective, kung tungkol sa biyahe kagabi, magpapaliwanag naman ako.')
           }
           translation={
-            reply?.translation ??
-            'Detective, if this is about last night’s trip, I’ll explain everything.'
+            presented
+              ? presented.translation
+              : (reply?.translation ??
+                'Detective, if this is about last night’s trip, I’ll explain everything.')
           }
           showTranslation={translation}
           instant={still}
@@ -79,14 +106,22 @@ export function MigsInterview({
           <button
             type="button"
             className="choice row"
-            aria-pressed={current === q.id}
+            aria-pressed={!presented && current === q.id}
             key={q.id}
-            onClick={() => write(askMigs(file, q.id))}
+            onClick={() => {
+              setPresented(null)
+              write(askMigs(file, q.id))
+            }}
           >
             {q.ask}
             {heard.includes(q.id) ? <Check size={18} /> : <ChevronRight size={18} />}
           </button>
         ))}
+        <PresentShelf
+          items={migsExhibits}
+          activeId={presented?.id ?? null}
+          onPresent={(item) => setPresented(item)}
+        />
         <blockquote>
           <b>Rudy Santos · Follow-up</b>
           “Si Migs ang kumuha ng private fare. Ayokong madamay kami.”

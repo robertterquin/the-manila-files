@@ -22,6 +22,25 @@ const sceneKeyClues: Record<Scene, string> = {
 }
 import { InvestigationDesk } from './EvidenceDesk'
 import { SpokenLine } from './SpokenLine'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const rudyExhibits: readonly PresentOption[] = [
+  {
+    id: 'rudy-log',
+    label: 'Dispatch Log (12:08 AM)',
+    answer:
+      'Teka, Detective—hindi ko napansin ’yang 12:08 na sulat! Baka sinulat ’yan nang lumabas ako para magkape.',
+    translation:
+      'Wait, Detective—I didn’t notice that 12:08 entry! Someone must have logged it while I stepped out for coffee.',
+  },
+  {
+    id: 'rudy-plate',
+    label: 'Plate TVN 642',
+    answer:
+      'Oo, plaka ni Mang Nestor ’yan—pero sigurado akong naka-parada ’yan pagkatapos ng alas-diyes!',
+    translation: 'Yes, that’s Nestor’s plate—but I’m certain it stayed parked after ten!',
+  },
+]
 import { BonusDifferences } from './BonusDifferences'
 import { BonusReconstruction } from './BonusReconstruction'
 import { BonusTimeAttack } from './BonusTimeAttack'
@@ -37,6 +56,7 @@ type Props = {
 }
 export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Props) {
   const [wrong, setWrong] = useState(false)
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const answer = f.heard.at(-1)
   const reply = useRef<HTMLQuoteElement>(null)
   useLayoutEffect(() => {
@@ -223,13 +243,19 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
           <h2>Rudy Santos</h2>
           <SpokenLine
             blockRef={reply}
-            speaker="Dispatcher"
+            speaker={presented ? 'Dispatcher · Exhibit reaction' : 'Dispatcher'}
             text={
-              show
-                ? show.answer.slice(1, -1)
-                : 'Sandali lang, Detective. Ano po ang gusto ninyong malaman?'
+              presented
+                ? presented.answer
+                : show
+                  ? show.answer.slice(1, -1)
+                  : 'Sandali lang, Detective. Ano po ang gusto ninyong malaman?'
             }
-            translation={show?.translation ?? 'One moment, Detective. What would you like to know?'}
+            translation={
+              presented
+                ? presented.translation
+                : (show?.translation ?? 'One moment, Detective. What would you like to know?')
+            }
             showTranslation={prefs.translation}
             instant={prefs.still}
           />
@@ -237,13 +263,21 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
             <button
               className="choice row"
               key={q.ask}
-              aria-pressed={answer === i}
-              onClick={() => write(ask(f, i))}
+              aria-pressed={!presented && answer === i}
+              onClick={() => {
+                setPresented(null)
+                write(ask(f, i))
+              }}
             >
               {q.ask}
               {f.heard.includes(i) ? <Check size={18} /> : <ChevronRight size={18} />}
             </button>
           ))}
+          <PresentShelf
+            items={rudyExhibits}
+            activeId={presented?.id ?? null}
+            onPresent={(item) => setPresented(item)}
+          />
           {f.heard.includes(2) && (
             <button className="primary mt-4" onClick={() => write({ ...f, stage: 'report' })}>
               Compare with the log <ArrowRight />

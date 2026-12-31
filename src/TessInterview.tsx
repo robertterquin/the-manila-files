@@ -2,6 +2,26 @@ import { useState } from 'react'
 import { Check, ChevronRight, RotateCcw } from 'lucide-react'
 import { setTessInterview, type FileState, type TessRoute } from './case/investigation'
 import { SpokenLine } from './SpokenLine'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const tessExhibits: readonly PresentOption[] = [
+  {
+    id: 'tess-slip',
+    label: 'Pink Slip 013764',
+    answer:
+      'Ay, sulat-kamay ko ’yan! Pares at inumin—kay Mang Nestor nga ’yan kagabi, kumuha pa siya ng sabaw.',
+    translation:
+      'Oh, that’s my handwriting! Pares and a drink—that was Nestor’s slip last night, right before he asked for extra broth.',
+  },
+  {
+    id: 'tess-plate',
+    label: 'Plate TVN 642',
+    answer:
+      'Pamilyar ang jeep na ’yan, pero sa gilid lang siya nakaparada; hindi ko nakita kung sino ang umupo sa manibela.',
+    translation:
+      'That jeepney is familiar, parked along the curb, though I didn’t see who got behind the wheel.',
+  },
+]
 
 const questions: readonly {
   route: TessRoute
@@ -61,11 +81,13 @@ export function TessInterview({
   still?: boolean
 }) {
   const [selected, setSelected] = useState<number | null>(() => file.tessHeard?.at(-1) ?? null)
+  const [presented, setPresented] = useState<PresentOption | null>(null)
   const asked = file.tessHeard ?? []
   const pressed = file.tessTone === 'pressed'
   const reply = selected === null ? null : questions[selected]
 
   function pickQuestion(i: number) {
+    setPresented(null)
     setSelected(i)
     write(setTessInterview(file, { route: questions[i].route, heard: i }))
   }
@@ -81,16 +103,20 @@ export function TessInterview({
       </figure>
       <div className="witness-replies">
         <SpokenLine
-          speaker="Aling Tess"
+          speaker={presented ? 'Aling Tess · Exhibit reaction' : 'Aling Tess'}
           text={
-            pressed
-              ? 'Pasensya na, Detective, abala talaga sa counter kagabi. Hindi ko kayang magbigay ng eksaktong minuto.'
-              : (reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.')
+            presented
+              ? presented.answer
+              : pressed
+                ? 'Pasensya na, Detective, abala talaga sa counter kagabi. Hindi ko kayang magbigay ng eksaktong minuto.'
+                : (reply?.answer ?? 'Opo, Detective. Sige po, magtanong kayo.')
           }
           translation={
-            pressed
-              ? 'Sorry, Detective, the counter was busy last night. I can’t give you an exact minute.'
-              : (reply?.translation ?? 'Yes, Detective. Please ask your questions.')
+            presented
+              ? presented.translation
+              : pressed
+                ? 'Sorry, Detective, the counter was busy last night. I can’t give you an exact minute.'
+                : (reply?.translation ?? 'Yes, Detective. Please ask your questions.')
           }
           showTranslation={translation}
           instant={still}
@@ -160,6 +186,11 @@ export function TessInterview({
             )}
           </>
         )}
+        <PresentShelf
+          items={tessExhibits}
+          activeId={presented?.id ?? null}
+          onPresent={(item) => setPresented(item)}
+        />
         <section className="transcript-box" aria-label="Transcript notes">
           <div className="label">Transcript · Observation vs. Inference</div>
           <ul>
