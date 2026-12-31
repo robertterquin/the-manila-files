@@ -384,6 +384,11 @@ export function App() {
     >
       {!inCase ? (
         <section className="home">
+          <div className="noir-rain" aria-hidden="true">
+            <i />
+            <i />
+          </div>
+          <div className="noir-glow" aria-hidden="true" />
           <header className="row topbar">
             <div className="season">
               <i className="slashes" />
@@ -432,7 +437,13 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={'c2-' + case2.stage} className="case-view">
+            <section key={'c2-' + case2.stage} className="case-view case-binondo">
+              <img
+                className="case-backdrop"
+                src={case2.stage === 'ending' ? './art/binondoend.webp' : './art/storefront.webp'}
+                alt=""
+                aria-hidden="true"
+              />
               <header className="row bar">
                 <button className="quiet" onClick={toHome}>
                   <ArrowLeft /> Main menu
@@ -473,6 +484,12 @@ export function App() {
             />
           ) : (
             <section key={file.stage} className="case-view">
+              <img
+                className="case-backdrop"
+                src={file.stage === 'ending' ? './art/ending.webp' : './art/quiapo.webp'}
+                alt=""
+                aria-hidden="true"
+              />
               <header className="row bar">
                 <button className="quiet" onClick={toHome}>
                   <ArrowLeft /> Main menu
