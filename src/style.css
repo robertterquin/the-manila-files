@@ -1322,17 +1322,54 @@ blockquote em {
 }
 .receipt-slip,
 .case-paper {
+  position: relative;
   flex: 1;
   padding: 20px 16px;
   color: #29291f;
-  background: #e5b8b6;
+  background: linear-gradient(176deg, #ecc2bf 0%, #e0b0ad 100%);
   font: 13px/1.55 var(--mono);
-  border: 1px solid #ba918d;
-  box-shadow: 2px 4px 10px #0004;
+  border: 1px solid #b88c88;
+  border-radius: 2px;
+  box-shadow:
+    0 10px 24px #0000005c,
+    0 2px 5px #00000038,
+    inset 0 1px 0 #ffffff47;
+  transition:
+    transform 0.28s var(--ease-out),
+    box-shadow 0.28s var(--ease-out);
+}
+.paper-exhibit:nth-child(odd) .receipt-slip:not(.creased-slip),
+.paper-exhibit:nth-child(odd) .case-paper {
+  transform: rotate(-0.55deg);
+}
+.paper-exhibit:nth-child(even) .receipt-slip:not(.creased-slip),
+.paper-exhibit:nth-child(even) .case-paper {
+  transform: rotate(0.45deg);
+}
+.paper-exhibit:hover .receipt-slip,
+.paper-exhibit:focus-within .receipt-slip,
+.paper-exhibit:hover .case-paper,
+.paper-exhibit:focus-within .case-paper {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow:
+    0 14px 30px #0000006e,
+    0 3px 8px #00000044,
+    inset 0 1px 0 #ffffff54;
+}
+.receipt-slip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 5px;
+  background: radial-gradient(circle at 5px 5px, transparent 4px, #e0b0ad 4.5px) repeat-x;
+  background-size: 10px 5px;
+  pointer-events: none;
 }
 .case-paper {
-  background: #dfdcd0;
-  border-color: #b7b3a6;
+  background: linear-gradient(176deg, #e7e4d7 0%, #d8d4c5 100%);
+  border-color: #b5b0a2;
 }
 .receipt-slip header,
 .case-paper header {
@@ -3237,8 +3274,11 @@ dialog.wide-dialog {
   transform: translate(-50%, -50%);
 }
 
-/* Phase 7B: Click-to-link paper exhibit fields & contradiction banner. */
+/* Phase 7B + 8B: Click-to-link paper exhibit fields & animated highlighter sweep. */
 .exhibit-field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   appearance: none;
   font: inherit;
   color: inherit;
@@ -3248,24 +3288,41 @@ dialog.wide-dialog {
   padding: 2px 6px;
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+.exhibit-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ffcb3862;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition:
+    transform 0.24s var(--ease-out),
+    background 0.22s var(--ease-out);
 }
 .exhibit-field:hover {
-  background: #ffcb382e;
   border-color: #9b7320;
+  background: #ffcb3826;
 }
 .exhibit-field.selected {
-  background: #ffcb3854;
   border: 1.5px solid #8a5e00;
-  box-shadow: 0 0 0 2px #ffcb3866;
+  box-shadow: 0 0 0 2px #ffcb3855;
+}
+.exhibit-field.selected::before {
+  transform: scaleX(1);
 }
 .exhibit-field.linked {
-  background: #1a6b4826;
   border: 1.5px solid #1a6b48;
-  color: #0e4a30;
+  color: #0b4129;
   box-shadow: 0 0 0 2px #1a6b4833;
+}
+.exhibit-field.linked::before {
+  background: #27a46c38;
+  transform: scaleX(1);
 }
 .link-banner {
   grid-column: 1 / -1;
@@ -3273,11 +3330,15 @@ dialog.wide-dialog {
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: #11191f;
   border: 1px solid var(--line);
   color: #b7c3ca;
   font-size: 13px;
+  transition:
+    background 0.24s var(--ease-out),
+    border-color 0.24s var(--ease-out),
+    color 0.24s var(--ease-out);
 }
 .link-banner svg {
   flex: 0 0 auto;
@@ -3287,9 +3348,21 @@ dialog.wide-dialog {
   background: #12261e;
   border-color: #3bb273;
   color: #e9f9ef;
+  animation: link-confirm 0.34s var(--ease-out);
 }
 .link-banner.is-linked svg {
   color: #4bd88e;
+}
+@keyframes link-confirm {
+  0% {
+    transform: scale(0.985);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Phase 7B: SpokenLine typewriter dialogue cadence. */
