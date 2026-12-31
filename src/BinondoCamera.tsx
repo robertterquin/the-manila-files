@@ -1,0 +1,299 @@
+import { useState } from 'react'
+import { BookmarkCheck, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
+import { clock } from './case/camera'
+
+type CamId = 'alley' | 'back'
+type CamFrame = { camera: CamId; index: 0 | 1 | 2 | 3; raw: number; caption: string }
+type CamMoment = { minute: number; title: string; frames: CamFrame[]; note: string }
+
+const binondoCamPhotos: Record<CamId, string> = {
+  alley: './art/alleycam.webp',
+  back: './art/backcam.webp',
+}
+
+export const deliveryMoments: readonly CamMoment[] = [
+  {
+    minute: 62, // 01:02 AM
+    title: 'Delivery arrival',
+    frames: [
+      {
+        camera: 'alley',
+        index: 0,
+        raw: 62,
+        caption: 'Jun Bautista in a khaki vest unloads brake boxes at Dock 3.',
+      },
+    ],
+    note: 'Courier Jun Bautista unloads stockroom parts while Ernie signs the receiving copy.',
+  },
+  {
+    minute: 68, // 01:08 AM
+    title: 'Courier exits',
+    frames: [
+      {
+        camera: 'alley',
+        index: 1,
+        raw: 68,
+        caption: 'The delivery van departs the loading alley; Ernie stands by the open back door.',
+      },
+    ],
+    note: 'Jun Bautista clears the estero loading alley at 1:08 AM—seven minutes before the 1:15 AM entry.',
+  },
+]
+
+export const syncMoments: readonly CamMoment[] = [
+  {
+    minute: 72, // 01:12 AM
+    title: 'Trash cart',
+    frames: [
+      {
+        camera: 'alley',
+        index: 2,
+        raw: 72,
+        caption: 'A street sweeper pushes a wooden trash cart across the alley mouth.',
+      },
+      {
+        camera: 'back',
+        index: 0,
+        raw: 78,
+        caption: 'The same wooden trash cart passes the open rear service archway.',
+      },
+    ],
+    note: 'First shared event between both cameras. Compare the raw back-door clock against the alley reference.',
+  },
+  {
+    minute: 75, // 01:15 AM
+    title: 'Key #3 entry',
+    frames: [
+      {
+        camera: 'back',
+        index: 1,
+        raw: 81,
+        caption: 'A man in a dark charcoal zip jacket and eyeglasses unlocks the rear steel door.',
+      },
+    ],
+    note: 'Analyst identifies Marco Chua using spare key #3 to enter the stockroom corridor at 1:15 AM corrected time.',
+  },
+  {
+    minute: 81, // 01:21 AM
+    title: 'Ledger removed',
+    frames: [
+      {
+        camera: 'back',
+        index: 2,
+        raw: 87,
+        caption: 'The man in the dark zip jacket walks briskly away carrying a thick ledger.',
+      },
+    ],
+    note: 'Marco Chua exits with Ernie’s audited J-184 ledger inside Dr. Soriano’s 1:10–1:25 AM trauma window.',
+  },
+  {
+    minute: 84, // 01:24 AM
+    title: 'Tricycle pass',
+    frames: [
+      {
+        camera: 'alley',
+        index: 3,
+        raw: 84,
+        caption: 'A motorized tricycle crosses the wet loading alley entrance.',
+      },
+      {
+        camera: 'back',
+        index: 3,
+        raw: 90,
+        caption: 'The same motorized tricycle crosses the rear corridor archway.',
+      },
+    ],
+    note: 'Second shared event. Both Trash cart and Tricycle pass must align to establish the exact offset.',
+  },
+]
+
+export function binondoAligned(offset: number) {
+  return syncMoments
+    .filter((m) => m.frames.length === 2)
+    .every((m) => {
+      const alley = m.frames.find((f) => f.camera === 'alley')!
+      const back = m.frames.find((f) => f.camera === 'back')!
+      return back.raw + offset === alley.raw
+    })
+}
+
+export function BinondoCamera({
+  mode,
+  offset,
+  onOffset,
+}: {
+  mode: 'delivery' | 'alleySync'
+  offset: number
+  onOffset: (n: number) => void
+}) {
+  const moments = mode === 'delivery' ? deliveryMoments : syncMoments
+  const [index, setIndex] = useState(0)
+  const [marked, setMarked] = useState<number[]>([])
+  const current = moments[index]
+  const cameras: CamId[] = mode === 'delivery' ? ['alley'] : ['alley', 'back']
+
+  return (
+    <section className="camera-review" aria-label="Binondo camera review station">
+      <div className="camera-top">
+        <strong>22 Jan 2025 · Binondo CCTV review</strong>
+        <span>Reconstructed security keyframes · Estero &amp; Counting corridor</span>
+      </div>
+      <div className="camera-grid">
+        {cameras.map((cam) => {
+          const frame = current.frames.find((f) => f.camera === cam)
+          return (
+            <figure className="camera-figure" key={cam}>
+              <figcaption>
+                <b>{cam === 'alley' ? 'Estero loading alley' : 'Back corridor'}</b>
+                {frame && (
+                  <time>
+                    {clock(frame.raw)} <small>RAW</small>
+                  </time>
+                )}
+              </figcaption>
+              {frame ? (
+                <div className="camera-screen">
+                  <img
+                    src={binondoCamPhotos[cam]}
+                    alt={frame.caption}
+                    style={{
+                      left: frame.index % 2 ? '-100%' : '0',
+                      top: frame.index > 1 ? '-100%' : '0',
+                    }}
+                  />
+                  <span className="camera-disclaimer">Reconstructed still</span>
+                </div>
+              ) : (
+                <div className="camera-screen no-frame">No selected still at this event</div>
+              )}
+              <div className="camera-caption">
+                {frame?.caption ?? 'Consult the analyst’s event record.'}
+                {cam === 'back' && frame && <strong>Corrected: {clock(frame.raw + offset)}</strong>}
+              </div>
+            </figure>
+          )
+        })}
+      </div>
+      <div className="camera-controls">
+        <button
+          type="button"
+          className="icon"
+          aria-label="Previous Binondo event"
+          disabled={index === 0}
+          onClick={() => setIndex((i) => Math.max(0, i - 1))}
+        >
+          <ChevronLeft />
+        </button>
+        <button
+          type="button"
+          className="icon"
+          aria-label="Next Binondo event"
+          disabled={index === moments.length - 1}
+          onClick={() => setIndex((i) => Math.min(moments.length - 1, i + 1))}
+        >
+          <ChevronRight />
+        </button>
+        <span className="camera-event-count">
+          {index + 1} / {moments.length}
+        </span>
+      </div>
+      <div className="camera-timeline" role="group" aria-label="Binondo camera events">
+        {moments.map((m, i) => (
+          <button
+            type="button"
+            key={m.minute}
+            className="camera-marker"
+            aria-pressed={i === index}
+            onClick={() => setIndex(i)}
+          >
+            <span>{m.title}</span>
+            <small>{clock(m.minute)}</small>
+          </button>
+        ))}
+      </div>
+      <blockquote className="camera-note" aria-live="polite">
+        <b>Analyst’s event record</b>
+        {current.note}
+      </blockquote>
+      {mode === 'delivery' && (
+        <div className="frame-markers">
+          <div>
+            <strong>Marked courier frames ({marked.length} / 2)</strong>
+            <small>Mark Jun’s 1:02 AM drop-off and 1:08 AM departure before interviewing him.</small>
+          </div>
+          <button
+            type="button"
+            className={'mark-btn' + (marked.includes(current.minute) ? ' marked' : '')}
+            onClick={() =>
+              setMarked((old) =>
+                old.includes(current.minute)
+                  ? old.filter((x) => x !== current.minute)
+                  : [...old, current.minute],
+              )
+            }
+          >
+            <BookmarkCheck size={16} />
+            {marked.includes(current.minute) ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
+          </button>
+        </div>
+      )}
+      {mode === 'alleySync' && (
+        <div className="clock-tool">
+          <div>
+            <strong>Back-corridor clock correction</strong>
+            <small>Estero alley clock is the reference. Align both shared events.</small>
+          </div>
+          <div className="clock-adjust">
+            <button
+              type="button"
+              className="icon"
+              aria-label="Subtract one minute"
+              disabled={offset <= -10}
+              onClick={() => onOffset(offset - 1)}
+            >
+              <Minus />
+            </button>
+            <output aria-label="Clock correction">
+              {offset > 0 ? '+' : ''}
+              {offset} min
+            </output>
+            <button
+              type="button"
+              className="icon"
+              aria-label="Add one minute"
+              disabled={offset >= 10}
+              onClick={() => onOffset(offset + 1)}
+            >
+              <Plus />
+            </button>
+          </div>
+          <table className="clock-table">
+            <thead>
+              <tr>
+                <th>Shared event</th>
+                <th>Alley</th>
+                <th>Back corridor corrected</th>
+              </tr>
+            </thead>
+            <tbody>
+              {syncMoments
+                .filter((e) => e.frames.length === 2)
+                .map((e) => (
+                  <tr key={e.minute}>
+                    <th>{e.title}</th>
+                    <td>{clock(e.frames[0].raw)}</td>
+                    <td>{clock(e.frames[1].raw + offset)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <span className="clock-match" role="status">
+            {binondoAligned(offset)
+              ? 'Both Binondo event clocks agree.'
+              : 'The two event clocks do not yet agree.'}
+          </span>
+        </div>
+      )}
+    </section>
+  )
+}
