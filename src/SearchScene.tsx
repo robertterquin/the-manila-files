@@ -414,7 +414,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           </button>
         </div>
       </header>
-      {!tipDismissed && (
+      {!tipDismissed && file.score === 0 && r.found.length === 0 && (
         <div className="field-tip" role="note" aria-label="Detective Lia field tip">
           <img src="./art/lia.webp" alt="" />
           <span>

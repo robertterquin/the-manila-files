@@ -425,7 +425,7 @@ export function BinondoSearch({
           </button>
         </div>
       </header>
-      {!tipDismissed && (
+      {!tipDismissed && Object.keys(file.sceneScores).length === 0 && r.found.length === 0 && (
         <div className="field-tip" role="note" aria-label="Detective Lia field tip">
           <img src="./art/lia.webp" alt="" />
           <span>

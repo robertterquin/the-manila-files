@@ -3870,9 +3870,21 @@ dialog.wide-dialog {
     padding: 3px 12px;
     font-size: 11px;
   }
+  .field-tip span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .field-tip img {
     width: 18px;
     height: 18px;
+  }
+  .zoom {
+    bottom: 6px;
+  }
+  .zoom button {
+    width: 36px;
+    height: 36px;
   }
 }
 
