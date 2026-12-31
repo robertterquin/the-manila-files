@@ -56,6 +56,7 @@ function CameraFrame({
             alt={frame.caption}
             style={{ left: frame.index % 2 ? '-100%' : '0', top: frame.index > 1 ? '-100%' : '0' }}
           />
+          <i key={frame.raw + '-' + frame.index} className="camera-switch-flash" aria-hidden="true" />
           <i className="camera-scanlines" aria-hidden="true" />
           <span className="camera-hud" aria-hidden="true">
             <b>● REC</b> {camCodes[camera]} · {clock(frame.raw)}

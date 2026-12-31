@@ -31,6 +31,7 @@ export function NoirRain({ disabled = false }: { disabled?: boolean }) {
 
   useEffect(() => {
     if (disabled || reducedMotion()) return
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')

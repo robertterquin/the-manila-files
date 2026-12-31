@@ -594,7 +594,17 @@ h3 svg {
   border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: 0 10px 90px #04070869;
-  animation: enter 0.35s ease-out;
+  animation: desk-settle 0.34s var(--ease-out) both;
+}
+@keyframes desk-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .case-view::after {
   position: relative;
@@ -3515,20 +3525,28 @@ dialog.wide-dialog {
 }
 
 
-/* Phase 7A: Found-object pulse ring, subtle miss shake, and Key Evidence logged banner. */
+/* Phase 7A + 9: Dual-ring camera lock on found objects, damped miss recoil, and Key Evidence banner. */
 .find-ring {
   position: absolute;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 3px solid var(--gold);
-  box-shadow: 0 0 18px #ffcb3888;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 0 16px #ffcb3880;
   transform: translate(-50%, -50%) scale(0.5);
   pointer-events: none;
-  animation: ring-pop 0.65s ease-out forwards;
+  animation: ring-pop 0.54s var(--ease-out) forwards;
+}
+.find-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid #ffcb38aa;
+  animation: ring-echo 0.62s var(--ease-out) forwards;
 }
 .miss-shake {
-  animation: miss-jolt 0.25s ease-in-out;
+  animation: miss-jolt 0.22s var(--ease-out);
 }
 .clue-toast {
   position: absolute;
@@ -3545,7 +3563,7 @@ dialog.wide-dialog {
   border-radius: 4px;
   box-shadow: 0 8px 28px #000a;
   pointer-events: none;
-  animation: enter 0.22s ease-out;
+  animation: enter 0.22s var(--ease-out);
   white-space: nowrap;
 }
 .clue-toast small {
@@ -3560,11 +3578,24 @@ dialog.wide-dialog {
 @keyframes ring-pop {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(0.45);
+    transform: translate(-50%, -50%) scale(0.42);
+  }
+  40% {
+    opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(2.4);
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+@keyframes ring-echo {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
   }
 }
 @keyframes miss-jolt {
@@ -3572,16 +3603,19 @@ dialog.wide-dialog {
   100% {
     transform: translateX(0);
   }
-  25% {
-    transform: translateX(-5px);
+  20% {
+    transform: translateX(-4.5px);
   }
-  75% {
-    transform: translateX(5px);
+  50% {
+    transform: translateX(3.5px);
+  }
+  78% {
+    transform: translateX(-1.5px);
   }
 }
 
 
-/* Phase 7A: Toggleable optical Magnifying Loupe. */
+/* Phase 7A + 9: Toggleable optical Magnifying Loupe. */
 .zoom button.loupe-active {
   border-color: var(--gold);
   background: #ffcb3826;
@@ -3601,6 +3635,17 @@ dialog.wide-dialog {
   pointer-events: none;
   transform: translate(-50%, -115%);
   background: #080d11;
+  animation: loupe-open 0.16s var(--ease-out) both;
+}
+@keyframes loupe-open {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -110%) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1);
+  }
 }
 .loupe-lens svg {
   width: 100%;
@@ -3917,6 +3962,29 @@ dialog.wide-dialog {
   );
   mix-blend-mode: multiply;
 }
+.camera-switch-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(225, 240, 245, 0.36) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(210, 232, 240, 0.32) 100%
+  );
+  animation: cam-switch 0.18s ease-out forwards;
+}
+@keyframes cam-switch {
+  0% {
+    opacity: 0.95;
+    transform: scaleY(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
 .camera-hud {
   position: absolute;
   top: 8px;
@@ -4048,7 +4116,7 @@ dialog.wide-dialog {
 /* Phase 8C: Reward star bursts, high-streak glow, tray slide-in, and CASE CLOSED stamp. */
 .medals .star-burst {
   filter: drop-shadow(0 0 8px #ffcb3866);
-  animation: star-pop 0.48s var(--ease-out) both;
+  animation: star-pop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes star-pop {
   0% {

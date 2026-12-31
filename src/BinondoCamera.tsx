@@ -188,6 +188,11 @@ export function BinondoCamera({
                       top: frame.index > 1 ? '-100%' : '0',
                     }}
                   />
+                  <i
+                    key={frame.raw + '-' + frame.index}
+                    className="camera-switch-flash"
+                    aria-hidden="true"
+                  />
                   <i className="camera-scanlines" aria-hidden="true" />
                   <span className="camera-hud" aria-hidden="true">
                     <b>● REC</b> {cam === 'alley' ? 'CAM-B1' : 'CAM-B2'} · {clock(frame.raw)}
