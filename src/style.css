@@ -3339,3 +3339,68 @@ dialog.wide-dialog {
   padding: 6px 10px;
   box-shadow: 0 0 14px #3bb27333;
 }
+
+/* Phase 7C: Dismissible Det. Lia Field Tip ribbon. */
+.field-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px max(3vw, 14px);
+  background: #0d161d;
+  border-bottom: 1px solid #ffcb383d;
+  font-size: 12px;
+  color: #cfd8dd;
+  z-index: 2;
+}
+.field-tip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border: 1px solid var(--gold);
+  flex: 0 0 auto;
+}
+.field-tip b {
+  color: var(--gold);
+}
+.field-tip kbd {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #1a2630;
+  border: 1px solid #ffffff28;
+  font: 700 11px var(--mono);
+  color: var(--ink);
+}
+.field-tip span {
+  flex: 1;
+  min-width: 0;
+}
+.tip-close {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #ffffff22;
+  background: transparent;
+  color: #b4c0c7;
+  cursor: pointer;
+}
+.tip-close:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@media (max-height: 565px) and (orientation: landscape) {
+  .field-tip {
+    padding: 3px 12px;
+    font-size: 11px;
+  }
+  .field-tip img {
+    width: 18px;
+    height: 18px;
+  }
+}

@@ -9,6 +9,7 @@ import {
   Plus,
   ScanSearch,
   Search,
+  X,
 } from 'lucide-react'
 import type { SettingsState } from './App'
 import {
@@ -157,6 +158,21 @@ export function BinondoSearch({
   const [loupePos, setLoupePos] = useState<{ x: number; y: number; u: number; v: number } | null>(
     null,
   )
+  const [tipDismissed, setTipDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem('manila-field-tip-dismissed') === '1'
+    } catch {
+      return false
+    }
+  })
+  function dismissTip() {
+    setTipDismissed(true)
+    try {
+      window.localStorage.setItem('manila-field-tip-dismissed', '1')
+    } catch {
+      /* Ignore storage restrictions. */
+    }
+  }
   const [label, setLabel] = useState<BinondoTarget | null>(null)
   const [hinted, setHinted] = useState<BinondoTarget | null>(null)
   const [wideTray, setWideTray] = useState(
@@ -393,6 +409,23 @@ export function BinondoSearch({
           </button>
         </div>
       </header>
+      {!tipDismissed && (
+        <div className="field-tip" role="note" aria-label="Detective Lia field tip">
+          <img src="./art/lia.webp" alt="" />
+          <span>
+            <b>Det. Lia · Tip:</b> Scroll or pinch to zoom · Press <kbd>L</kbd> for the Loupe · Tap
+            any tray label for a close-up · Chain finds within 4s for ×6.
+          </span>
+          <button
+            type="button"
+            className="tip-close"
+            aria-label="Dismiss field tip"
+            onClick={dismissTip}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
       <div className="field">
         <div className="viewport" ref={setViewport}>
           <div

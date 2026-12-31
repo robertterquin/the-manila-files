@@ -117,6 +117,7 @@ type Props = {
   reducedGore?: boolean
   tapControls?: boolean
   still?: boolean
+  onOpenCase2?: () => void
   paused: boolean
 }
 export function InvestigationDesk({
@@ -126,6 +127,7 @@ export function InvestigationDesk({
   reducedGore = false,
   tapControls = false,
   still = false,
+  onOpenCase2,
   paused,
 }: Props) {
   const [wrong, setWrong] = useState(false)
@@ -412,6 +414,11 @@ export function InvestigationDesk({
                   stamped with the exact same job number <strong>J-184</strong>. The duplicate
                   deduction scheme reaches beyond this garage.
                 </p>
+                {onOpenCase2 && (
+                  <button type="button" className="primary mt-3" onClick={onOpenCase2}>
+                    Continue to Case 02: Binondo <ArrowRight size={16} />
+                  </button>
+                )}
               </div>
             )}
           </section>

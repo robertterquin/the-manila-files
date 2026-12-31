@@ -501,6 +501,7 @@ export function App() {
                 prefs={prefs}
                 togglePref={toggle}
                 home={toHome}
+                onOpenCase2={() => openCase('binondo')}
                 paused={!!panel}
               />
             </section>

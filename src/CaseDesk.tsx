@@ -53,8 +53,9 @@ type Props = {
   togglePref?: (k: BooleanSetting) => void
   paused: boolean
   home: () => void
+  onOpenCase2?: () => void
 }
-export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Props) {
+export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2, paused }: Props) {
   const [wrong, setWrong] = useState(false)
   const [presented, setPresented] = useState<PresentOption | null>(null)
   const answer = f.heard.at(-1)
@@ -94,6 +95,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, paused }: Pr
         reducedGore={prefs.reducedGore}
         tapControls={prefs.tapControls}
         still={prefs.still}
+        onOpenCase2={onOpenCase2}
         paused={paused}
       />
     )
