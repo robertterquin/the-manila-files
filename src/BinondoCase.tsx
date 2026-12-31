@@ -1,0 +1,747 @@
+import { useState } from 'react'
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  FileText,
+  FlaskConical,
+  FolderOpen,
+  Lock,
+  MapPin,
+  Pin,
+  PinOff,
+  RefreshCw,
+  Star,
+  Users,
+} from 'lucide-react'
+import type { BooleanSetting, SettingsState } from './App'
+import {
+  accuseBinondo,
+  binondoActionIds,
+  binondoActionScene,
+  binondoAvailable,
+  binondoBonus,
+  binondoCanAccuse,
+  binondoEarnedStars,
+  binondoPhotos,
+  binondoSceneNames,
+  binondoScenes,
+  binondoScoreFor,
+  binondoSolved,
+  binondoStars,
+  binondoTotal,
+  diagnoseBinondoAccusation,
+  openBinondoAction,
+  solveBinondoAction,
+  visitBinondo,
+  type BinondoActionId,
+  type BinondoScene,
+  type BinondoState,
+} from './case/binondo'
+import { binondoJournal, binondoSuspects, openBinondoNote } from './case/binondoCast'
+import { binondoRoundQueue } from './case/binondoScenes'
+import { mastery } from './case/search'
+import { InvoiceAuditEvidence, TornStubEvidence, TwinLedgerEvidence } from './BinondoExhibits'
+import { AnnexInterviews, JunInterview, SallyInterview, VictorInterview } from './BinondoInterviews'
+import { BinondoCamera, binondoAligned } from './BinondoCamera'
+import { BinondoLab } from './BinondoLab'
+
+const binondoKeyClues: Record<BinondoScene, string> = {
+  storefront: 'Key evidence: Counter receipt spike with duplicate J-184 invoice & accounting ledger',
+  stockroom: 'Key evidence: Torn pink carbon stub B-409 & heavy brass padlock',
+  teahouse: 'Key evidence: 12:45 AM panciteria order pad & witness Ate Sally',
+  alley: 'Key evidence: Alley CCTV camera feed & brass spare-key hook #3',
+  annex: 'Key evidence: Master parts ledger & bank deposit slips',
+  counting: 'Key evidence: Spare keys envelope #3 & back-corridor CCTV monitor',
+}
+
+const binondoActions: Record<
+  BinondoActionId,
+  {
+    title: string
+    question: string
+    options: [string, string][]
+    feedback: string
+  }
+> = {
+  audit: {
+    title: 'Audit J-184 & interview Victor',
+    question: 'What irregularity connects Binondo’s counter spike to Quiapo’s J-184 slip?',
+    options: [
+      ['two-sets', 'Two separate brake sets left the stockroom'],
+      ['duplicate-invoice', 'One released brake set was invoiced twice across two fleet accounts'],
+      ['tax-only', 'Only a dated tax sticker was missing'],
+    ],
+    feedback: 'Compare Dante’s single stockroom release against the two J-184 invoices.',
+  },
+  stub: {
+    title: 'Align torn carbon stub B-409',
+    question: 'What does the restored stub establish?',
+    options: [
+      ['victor-only', 'Only Victor Lim could open Dock 3'],
+      ['dock3-mc', 'Estero Dock 3 batch J-184 was initialed “M.C.” and tied to spare key #3'],
+      ['no-link', 'The stub belongs to an unrelated carinderia'],
+    ],
+    feedback: 'Align the tear on B-409 and check the pickup point and initials.',
+  },
+  sally: {
+    title: 'Interview Ate Sally',
+    question: 'What detail from Ate Sally helps check the alley camera?',
+    options: [
+      ['exact-sec', 'She recorded the exact second the assailant left'],
+      ['khaki-vest', 'Ernie bought mami at 12:45 AM and a man in a khaki vest waited by the alley gate'],
+      ['closed', 'The panciteria was closed before midnight'],
+    ],
+    feedback: 'Note the 12:45 AM mami ticket and the khaki vest Sally saw outside.',
+  },
+  delivery: {
+    title: 'Review alley CCTV & interview Jun',
+    question: 'What does the alley camera and Jun’s statement establish?',
+    options: [
+      ['jun-stayed', 'Jun stayed inside the stockroom until 1:25 AM'],
+      ['jun-left', 'Jun left the alley at 1:08 AM; Ernie expected a fleet accountant at 1:15 AM'],
+      ['no-van', 'No delivery van entered the alley that night'],
+    ],
+    feedback: 'Check Jun’s 1:08 AM departure and who Ernie said was coming at 1:15 AM.',
+  },
+  books: {
+    title: 'Reconcile twin ledgers & interview staff',
+    question: 'What explains Ernie’s audit and missing ledger?',
+    options: [
+      ['dante-stole', 'Dante Sy hid eight brake sets in the warehouse'],
+      ['marco-skimmed', 'Marco Chua (M.C.) skimmed ₱18,400 via phantom duplicate J-184 disbursements'],
+      ['balanced', 'Both ledgers balanced to ₱9,600'],
+    ],
+    feedback: 'Compare Dante’s ₱9,600 genuine releases against the ₱28,000 disbursement posting.',
+  },
+  alleySync: {
+    title: 'Align Estero & corridor clocks',
+    question: 'Which correction aligns both shared events across both cameras?',
+    options: [
+      ['plus6', 'Add six minutes to the corridor clock'],
+      ['minus6', 'Subtract six minutes from the corridor clock'],
+    ],
+    feedback: 'The back-corridor clock runs six minutes ahead on both Trash cart and Tricycle pass.',
+  },
+}
+
+type HubTab = 'scenes' | 'evidence' | 'lab' | 'suspects'
+
+export function BinondoCase({
+  file: f,
+  write,
+  prefs,
+  togglePref,
+}: {
+  file: BinondoState
+  write: (f: BinondoState) => void
+  prefs: SettingsState
+  togglePref?: (k: BooleanSetting) => void
+}) {
+  const [tab, setTab] = useState<HubTab>('scenes')
+  const [wrong, setWrong] = useState(false)
+  const [offset, setOffset] = useState(0)
+  const [suspect, setSuspect] = useState('')
+  const [findings, setFindings] = useState<string[]>([])
+  const hub = () => write({ ...f, stage: 'hub' })
+
+  if (f.stage === 'brief') {
+    return (
+      <article className="desk opening-desk">
+        <div className="photo">
+          <img src="./art/lia.webp" alt="Detective Lia Dizon briefing Case 02 in Binondo" />
+          <span className="place">
+            <MapPin size={15} /> Binondo · 05:50 AM · Case 02
+          </span>
+        </div>
+        <div className="body">
+          <div className="label">Case 02 &nbsp; / &nbsp; Kambal na Tala</div>
+          <h2>Twin Ledger</h2>
+          <p>
+            The reused <strong>J-184</strong> repair slip from Nestor’s notebook leads across the
+            Pasig River to Tan &amp; Sons Auto Supply in Binondo. Bookkeeper Ernie Tan was found
+            dead in the rear stockroom before dawn while auditing duplicate fleet invoices.
+          </p>
+          <blockquote>
+            <b>Det. Lia Dizon</b>“Det. {f.name}, parehong numerong J-184 ang hinahabol ni Mang
+            Ernie bago siya pinatay. Unahin natin ang counter nila.”
+            {prefs.translation && (
+              <em>
+                Ernie was chasing the exact same J-184 number before he was killed. Let’s start at
+                the auto-supply counter.
+              </em>
+            )}
+          </blockquote>
+          {togglePref && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={prefs.reducedGore}
+              className="switch row comfort-switch"
+              onClick={() => togglePref('reducedGore')}
+            >
+              <span>
+                Reduced gore mode
+                <small className="comfort-sub">
+                  Softens medical report phrasing while keeping every clue searchable.
+                </small>
+              </span>
+              <i />
+            </button>
+          )}
+          <button className="primary" onClick={() => write({ ...f, stage: 'search' })}>
+            Search the counter <ArrowRight />
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  if (f.stage === 'results') {
+    const r = f.round
+    const points = binondoTotal(r)
+    const tally = binondoBonus(r)
+    const score = binondoScoreFor(f, f.scene)
+    const gained = mastery(score) - mastery(score - points)
+    return (
+      <article className="desk compact">
+        <div className="body">
+          <div className="label">Case 02 &nbsp; / &nbsp; Kambal na Tala</div>
+          <h2>Scene searched</h2>
+          <div className="medals" aria-label={mastery(score) + ' mastery stars'}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star key={n} className={mastery(score) >= n ? 'lit' : ''} />
+            ))}
+          </div>
+          <div className="points">
+            {points.toLocaleString('en-US')} <small>pts</small>
+          </div>
+          <p className="!my-2 text-sm">
+            Objects {r.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
+            {tally.accuracy} · Hints {tally.unused}
+          </p>
+          <div className="found-clue">{binondoKeyClues[f.scene]}</div>
+          <p>
+            {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
+            {binondoSceneNames[f.scene]} evidence logged in Case 02.
+          </p>
+          <button className="primary" onClick={hub}>
+            Investigation board <ArrowRight />
+          </button>
+          <button
+            className="quiet"
+            onClick={() => write(visitBinondo(f, f.scene, binondoRoundQueue(f.scene, true)))}
+          >
+            <RefreshCw /> Replay search
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  if (f.stage === 'action' && f.action) {
+    const a = binondoActions[f.action]
+    return (
+      <article className="desk exhibit-desk">
+        <div className="body">
+          <div className="label">Case 02 / Evidence review</div>
+          <h2>{a.title}</h2>
+          {f.action === 'audit' && (
+            <>
+              <InvoiceAuditEvidence />
+              <VictorInterview file={f} write={write} translation={prefs.translation} />
+            </>
+          )}
+          {f.action === 'stub' && <TornStubEvidence tapControls={prefs.tapControls} />}
+          {f.action === 'sally' && (
+            <SallyInterview file={f} write={write} translation={prefs.translation} />
+          )}
+          {f.action === 'delivery' && (
+            <>
+              <BinondoCamera mode="delivery" offset={offset} onOffset={setOffset} />
+              <JunInterview file={f} write={write} translation={prefs.translation} />
+            </>
+          )}
+          {f.action === 'books' && (
+            <>
+              <TwinLedgerEvidence />
+              <AnnexInterviews file={f} write={write} translation={prefs.translation} />
+            </>
+          )}
+          {f.action === 'alleySync' && (
+            <>
+              <BinondoCamera mode="alleySync" offset={offset} onOffset={setOffset} />
+              {binondoAligned(offset) && (
+                <div className="lab-unlock-note">
+                  <FlaskConical size={18} />
+                  <div>
+                    <strong>Binondo timeline synced · Dr. Soriano’s ML-25-0122 unlocked</strong>
+                    <span>Verify clock alignment below to inspect the full Lab report.</span>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+          <p>{a.question}</p>
+          {f.action === 'alleySync' ? (
+            <button
+              className="primary"
+              onClick={() => {
+                if (!binondoAligned(offset)) {
+                  setWrong(true)
+                  return
+                }
+                write(solveBinondoAction(f, 'minus6'))
+              }}
+            >
+              Verify clock alignment <ArrowRight size={16} />
+            </button>
+          ) : (
+            a.options.map(([id, label]) => (
+              <button
+                key={id}
+                className="choice row"
+                onClick={() => {
+                  const next = solveBinondoAction(f, id)
+                  setWrong(next === f)
+                  if (next !== f) write(next)
+                }}
+              >
+                {label}
+                <ArrowRight size={16} />
+              </button>
+            ))
+          )}
+          <p className="fine" role={f.action === 'alleySync' ? undefined : 'status'} aria-live="polite">
+            {wrong ? a.feedback : 'Retries and reviews are free.'}
+          </p>
+          <button className="quiet" onClick={hub}>
+            Return to case board
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  if (f.stage === 'accuse') {
+    const feedback = wrong ? diagnoseBinondoAccusation(suspect, findings) : null
+    return (
+      <article className="desk compact">
+        <div className="body">
+          <div className="label">Case 02 / Final assessment</div>
+          <h2>Submit Binondo findings</h2>
+          <p>
+            Identify the person responsible from all five suspects and choose exactly three findings
+            supported by the evidence.
+          </p>
+          {binondoSuspects.map((s) => (
+            <button
+              key={s.id}
+              aria-label={s.shortName}
+              className="choice row"
+              aria-pressed={suspect === s.id}
+              onClick={() => {
+                setSuspect(s.id)
+                setWrong(false)
+              }}
+            >
+              <span className="suspect-row">
+                <img src={s.photo} alt="" />
+                <span className="suspect-name">
+                  <strong>{s.name}</strong>
+                  <small>{s.role}</small>
+                </span>
+              </span>
+              {suspect === s.id && <Check />}
+            </button>
+          ))}
+          <fieldset className="findings">
+            <legend>Supporting findings ({findings.length}/3 selected)</legend>
+            {(
+              [
+                ['courier', 'Jun Bautista left the loading alley at 1:08 AM before the 1:15 AM entry'],
+                ['shelf', 'Dr. Soriano confirmed falling stockroom boxes caused the injury'],
+                [
+                  'keySync',
+                  'Aligned cameras (−6 min) place Marco entering with spare key #3 at 1:15 AM and leaving with the ledger at 1:21 AM',
+                ],
+                ['keys2', 'Only two rear stockroom keys existed in total'],
+                [
+                  'ledger',
+                  'Twin ledgers prove Marco Chua (M.C.) skimmed ₱18,400 via phantom duplicate J-184 disbursements',
+                ],
+                ['dante', 'Dante Sy falsified warehouse receiving counts for twenty brake sets'],
+              ] as const
+            ).map(([id, label]) => (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  checked={findings.includes(id)}
+                  onChange={(e) => {
+                    setWrong(false)
+                    setFindings((old) =>
+                      e.target.checked ? [...old, id] : old.filter((v) => v !== id),
+                    )
+                  }}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <button
+            className="primary"
+            disabled={!suspect}
+            onClick={() => {
+              const next = accuseBinondo(f, suspect, findings)
+              setWrong(next === f)
+              if (next !== f) write(next)
+            }}
+          >
+            Submit assessment <ArrowRight />
+          </button>
+          {feedback && (
+            <div className="lia-followup" role="status">
+              <div className="lia-followup-head">
+                <img src="./art/lia.webp" alt="Detective Lia Dizon" />
+                <div>
+                  <b>Det. Lia Dizon · Follow-up</b>
+                  <p className="lia-status">The assessment is not supported by all three findings.</p>
+                </div>
+              </div>
+              <blockquote>
+                “{feedback.liaTaglish}”
+                {prefs.translation && <em>{feedback.liaEnglish}</em>}
+              </blockquote>
+              <button
+                type="button"
+                className="choice row"
+                onClick={() => write({ ...f, stage: 'action', action: feedback.reopenAction })}
+              >
+                <span>{feedback.reopenLabel} (free)</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          )}
+          <button className="quiet" onClick={hub}>
+            Review evidence
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  if (f.stage === 'ending') {
+    return (
+      <article className="desk ending-desk">
+        <figure className="ending-scene">
+          <img
+            src="./art/binondoend.webp"
+            alt="Morning sunrise over Tan and Sons Auto Supply in Binondo"
+          />
+          <figcaption>Binondo · After the investigation</figcaption>
+        </figure>
+        <div className="body">
+          <div className="label">Case 02 / Closed</div>
+          <h2>Kambal na Tala</h2>
+          <blockquote>
+            <b>Det. Lia Dizon</b>“Isang network pala ang Quiapo at Binondo, Det. {f.name}.”
+            {prefs.translation && (
+              <em>Quiapo and Binondo were part of the same billing network all along.</em>
+            )}
+          </blockquote>
+          <p>
+            The file identifies Marco Chua for the duplicate J-184 disbursement skim and Ernie Tan’s
+            stockroom death. Courier Jun Bautista is cleared by the 1:08 AM alley footage.
+          </p>
+          <section className="closure-findings" aria-label="Filed findings">
+            <h3>Filed findings</h3>
+            <ul>
+              <li>
+                <Check size={16} /> Jun Bautista’s 1:08 AM departure separated from the 1:15 AM
+                stockroom entry.
+              </li>
+              <li>
+                <Check size={16} /> Estero &amp; back-corridor clocks reconciled (−6 min) and paired
+                with Dr. Soriano’s report ML-25-0122.
+              </li>
+              <li>
+                <Check size={16} /> ₱18,400 phantom J-184 ledger skim traced directly to Marco Chua
+                (M.C.).
+              </li>
+            </ul>
+          </section>
+          <section className="epilogue-card" aria-label="Case 02 epilogue">
+            <div className="label">After the arrest · Follow-up</div>
+            {f.epilogueStep === 0 && (
+              <button
+                type="button"
+                className="choice row"
+                onClick={() => write({ ...f, epilogueStep: 1 })}
+              >
+                <span>Return Ernie’s audited ledger with Ate Sally</span>
+                <ArrowRight size={16} />
+              </button>
+            )}
+            {f.epilogueStep >= 1 && (
+              <div className="epilogue-beat">
+                <img src="./art/sally.webp" alt="Ate Sally at the Binondo panciteria" />
+                <div>
+                  <blockquote>
+                    <b>Ate Sally</b>“Hindi nasayang ang pagpupuyat ni Mang Ernie. Naibalik ang totoo.”
+                    {prefs.translation && (
+                      <em>Ernie’s late nights weren’t in vain. The truth came back to light.</em>
+                    )}
+                  </blockquote>
+                  {f.epilogueStep === 1 && (
+                    <button
+                      type="button"
+                      className="choice row"
+                      onClick={() => write({ ...f, epilogueStep: 2 })}
+                    >
+                      <span>Inspect the municipal seal clipped inside Ernie’s ledger</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {f.epilogueStep >= 2 && (
+              <div className="next-case-lead">
+                <div className="label">Follow-up lead · Case 03 (Intramuros)</div>
+                <p>
+                  Clipped behind the J-184 disbursement sheet is a municipal fleet clearance stamped
+                  inside <strong>Intramuros</strong>—pointing to an office authorizing phantom
+                  garages across Manila.
+                </p>
+              </div>
+            )}
+          </section>
+          <button className="primary" onClick={hub}>
+            Review case file <ArrowRight />
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  const note = openBinondoNote(f)
+  const labUnlocked = binondoSolved(f, 'alleySync')
+  const entries = binondoJournal.filter((e) => e.unlocked(f))
+
+  return (
+    <article className="desk case-board">
+      <div className="body">
+        <div className="board-header">
+          <div>
+            <div className="label">
+              Case 02 / {f.closed ? 'Closed' : 'Binondo'} · Mastery {binondoEarnedStars(f)} / 30 ★
+            </div>
+            <h2>Investigation board</h2>
+          </div>
+          <nav className="case-tabs" role="tablist" aria-label="Case 02 file sections">
+            {(
+              [
+                ['scenes', 'Case file', FolderOpen],
+                ['evidence', 'Evidence', FileText],
+                ['lab', 'Lab', FlaskConical],
+                ['suspects', 'Suspects', Users],
+              ] as const
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={'case-tab' + (tab === id ? ' active' : '')}
+                onClick={() => {
+                  setTab(id)
+                  if (id === 'lab' && labUnlocked && !f.labReviewed)
+                    write({ ...f, labReviewed: true })
+                }}
+              >
+                <Icon size={16} />
+                <span>{label}</span>
+                {id === 'lab' && labUnlocked && !f.labReviewed && <i className="tab-dot" />}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {tab === 'scenes' && (
+          <div key="scenes" className="tab-panel">
+            <div className="case-note">
+              <BookOpen size={18} />
+              <div>
+                <div className="label">Case note</div>
+                <strong>{note.question}</strong>
+                <span>{note.nextStep}</span>
+              </div>
+            </div>
+            <div className="chapter-grid">
+              {binondoScenes.map((scene, i) => {
+                const locked = !binondoAvailable(f, scene)
+                const completed = binondoScoreFor(f, scene) > 0
+                const relevant = binondoActionIds.filter((id) => binondoActionScene[id] === scene)
+                return (
+                  <section className="location-card" key={scene}>
+                    <img src={binondoPhotos[scene]} alt="" loading="lazy" />
+                    <div className="location-info">
+                      <div className="row">
+                        <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
+                        <span
+                          className="mini-stars"
+                          aria-label={mastery(binondoScoreFor(f, scene)) + ' of 5 stars'}
+                        >
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Star
+                              key={n}
+                              size={12}
+                              className={mastery(binondoScoreFor(f, scene)) >= n ? 'lit' : ''}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      <h3>{binondoSceneNames[scene]}</h3>
+                      <button
+                        className="choice row"
+                        disabled={locked}
+                        onClick={() =>
+                          write(visitBinondo(f, scene, binondoRoundQueue(scene, completed)))
+                        }
+                      >
+                        {locked ? 'Locked' : completed ? 'Replay search' : 'Search scene'}
+                        {locked ? (
+                          <Lock size={16} />
+                        ) : completed ? (
+                          <Check size={16} />
+                        ) : (
+                          <ArrowRight size={16} />
+                        )}
+                      </button>
+                      {relevant.map((id) => (
+                        <button
+                          className="choice row"
+                          key={id}
+                          disabled={!completed || (!f.paid.includes(id) && binondoStars(f) < 1)}
+                          onClick={() => write(openBinondoAction(f, id))}
+                        >
+                          {binondoActions[id].title}
+                          {binondoSolved(f, id) ? (
+                            <Check size={16} />
+                          ) : f.paid.includes(id) ? (
+                            <ArrowRight size={16} />
+                          ) : (
+                            <span>
+                              1 <Star size={15} />
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+            </div>
+            <button
+              className="primary"
+              disabled={!binondoCanAccuse(f)}
+              onClick={() => write({ ...f, stage: f.closed ? 'ending' : 'accuse' })}
+            >
+              {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
+            </button>
+          </div>
+        )}
+
+        {tab === 'evidence' && (
+          <div key="evidence" className="tab-panel journal-view">
+            {entries.length === 0 ? (
+              <p className="fine">
+                Search the auto supply counter and audit invoice J-184 to log your first Binondo
+                findings.
+              </p>
+            ) : (
+              <div className="journal-list">
+                {entries.map((entry) => {
+                  const isPinned = f.pinned.includes(entry.id)
+                  return (
+                    <article key={entry.id} className={'journal-card' + (isPinned ? ' pinned' : '')}>
+                      <header className="row">
+                        <div className="journal-tags">
+                          <span className={'kind-badge kind-' + entry.kind}>{entry.kind}</span>
+                          <small className="label">Chapter {entry.chapter}</small>
+                        </div>
+                        <button
+                          type="button"
+                          className="pin-btn"
+                          aria-pressed={isPinned}
+                          onClick={() =>
+                            write({
+                              ...f,
+                              pinned: isPinned
+                                ? f.pinned.filter((x) => x !== entry.id)
+                                : [...f.pinned, entry.id],
+                            })
+                          }
+                        >
+                          {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
+                          {isPinned ? 'Pinned' : 'Pin'}
+                        </button>
+                      </header>
+                      <h3>{entry.speaker}</h3>
+                      <p>{entry.text}</p>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'lab' && (
+          <div key="lab" className="tab-panel">
+            <BinondoLab
+              file={f}
+              reducedGore={prefs.reducedGore}
+              onOpenSync={
+                f.paid.includes('alleySync')
+                  ? () => write({ ...f, stage: 'action', action: 'alleySync' })
+                  : undefined
+              }
+            />
+          </div>
+        )}
+
+        {tab === 'suspects' && (
+          <div key="suspects" className="tab-panel suspects-grid">
+            {binondoSuspects.map((s) => (
+              <article key={s.id} className="suspect-card">
+                <div className="suspect-head">
+                  <img src={s.photo} alt={s.name + ', ' + s.role} loading="lazy" />
+                  <div>
+                    <h3>{s.name}</h3>
+                    <span className="label">{s.role}</span>
+                  </div>
+                </div>
+                <p className="suspect-reason">{s.motiveOrReason}</p>
+                <dl className="suspect-facts">
+                  <div>
+                    <dt>Statement</dt>
+                    <dd>{s.statement(f)}</dd>
+                  </div>
+                  <div>
+                    <dt>Linked evidence</dt>
+                    <dd>{s.evidenceLink(f)}</dd>
+                  </div>
+                  <div>
+                    <dt>Timeline check</dt>
+                    <dd>{s.timelineGap(f)}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
