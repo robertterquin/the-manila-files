@@ -121,6 +121,83 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
 
 const spokeAngles = Array.from({ length: 24 }, (_, i) => (i * Math.PI * 2) / 24)
 
+type RectSpec = { x: number; y: number; w: number; h: number }
+type GlowSpec = { cx: number; cy: number; w: number; h: number; color: string }
+
+// Calibrated inner CRT glass rects on 1672x941 photographs.
+const crtScreens: Partial<Record<AtmosphereScene, RectSpec>> = {
+  shelf: { x: 462, y: 204, w: 288, h: 180 },
+  office: { x: 1056, y: 292, w: 282, h: 182 },
+  counting: { x: 264, y: 214, w: 124, h: 122 },
+}
+
+// Rising steam regions above hot broth trays and bamboo steamer.
+const steamSpecs: Partial<Record<AtmosphereScene, RectSpec>> = {
+  counter: { x: 800, y: 300, w: 320, h: 215 },
+  teahouse: { x: 302, y: 320, w: 150, h: 145 },
+}
+
+// Subtle warm ambient lamp and lantern breathing pools.
+const lampGlows: Partial<Record<AtmosphereScene, GlowSpec>> = {
+  office: { cx: 1360, cy: 368, w: 270, h: 220, color: 'rgba(255, 218, 134, 0.22)' },
+  annex: { cx: 1170, cy: 356, w: 190, h: 165, color: 'rgba(255, 224, 150, 0.16)' },
+  teahouse: { cx: 224, cy: 152, w: 175, h: 175, color: 'rgba(255, 118, 66, 0.2)' },
+}
+
+function CrtMonitor({ rect }: { rect: RectSpec }) {
+  return (
+    <span
+      className="crt-screen-fx"
+      aria-hidden="true"
+      style={{
+        left: `${(rect.x / width) * 100}%`,
+        top: `${(rect.y / height) * 100}%`,
+        width: `${(rect.w / width) * 100}%`,
+        height: `${(rect.h / height) * 100}%`,
+      }}
+    >
+      <i className="crt-scanbar" />
+    </span>
+  )
+}
+
+function BrothSteam({ rect }: { rect: RectSpec }) {
+  return (
+    <span
+      className="steam-zone"
+      aria-hidden="true"
+      style={{
+        left: `${(rect.x / width) * 100}%`,
+        top: `${(rect.y / height) * 100}%`,
+        width: `${(rect.w / width) * 100}%`,
+        height: `${(rect.h / height) * 100}%`,
+      }}
+    >
+      <i className="steam-wisp w1" />
+      <i className="steam-wisp w2" />
+      <i className="steam-wisp w3" />
+    </span>
+  )
+}
+
+function AmbientGlow({ spec }: { spec: GlowSpec }) {
+  return (
+    <span
+      className="scene-lamp-glow"
+      aria-hidden="true"
+      style={
+        {
+          left: `${(spec.cx / width) * 100}%`,
+          top: `${(spec.cy / height) * 100}%`,
+          width: `${(spec.w / width) * 100}%`,
+          height: `${(spec.h / height) * 100}%`,
+          '--glow': spec.color,
+        } as CSSProperties
+      }
+    />
+  )
+}
+
 function PerspectiveFan({ spec }: { spec: FanSpec }) {
   const style = {
     left: `${(spec.cx / width) * 100}%`,
@@ -190,5 +267,15 @@ export function SceneAtmosphere({
 }) {
   if (!active) return null
   const fan = fanSpecs[scene]
-  return <>{fan && <PerspectiveFan spec={fan} />}</>
+  const crt = crtScreens[scene]
+  const steam = steamSpecs[scene]
+  const glow = lampGlows[scene]
+  return (
+    <>
+      {glow && <AmbientGlow spec={glow} />}
+      {steam && <BrothSteam rect={steam} />}
+      {crt && <CrtMonitor rect={crt} />}
+      {fan && <PerspectiveFan spec={fan} />}
+    </>
+  )
 }
