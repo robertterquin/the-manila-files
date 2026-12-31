@@ -94,7 +94,7 @@ export function TessInterview({
 
   return (
     <section className="witness-exhibit" aria-label="Interview with Tess">
-      <figure>
+      <figure key={presented?.id ?? 'base'} className={presented ? 'is-confronted' : undefined}>
         <img src="./art/tess.webp" alt="Tess, the carinderia owner, at her counter" />
         <figcaption>
           <strong>Aling Tess</strong>
@@ -120,6 +120,7 @@ export function TessInterview({
           }
           showTranslation={translation}
           instant={still}
+          reaction={!!presented}
         />
         {file.tessRoute && (
           <div className="route-chip">

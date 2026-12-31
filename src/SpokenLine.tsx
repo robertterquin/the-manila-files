@@ -6,6 +6,7 @@ type Props = {
   translation?: string
   showTranslation: boolean
   instant?: boolean
+  reaction?: boolean
   blockRef?: RefObject<HTMLQuoteElement | null>
 }
 
@@ -23,6 +24,7 @@ export function SpokenLine({
   translation,
   showTranslation,
   instant = false,
+  reaction = false,
   blockRef,
 }: Props) {
   const skipAnim = instant || prefersReducedMotion()
@@ -53,7 +55,9 @@ export function SpokenLine({
     <blockquote
       ref={blockRef}
       aria-live="polite"
-      className={'spoken-quote' + (typing ? ' is-typing' : '')}
+      className={
+        'spoken-quote' + (typing ? ' is-typing' : '') + (reaction ? ' is-reaction' : '')
+      }
       title={typing ? 'Click to finish line immediately' : undefined}
       onClick={revealAll}
     >

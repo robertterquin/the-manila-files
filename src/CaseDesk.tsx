@@ -236,7 +236,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
     const show = answer === undefined ? null : questions[answer]
     return (
       <article className="desk interview">
-        <div className="photo">
+        <div key={presented?.id ?? 'base'} className={'photo' + (presented ? ' is-confronted' : '')}>
           <img src="./art/rudy.webp" alt="Dispatcher Rudy Santos at the terminal" />
           <span className="place">Witness interview</span>
         </div>
@@ -260,6 +260,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
             }
             showTranslation={prefs.translation}
             instant={prefs.still}
+            reaction={!!presented}
           />
           {questions.map((q, i) => (
             <button

@@ -136,7 +136,7 @@ export function GarageInterviews({
         ))}
       </div>
       <div className="witness-exhibit">
-        <figure>
+        <figure key={presented?.id ?? speaker} className={presented ? 'is-confronted' : undefined}>
           <img src={person.photo} alt={person.alt} />
           <figcaption>
             <strong>{person.name}</strong>
@@ -152,6 +152,7 @@ export function GarageInterviews({
             }
             showTranslation={translation}
             instant={still}
+            reaction={!!presented}
           />
           {person.questions.map((q) => (
             <button

@@ -132,7 +132,7 @@ export function VictorInterview({
   const reply = active === undefined ? null : victorQuestions[active]
   return (
     <section className="witness-exhibit" aria-label="Interview with Victor Lim">
-      <figure>
+      <figure key={presented?.id ?? 'base'} className={presented ? 'is-confronted' : undefined}>
         <img src="./art/victor.webp" alt="Victor Lim behind the auto-supply counter" />
         <figcaption>
           <strong>Victor Lim</strong>
@@ -156,6 +156,7 @@ export function VictorInterview({
           }
           showTranslation={translation}
           instant={still}
+          reaction={!!presented}
         />
         {victorQuestions.map((q, i) => (
           <button
@@ -241,7 +242,7 @@ export function SallyInterview({
 
   return (
     <section className="witness-exhibit" aria-label="Interview with Ate Sally">
-      <figure>
+      <figure key={presented?.id ?? 'base'} className={presented ? 'is-confronted' : undefined}>
         <img src="./art/sally.webp" alt="Ate Sally at the Binondo panciteria counter" />
         <figcaption>
           <strong>Ate Sally</strong>
@@ -268,6 +269,7 @@ export function SallyInterview({
           }
           showTranslation={translation}
           instant={still}
+          reaction={!!presented}
         />
         {pressed ? (
           <div className="branch-recovery">
@@ -416,7 +418,7 @@ export function JunInterview({
   const visible = file.sallyRoute === 'who' ? junQuestions : junQuestions.slice(0, 2)
   return (
     <section className="witness-exhibit" aria-label="Interview with Jun Bautista">
-      <figure>
+      <figure key={presented?.id ?? 'base'} className={presented ? 'is-confronted' : undefined}>
         <img src="./art/jun.webp" alt="Jun Bautista in a khaki utility vest in Binondo" />
         <figcaption>
           <strong>Jun Bautista</strong>
@@ -440,6 +442,7 @@ export function JunInterview({
           }
           showTranslation={translation}
           instant={still}
+          reaction={!!presented}
         />
         {visible.map((q) => (
           <button
@@ -558,7 +561,7 @@ export function AnnexInterviews({
         ))}
       </div>
       <div className="witness-exhibit">
-        <figure>
+        <figure key={presented?.id ?? speaker} className={presented ? 'is-confronted' : undefined}>
           <img src={person.photo} alt={person.alt} />
           <figcaption>
             <strong>{person.name}</strong>
@@ -574,6 +577,7 @@ export function AnnexInterviews({
             }
             showTranslation={translation}
             instant={still}
+            reaction={!!presented}
           />
           {person.questions.map((q) => (
             <button

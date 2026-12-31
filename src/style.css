@@ -1521,7 +1521,71 @@ blockquote em {
   position: relative;
   margin: 0;
   border: 1px solid var(--line);
+  border-radius: 6px;
   overflow: hidden;
+  transition:
+    border-color 0.24s var(--ease-out),
+    box-shadow 0.24s var(--ease-out);
+}
+.witness-exhibit figure::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, transparent 48%, #04080d7a 100%);
+}
+.witness-exhibit:has(.spoken-quote.is-typing) figure,
+.interview:has(.spoken-quote.is-typing) .photo {
+  border-color: #ffcb3888;
+  box-shadow: 0 0 0 1px #ffcb3844;
+}
+.witness-exhibit figure.is-confronted,
+.interview .photo.is-confronted {
+  border-color: var(--gold);
+  animation: confront-pulse 0.42s var(--ease-out);
+}
+.witness-exhibit figure.is-confronted::after,
+.interview .photo.is-confronted::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, #ffcb3844 0%, transparent 70%);
+  animation: confront-flash 0.45s ease-out forwards;
+}
+.spoken-quote.is-reaction {
+  border-color: #ffcb3888;
+  background: #171e24;
+  animation: reaction-pop 0.3s var(--ease-out);
+}
+@keyframes confront-pulse {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.018);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes confront-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes reaction-pop {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 .witness-exhibit img {
   width: 100%;

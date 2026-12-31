@@ -77,7 +77,7 @@ export function MigsInterview({
 
   return (
     <section className="witness-exhibit" aria-label="Interview with Migs Rivera">
-      <figure>
+      <figure key={presented?.id ?? 'base'} className={presented ? 'is-confronted' : undefined}>
         <img src="./art/migs.webp" alt="Migs Rivera beside a red jeepney in Quiapo" />
         <figcaption>
           <strong>Migs Rivera</strong>
@@ -101,6 +101,7 @@ export function MigsInterview({
           }
           showTranslation={translation}
           instant={still}
+          reaction={!!presented}
         />
         {visible.map((q) => (
           <button
