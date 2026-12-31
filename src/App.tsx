@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { Title } from './Title'
+import { NoirRain } from './NoirRain'
 import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
 import { BinondoSearch } from './BinondoSearch'
@@ -384,10 +385,7 @@ export function App() {
     >
       {!inCase ? (
         <section className="home">
-          <div className="noir-rain" aria-hidden="true">
-            <i />
-            <i />
-          </div>
+          <NoirRain disabled={prefs.still || !!panel} />
           <div className="noir-glow" aria-hidden="true" />
           <header className="row topbar">
             <div className="season">
