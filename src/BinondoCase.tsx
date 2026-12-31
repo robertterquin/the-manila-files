@@ -603,9 +603,19 @@ export function BinondoCase({
                 const locked = !binondoAvailable(f, scene)
                 const completed = binondoScoreFor(f, scene) > 0
                 const relevant = binondoActionIds.filter((id) => binondoActionScene[id] === scene)
+                const state = locked ? 'is-locked' : completed ? 'is-cleared' : 'is-active'
                 return (
-                  <section className="location-card" key={scene}>
-                    <img src={binondoPhotos[scene]} alt="" loading="lazy" />
+                  <section
+                    className={'location-card ' + state}
+                    key={scene}
+                    style={{ animationDelay: i * 45 + 'ms' }}
+                  >
+                    <div className="card-media">
+                      <img src={binondoPhotos[scene]} alt="" loading="lazy" />
+                      <span className={'card-badge ' + state} aria-hidden="true">
+                        {locked ? 'Locked' : completed ? 'Cleared' : 'New lead'}
+                      </span>
+                    </div>
                     <div className="location-info">
                       <div className="row">
                         <div className="label">Chapter {Math.floor(i / 2) + 1}</div>

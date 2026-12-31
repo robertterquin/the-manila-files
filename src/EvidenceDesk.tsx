@@ -487,9 +487,19 @@ export function InvestigationDesk({
                 const locked = !available(f, scene),
                   completed = scoreFor(f, scene) > 0
                 const relevant = actionIds.filter((id) => actionScene[id] === scene)
+                const state = locked ? 'is-locked' : completed ? 'is-cleared' : 'is-active'
                 return (
-                  <section className="location-card" key={scene}>
-                    <img src={photos[scene]} alt="" loading="lazy" />
+                  <section
+                    className={'location-card ' + state}
+                    key={scene}
+                    style={{ animationDelay: i * 45 + 'ms' }}
+                  >
+                    <div className="card-media">
+                      <img src={photos[scene]} alt="" loading="lazy" />
+                      <span className={'card-badge ' + state} aria-hidden="true">
+                        {locked ? 'Locked' : completed ? 'Cleared' : 'New lead'}
+                      </span>
+                    </div>
                     <div className="location-info">
                       <div className="row">
                         <div className="label">Chapter {Math.floor(i / 2) + 1}</div>
@@ -561,14 +571,24 @@ export function InvestigationDesk({
             <section className="bonus-section" aria-label="Optional bonus challenges">
               <div className="label">Optional bonus challenges · Extra mastery stars</div>
               <div className="bonus-grid">
-                {bonusIds.map((id) => {
+                {bonusIds.map((id, idx) => {
                   const meta = bonusMeta[id]
                   const unlocked = bonusAvailable(f, id)
                   const bScore = bonusScoreFor(f, id)
                   const bStars = bonusMastery(bScore)
+                  const bState = !unlocked ? 'is-locked' : bScore > 0 ? 'is-cleared' : 'is-active'
                   return (
-                    <article className="bonus-card" key={id}>
-                      <img src={meta.photo} alt="" loading="lazy" />
+                    <article
+                      className={'bonus-card ' + bState}
+                      key={id}
+                      style={{ animationDelay: idx * 55 + 'ms' }}
+                    >
+                      <div className="card-media">
+                        <img src={meta.photo} alt="" loading="lazy" />
+                        <span className={'card-badge ' + bState} aria-hidden="true">
+                          {!unlocked ? 'Locked' : bScore > 0 ? 'Cleared' : 'Bonus ready'}
+                        </span>
+                      </div>
                       <div className="location-info">
                         <div className="row">
                           <span className="label">
