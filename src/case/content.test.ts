@@ -4,6 +4,9 @@ import { expect, test } from 'vitest'
 import { bonusIds, bonusMeta, terminalDifferences } from './bonus'
 import { binondoBonusMeta, storefrontDifferences } from './binondoBonus'
 import { binondoScenes } from './binondo'
+import { intramurosBonusMeta, recordsDifferences } from './intramurosBonus'
+import { intramurosActionIds, intramurosActionScene, intramurosScenes } from './intramuros'
+import { intramurosJournal, intramurosLabReport, intramurosSuspects } from './intramurosCast'
 import { cameraPhotos } from './camera'
 import { evidenceJournal, labReport, suspects } from './cast'
 import { actionIds, actionScene } from './investigation'
@@ -62,19 +65,24 @@ test('all 108 scene props, 6 differences, cast records and prerequisites are val
   for (const cam of Object.values(cameraPhotos)) {
     expect(existsSync(join('public', cam.replace(/^\.\//, '')))).toBe(true)
   }
-  for (const spot of [...terminalDifferences, ...storefrontDifferences]) {
+  for (const spot of [...terminalDifferences, ...storefrontDifferences, ...recordsDifferences]) {
     const [l, t, r, b] = spot.box
     expect(l >= 0 && t >= 0 && r > l && b > t && r <= width && b <= height).toBe(true)
   }
-  for (const s of suspects) {
+  for (const s of [...suspects, ...intramurosSuspects]) {
     expect(existsSync(join('public', s.photo.replace(/^\.\//, '')))).toBe(true)
   }
   expect(existsSync(join('public', labReport.photo.replace(/^\.\//, '')))).toBe(true)
+  expect(existsSync(join('public', intramurosLabReport.photo.replace(/^\.\//, '')))).toBe(true)
 
   // Unique journal IDs and valid scene links for every action and bonus stage.
   expect(new Set(evidenceJournal.map((e) => e.id)).size).toBe(evidenceJournal.length)
+  expect(new Set(intramurosJournal.map((e) => e.id)).size).toBe(intramurosJournal.length)
   for (const id of actionIds) {
     expect(scenes.includes(actionScene[id])).toBe(true)
+  }
+  for (const id of intramurosActionIds) {
+    expect(intramurosScenes.includes(intramurosActionScene[id])).toBe(true)
   }
   for (const id of bonusIds) {
     const reqs = bonusMeta[id].requires
@@ -85,5 +93,9 @@ test('all 108 scene props, 6 differences, cast records and prerequisites are val
     expect(bReqs).toHaveLength(2)
     expect(bReqs[0]).not.toBe(bReqs[1])
     for (const req of bReqs) expect(binondoScenes.includes(req)).toBe(true)
+    const c3Reqs = intramurosBonusMeta[id].requires
+    expect(c3Reqs).toHaveLength(2)
+    expect(c3Reqs[0]).not.toBe(c3Reqs[1])
+    for (const req of c3Reqs) expect(intramurosScenes.includes(req)).toBe(true)
   }
 })
