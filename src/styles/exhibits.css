@@ -670,4 +670,427 @@
   }
 }
 
+/* Phase 20: Option A 2+1 Exhibit Audit Workbench & distinct authentic vs forged states. */
+.audit-workbench {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+.audit-stepper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #081016;
+}
+.audit-step-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b4c2ca;
+  font: 700 13px/1.25 var(--font);
+  cursor: pointer;
+  transition:
+    background 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out);
+}
+.audit-step-btn:hover {
+  color: #f6f4eb;
+  background: #ffffff0a;
+}
+.audit-step-btn.is-active {
+  border-color: var(--district-border, #ffcb3870);
+  background: var(--district-soft, #ffcb3822);
+  color: var(--district, var(--gold));
+}
+.audit-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff18;
+  color: #e4ecef;
+  font: 800 11px/1 var(--mono);
+  flex-shrink: 0;
+}
+.audit-step-btn.is-active .audit-step-num {
+  background: var(--district, var(--gold));
+  color: var(--district-ink, #14160e);
+}
+.audit-step-btn.is-done .audit-step-num {
+  background: #27a46c;
+  color: #071d12;
+}
+.audit-pane {
+  display: grid;
+  gap: 16px;
+}
+.audit-step-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+.audit-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--district-border, #ffcb3866);
+  background: #101b22;
+  color: #edf3f6;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.audit-skip-btn:hover {
+  border-color: var(--district, var(--gold));
+  color: var(--district, var(--gold));
+}
+.audit-peek-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--district-border, #ffcb3855);
+  background: #0d171f;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #d6e2e8;
+}
+.audit-peek-bar.is-verified {
+  border-color: #3bb27370;
+  background: #0e241b;
+}
+.audit-peek-bar strong {
+  color: var(--district, var(--gold));
+}
+.audit-peek-bar.is-verified strong {
+  color: #8bf0bc;
+}
+.audit-peek-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--district-border, #ffcb3866);
+  background: #091218;
+  color: var(--district, var(--gold));
+  font: 700 12px/1.2 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.audit-peek-btn:hover {
+  background: var(--district-soft, #ffcb3822);
+}
+.audit-finding-card {
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0d161d;
+  display: grid;
+  gap: 8px;
+}
+.audit-finding-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.25;
+  color: #f6f4eb;
+}
+.audit-finding-card .choice {
+  max-width: none;
+}
+
+/* 2+1 Audit Desk Layout: 2 spacious aligned slips + 1 full-width dark-amber Police/Register Intel Bar. */
+.audit-desk-stack {
+  display: grid;
+  gap: 16px;
+  margin: 6px 0 8px;
+}
+.audit-top-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--district-border, #ffcb3855);
+  background: #0e1820;
+  color: #dce7ed;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.audit-top-prompt.is-linked {
+  border-color: #3bb273;
+  background: #10271d;
+  color: #e4faee;
+}
+.audit-top-prompt-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.audit-top-prompt-copy svg {
+  flex-shrink: 0;
+  color: var(--district, var(--gold));
+}
+.audit-top-prompt.is-linked .audit-top-prompt-copy svg {
+  color: #4bd88e;
+}
+.audit-next-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #16140c;
+  font: 800 12.5px/1.2 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.audit-next-cta:hover {
+  filter: brightness(1.06);
+}
+.audit-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.audit-pair-grid .paper-exhibit {
+  gap: 0;
+}
+.audit-pair-grid .case-paper {
+  transform: none;
+  border-radius: 5px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.audit-pair-grid .paper-exhibit:hover .case-paper,
+.audit-pair-grid .paper-exhibit:focus-within .case-paper {
+  transform: translateY(-2px);
+}
+.case-paper.is-suspect-paper {
+  background: linear-gradient(176deg, #efe8da 0%, #e1d7c4 100%);
+  border-color: #bfa784;
+}
+.paper-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #7c7669;
+}
+.paper-card-top h4 {
+  margin: 2px 0 0;
+  font: 800 15.5px/1.25 var(--mono);
+  color: #1e1d16;
+}
+.paper-role-eyebrow {
+  display: block;
+  font: 700 10.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #545044;
+}
+.paper-role-eyebrow.is-authentic {
+  color: #156241;
+}
+.paper-role-eyebrow.is-suspect {
+  color: #93271d;
+}
+.paper-role-pill {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font: 800 10px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #1f1e1714;
+  color: #363329;
+}
+.paper-role-pill.is-authentic {
+  background: #166d4820;
+  color: #0f5235;
+}
+.paper-role-pill.is-suspect {
+  background: #b52c2020;
+  color: #821b12;
+}
+.paper-source-foot {
+  margin: auto 0 0;
+  padding-top: 8px;
+  font: 600 11px/1.35 var(--mono);
+  color: #5d584b;
+}
+.audit-pair-grid .case-paper dl {
+  margin: 2px 0 0;
+}
+.audit-pair-grid .case-paper dl div {
+  align-items: baseline;
+  gap: 12px;
+}
+.audit-pair-grid .case-paper dt {
+  color: #544f44;
+  white-space: nowrap;
+}
+.audit-pair-grid .case-paper dd {
+  text-align: right;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Full-width dark-amber Police / Register Intel Bar (replaces 3rd cramped cream paper). */
+.paper-intel-bar {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #f59e0b55;
+  background: #131c23;
+  color: #e2ecf0;
+}
+.paper-intel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.paper-intel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #f59e0b24;
+  border: 1px solid #f59e0b55;
+  color: #fbbf24;
+  font: 800 10.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paper-intel-meta {
+  font: 600 11.5px/1.35 var(--mono);
+  color: #a8bcc6;
+}
+.paper-intel-bar .exhibit-field {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #ffcb3814;
+  border: 1px dashed #ffcb3880;
+  color: #f8ebca;
+  font: 700 12.5px/1.35 var(--mono);
+}
+.paper-intel-bar .exhibit-field:hover {
+  background: #ffcb3824;
+  border-color: var(--gold);
+}
+.paper-intel-bar .exhibit-field.selected {
+  border: 1.5px solid var(--gold);
+  background: #ffcb382b;
+  color: #fff8df;
+  box-shadow: 0 0 0 2px #ffcb3833;
+}
+.paper-intel-bar .exhibit-field.linked.is-alert-match {
+  border: 1.5px solid #f59e0b;
+  background: #f59e0b26;
+  color: #fef3c7;
+  box-shadow: 0 0 0 2px #f59e0b33;
+}
+.paper-intel-bar .exhibit-field.linked.is-alert-match::before {
+  background: transparent;
+}
+
+/* Distinct Authentic (Verified green) vs Forged / Flagged (Crimson) stamp states. */
+.audit-stamp-btn {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  font: 700 12.5px/1.35 var(--mono);
+}
+.exhibit-field.linked.is-flagged {
+  border: 1.5px solid #b52c20;
+  color: #6b120b;
+  box-shadow: 0 0 0 2px #b52c2033;
+}
+.exhibit-field.linked.is-flagged::before {
+  background: #c93b2b2e;
+}
+.stamp-state-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font: 800 10px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.stamp-state-tag.is-verified {
+  background: #166d48;
+  color: #e9fff3;
+}
+.stamp-state-tag.is-flagged {
+  background: #b52c20;
+  color: #fff2f0;
+}
+.stamp-state-tag.is-alert {
+  background: #f59e0b;
+  color: #1c1303;
+}
+
+@media (max-width: 720px) {
+  .audit-pair-grid {
+    grid-template-columns: 1fr;
+  }
+  .audit-stepper {
+    gap: 5px;
+  }
+  .audit-step-btn {
+    font-size: 12px;
+    padding: 8px 6px;
+    gap: 6px;
+  }
+  .audit-step-btn svg {
+    display: none;
+  }
+}
+
 
