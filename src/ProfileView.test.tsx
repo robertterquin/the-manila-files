@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
 import { startIntramuros, type IntramurosState } from './case/intramuros'
+import { startTondo, type TondoState } from './case/tondo'
 import { start, type FileState } from './case/investigation'
 import { ProfileView } from './ProfileView'
 
@@ -170,16 +171,36 @@ describe('ProfileView', () => {
       },
       bonusScores: { differences: 275000, reconstruction: 275000, timeAttack: 275000 },
     }
+    const maxed4: TondoState = {
+      ...startTondo('Santos', dummyQueue),
+      sceneScores: {
+        piergate: 275000,
+        warehouse: 275000,
+        carenderia: 275000,
+        dockyard: 275000,
+        brokerage: 275000,
+        berth: 275000,
+      },
+      bonusScores: { differences: 275000, reconstruction: 275000, timeAttack: 275000 },
+    }
 
     await act(async () => {
       root.render(
-        <ProfileView file={maxed1} case2={maxed2} case3={maxed3} persistent={true} />,
+        <ProfileView
+          file={maxed1}
+          case2={maxed2}
+          case3={maxed3}
+          case4={maxed4}
+          persistent={true}
+        />,
       )
     })
 
     expect(host.textContent).toContain('Manila Chief Inspector')
     expect(host.textContent).toContain('Top Season 01 rank')
-    expect(host.textContent).toContain('135 / 180 ★ (Case 01: 45/45 · Case 02: 45/45 · Case 03: 45/45')
+    expect(host.textContent).toContain(
+      '180 / 180 ★ (Case 01: 45/45 · Case 02: 45/45 · Case 03: 45/45 · Case 04: 45/45)',
+    )
 
     const case3Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
       (b) => b.textContent?.includes('Case 03'),
@@ -190,6 +211,17 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('Case 03 · Intramuros commendations (45 / 45 ★)')
     expect(host.textContent).toContain('Case 03 · Nine-stage record')
     expect(host.textContent).toContain('Permits counter')
+    expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
+
+    const case4Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
+      (b) => b.textContent?.includes('Case 04'),
+    )!
+    await act(async () => {
+      case4Tab.click()
+    })
+    expect(host.textContent).toContain('Case 04 · Tondo commendations (45 / 45 ★)')
+    expect(host.textContent).toContain('Case 04 · Nine-stage record')
+    expect(host.textContent).toContain('Pier 14 gatehouse')
     expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
   })
 })
