@@ -160,12 +160,14 @@ export function BinondoCase({
   write,
   prefs,
   togglePref,
+  onOpenCase3,
   paused = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   prefs: SettingsState
   togglePref?: (k: BooleanSetting) => void
+  onOpenCase3?: () => void
   paused?: boolean
 }) {
   const [tab, setTab] = useState<HubTab>('scenes')
@@ -638,6 +640,11 @@ export function BinondoCase({
                   inside <strong>Intramuros</strong>—pointing to an office authorizing phantom
                   garages across Manila.
                 </p>
+                {onOpenCase3 && (
+                  <button type="button" className="primary mt-3" onClick={onOpenCase3}>
+                    Continue to Case 03: Intramuros <ArrowRight size={16} />
+                  </button>
+                )}
               </div>
             )}
           </section>
