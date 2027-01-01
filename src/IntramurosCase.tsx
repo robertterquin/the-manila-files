@@ -84,6 +84,7 @@ import { IntramurosCamera, intramurosAligned } from './IntramurosCamera'
 import { IntramurosLab } from './IntramurosLab'
 import { IntramurosTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
+import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -214,6 +215,44 @@ export function IntramurosCase({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
+  const { milestone, dismissMilestone } = useMilestoneBanner(
+    'intramuros',
+    [
+      {
+        id: 'i-ch2',
+        unlocked: intramurosSolved(f, 'seal') && intramurosSolved(f, 'strip'),
+        tag: 'Chapter 2 unlocked',
+        title: 'The Courtyard Witness',
+        subtitle: 'Follow proof strip P-908 to Aling Rosa’s kapehan and the stone courtyard.',
+        kind: 'chapter',
+      },
+      {
+        id: 'i-ch3',
+        unlocked: intramurosSolved(f, 'rosa') && intramurosSolved(f, 'courtyardCam'),
+        tag: 'Chapter 3 unlocked',
+        title: 'Vault Keycard V-02',
+        subtitle: 'Tomas Reyes is cleared — inspect the licensing chambers and archival vault.',
+        kind: 'chapter',
+      },
+      {
+        id: 'i-lab',
+        unlocked: intramurosSolved(f, 'vaultSync'),
+        tag: 'Lab Report ML-25-0126',
+        title: 'Forensic Findings Ready',
+        subtitle: 'Dr. Ana Soriano’s report and +5 min vault clock sync are complete.',
+        kind: 'lab',
+      },
+      {
+        id: 'i-accuse',
+        unlocked: intramurosCanAccuse(f),
+        tag: 'Final Assessment Ready',
+        title: 'Name the Intramuros Culprit',
+        subtitle: 'All Intramuros chapters are verified — submit your case assessment.',
+        kind: 'finale',
+      },
+    ],
+    { soundOn: prefs.sound, sfxVolume: prefs.sfxVolume, still: prefs.still },
+  )
 
   useEffect(() => {
     if (f.stage === 'results' && f.round.queue.length === 0) {
@@ -755,7 +794,9 @@ export function IntramurosCase({
   }
 
   return (
-    <article className="desk case-board">
+    <>
+      <ChapterBanner milestone={milestone} onDismiss={dismissMilestone} />
+      <article className="desk case-board">
       <div className="body">
         <div className="board-header">
           <div>
@@ -1126,5 +1167,6 @@ export function IntramurosCase({
         )}
       </div>
     </article>
+    </>
   )
 }
