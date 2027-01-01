@@ -74,6 +74,12 @@ if (
     'courtyard',
     'chambers',
     'vault',
+    'rafael',
+    'nora',
+    'tomas',
+    'elena',
+    'noel',
+    'rosa',
   ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
 ) {
   throw new Error('Incomplete offline bundle')
