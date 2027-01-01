@@ -1,0 +1,80 @@
+/* Phase 11: Interactive keyboard & detective controls sheet. */
+.shortcut-sheet {
+  display: grid;
+  gap: 14px;
+}
+.shortcut-group {
+  display: grid;
+  gap: 8px;
+}
+.shortcut-group h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.shortcut-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.shortcut-group li {
+  display: grid;
+  grid-template-columns: minmax(112px, auto) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 13px;
+  color: #dce4e8;
+}
+.shortcut-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.shortcut-sheet kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #4c5a63;
+  border-bottom-width: 2px;
+  background: #17222b;
+  color: #f6f4eb;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.02em;
+}
+.shortcut-tip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 0 !important;
+  padding: 9px 11px;
+  border-radius: 5px;
+  background: #ffcb3812;
+  border: 1px solid #ffcb3844;
+  color: #e6ddc2 !important;
+  font-size: 12px !important;
+}
+.shortcut-tip svg {
+  flex: none;
+  color: var(--gold);
+}
+
+@media (max-width: 520px) {
+  .shortcut-group li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
