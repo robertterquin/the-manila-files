@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   FileText,
@@ -44,6 +45,7 @@ import {
 } from './case/binondo'
 import { bonusIds, bonusMastery } from './case/bonus'
 import { binondoBonusMeta, storefrontDifferences } from './case/binondoBonus'
+import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
 import { binondoJournal, binondoSuspects, openBinondoNote } from './case/binondoCast'
 import {
   binondoCenter,
@@ -174,6 +176,11 @@ export function BinondoCase({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
+  useEffect(() => {
+    if (f.stage === 'results' && f.round.queue.length === 0) {
+      recordChallengeRun('binondo', f.scene, f.round)
+    }
+  }, [f.stage, f.scene, f.round])
 
   if (f.stage === 'bonus' && f.bonusStage) {
     if (f.bonusStage === 'differences')
@@ -303,6 +310,19 @@ export function BinondoCase({
             {tally.accuracy} · Hints {tally.unused}
           </p>
           <div className="found-clue">{binondoKeyClues[f.scene]}</div>
+          {(() => {
+            const ribbons = evaluateRoundChallenges(r)
+            if (!ribbons.length) return null
+            return (
+              <div className="challenge-ribbons" aria-label="Replay challenge ribbons earned">
+                {ribbons.map((id) => (
+                  <span key={id} className="ribbon-pill" title={challengeMeta[id].rule}>
+                    <Award size={13} /> {challengeMeta[id].label}
+                  </span>
+                ))}
+              </div>
+            )
+          })()}
           <p>
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {binondoSceneNames[f.scene]} evidence logged in Case 02.

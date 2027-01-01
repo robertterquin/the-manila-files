@@ -1,5 +1,14 @@
-import { ArrowRight, Check, ChevronRight, FolderOpen, MapPin, RefreshCw, Star } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  Award,
+  Check,
+  ChevronRight,
+  FolderOpen,
+  MapPin,
+  RefreshCw,
+  Star,
+} from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   type FileState,
   ask,
@@ -9,6 +18,7 @@ import {
   replay,
   scoreFor,
 } from './case/investigation'
+import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
 import { bonus, mastery, total } from './case/search'
 import { departures, plate, sceneNames, type Scene } from './case/terminal'
 
@@ -65,6 +75,11 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
     if (answer !== undefined) reply.current?.scrollIntoView?.({ block: 'nearest' })
   }, [answer])
   const { round: r } = f
+  useEffect(() => {
+    if (f.stage === 'results' && r.queue.length === 0) {
+      recordChallengeRun('quiapo', f.scene ?? 'terminal', r)
+    }
+  }, [f.stage, f.scene, r])
   const points = total(r)
   const tally = bonus(r)
   const score = scoreFor(f)
@@ -164,6 +179,19 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
             {tally.accuracy} · Hints {tally.unused}
           </p>
           <div className="found-clue">{sceneKeyClues[f.scene ?? 'terminal']}</div>
+          {(() => {
+            const ribbons = evaluateRoundChallenges(r)
+            if (!ribbons.length) return null
+            return (
+              <div className="challenge-ribbons" aria-label="Replay challenge ribbons earned">
+                {ribbons.map((id) => (
+                  <span key={id} className="ribbon-pill" title={challengeMeta[id].rule}>
+                    <Award size={13} /> {challengeMeta[id].label}
+                  </span>
+                ))}
+              </div>
+            )
+          })()}
           <p>
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {!terminal
