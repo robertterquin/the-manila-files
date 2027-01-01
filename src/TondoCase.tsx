@@ -84,6 +84,7 @@ import { TondoCamera, tondoAligned } from './TondoCamera'
 import { TondoLab } from './TondoLab'
 import { TondoTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
+import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -221,6 +222,44 @@ export function TondoCase({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
+  const { milestone, dismissMilestone } = useMilestoneBanner(
+    'tondo',
+    [
+      {
+        id: 't-ch2',
+        unlocked: tondoSolved(f, 'waybill') && tondoSolved(f, 'seals'),
+        tag: 'Chapter 2 unlocked',
+        title: 'The Pier Apron',
+        subtitle: 'Follow red seal C-414 to Aling Cecil’s carenderia and the container apron.',
+        kind: 'chapter',
+      },
+      {
+        id: 't-ch3',
+        unlocked: tondoSolved(f, 'cecil') && tondoSolved(f, 'apronCam'),
+        tag: 'Chapter 3 unlocked',
+        title: 'Berth 4 Override',
+        subtitle: 'Bong Pascual is cleared — inspect the brokerage office and Berth 4 control room.',
+        kind: 'chapter',
+      },
+      {
+        id: 't-lab',
+        unlocked: tondoSolved(f, 'berthSync'),
+        tag: 'Lab Report ML-25-0201',
+        title: 'Forensic Findings Ready',
+        subtitle: 'Dr. Ana Soriano’s final report and +7 min Berth 4 clock sync are complete.',
+        kind: 'lab',
+      },
+      {
+        id: 't-accuse',
+        unlocked: tondoCanAccuse(f),
+        tag: 'Season 01 Finale Ready',
+        title: 'Dismantle the Manila Syndicate',
+        subtitle: 'Every Pier 14 lead is verified — name the syndicate architect.',
+        kind: 'finale',
+      },
+    ],
+    { soundOn: prefs.sound, sfxVolume: prefs.sfxVolume, still: prefs.still },
+  )
 
   useEffect(() => {
     if (f.stage === 'results' && f.round.queue.length === 0) {
@@ -767,7 +806,9 @@ export function TondoCase({
   }
 
   return (
-    <article className="desk case-board">
+    <>
+      <ChapterBanner milestone={milestone} onDismiss={dismissMilestone} />
+      <article className="desk case-board">
       <div className="body">
         <div className="board-header">
           <div>
@@ -1134,5 +1175,6 @@ export function TondoCase({
         )}
       </div>
     </article>
+    </>
   )
 }
