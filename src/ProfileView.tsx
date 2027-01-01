@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Check, Cloud, Lock, Medal, Shield, Star } from 'lucide-react'
+import { Award, Check, Cloud, Lock, Medal, Pencil, Shield, Star } from 'lucide-react'
 import {
   bonusMastery,
   bonusMeta,
@@ -47,7 +47,7 @@ import {
   type TondoState,
 } from './case/tondo'
 import { careerRankProgress } from './case/career'
-import { detectivePortraits } from './case/cast'
+import { detectivePortraits, portraitIds, type PortraitId } from './case/cast'
 import { bonusScoreFor, earnedStars, scoreFor, stars, type FileState } from './case/investigation'
 import { seasonMasteryStars, seasonMaxStars, type CaseId } from './case/season'
 import { mastery } from './case/search'
@@ -126,6 +126,7 @@ export function ProfileView({
   persistent,
   onOpenAccount,
   onLaunchReplay,
+  onUpdateProfile,
 }: {
   file: FileState
   case2?: BinondoState | null
@@ -135,8 +136,12 @@ export function ProfileView({
   persistent: boolean
   onOpenAccount?: () => void
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
+  onUpdateProfile?: (name: string, portrait: PortraitId) => void
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab)
+  const [editing, setEditing] = useState(false)
+  const [editName, setEditName] = useState(file.name)
+  const [editPortrait, setEditPortrait] = useState<PortraitId>(file.portrait ?? 'det-1')
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
   const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
@@ -156,7 +161,23 @@ export function ProfileView({
           </span>
           <div>
             <div className="label">{badge.division}</div>
-            <h3>Det. {file.name}</h3>
+            <div className="profile-name-row">
+              <h3>Det. {file.name}</h3>
+              {onUpdateProfile && (
+                <button
+                  type="button"
+                  className="profile-edit-btn"
+                  aria-expanded={editing}
+                  onClick={() => {
+                    setEditName(file.name)
+                    setEditPortrait(file.portrait ?? 'det-1')
+                    setEditing((v) => !v)
+                  }}
+                >
+                  <Pencil size={12} /> {editing ? 'Cancel' : 'Edit badge'}
+                </button>
+              )}
+            </div>
             <span>
               Partner: Det. Lia Dizon · {persistent ? 'Local guest save' : 'Session save'}
             </span>
@@ -177,6 +198,59 @@ export function ProfileView({
           </div>
         </div>
       </div>
+
+      {editing && onUpdateProfile && (
+        <form
+          className="profile-edit-panel"
+          aria-label="Edit detective surname and badge"
+          onSubmit={(e) => {
+            e.preventDefault()
+            onUpdateProfile(editName.trim().slice(0, 24) || 'Cruz', editPortrait)
+            setEditing(false)
+          }}
+        >
+          <div className="profile-edit-row">
+            <label className="label" htmlFor="profile-surname">
+              Detective’s surname
+            </label>
+            <input
+              id="profile-surname"
+              maxLength={24}
+              placeholder="Cruz"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+          </div>
+          <fieldset className="portrait-picker">
+            <legend className="label">Detective badge</legend>
+            <div className="portrait-grid" role="radiogroup" aria-label="Detective badge">
+              {portraitIds.map((id) => {
+                const info = detectivePortraits[id]
+                const active = editPortrait === id
+                return (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    key={id}
+                    className={'portrait-option' + (active ? ' active' : '')}
+                    onClick={() => setEditPortrait(id)}
+                  >
+                    <Shield size={16} />
+                    <strong>{info.badge}</strong>
+                    <small>{info.label}</small>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+          <div className="profile-edit-actions">
+            <button type="submit" className="primary">
+              Save detective badge
+            </button>
+          </div>
+        </form>
+      )}
 
       <section className="career-rank-card" aria-label="Detective Career Rank">
         <div className="career-rank-head">

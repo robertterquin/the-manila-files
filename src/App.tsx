@@ -323,6 +323,15 @@ export function App() {
     setHome(false)
     setPanel(null)
   }
+  function updateDetectiveIdentity(rawName: string, portrait: PortraitId) {
+    const clean = rawName.trim().slice(0, 24) || 'Cruz'
+    setDraftName(clean)
+    setDraftPortrait(portrait)
+    if (file) write({ ...file, name: clean, portrait })
+    if (case2) writeCase2({ ...case2, name: clean, portrait })
+    if (case3) writeCase3({ ...case3, name: clean, portrait })
+    if (case4) writeCase4({ ...case4, name: clean, portrait })
+  }
   function resume() {
     openCase(activeCase)
   }
@@ -1062,6 +1071,7 @@ export function App() {
               setPanel('account')
             }}
             onLaunchReplay={launchArchiveReplay}
+            onUpdateProfile={updateDetectiveIdentity}
           />
           <button
             className="primary mt-4"
