@@ -20,6 +20,7 @@ import './styles/district-map.css'
 import './styles/syndicate.css'
 import './styles/daily.css'
 import './styles/guided.css'
+import './styles/chapter-banner.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

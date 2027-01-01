@@ -1,0 +1,116 @@
+/* Phase 19: Click-to-skip Noir Chapter & Milestone Banner overlay. */
+.chapter-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  width: min(520px, calc(100vw - 24px));
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--district-border, #ffcb3875);
+  background: #0c141bf5;
+  box-shadow: 0 14px 36px rgba(2, 6, 10, 0.72);
+  cursor: pointer;
+  animation: chapter-banner-in 0.32s var(--ease-out) both;
+}
+.chapter-banner-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--district-border, #ffcb3866);
+  background: var(--district-soft, #ffcb3822);
+  color: var(--district, var(--gold));
+  flex-shrink: 0;
+}
+.chapter-banner.is-lab .chapter-banner-icon {
+  border-color: #4bd88e66;
+  background: #102b1f;
+  color: #8bf0bc;
+}
+.chapter-banner.is-finale .chapter-banner-icon {
+  border-color: #ff9c5477;
+  background: #361c10;
+  color: #ffb87a;
+}
+.chapter-banner-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.chapter-banner-copy small {
+  font: 700 10.5px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--district, var(--gold));
+}
+.chapter-banner.is-lab .chapter-banner-copy small {
+  color: #8bf0bc;
+}
+.chapter-banner-copy h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #f8f6ee;
+  display: block;
+}
+.chapter-banner-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #c2cfd6;
+}
+.chapter-banner-close {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #ffffff22;
+  background: transparent;
+  color: #aebcc4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.chapter-banner-close:hover {
+  border-color: var(--district, var(--gold));
+  color: var(--ink);
+}
+@keyframes chapter-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.still .chapter-banner {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-banner {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .chapter-banner {
+    top: 62px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .chapter-banner-copy h3 {
+    font-size: 16.5px;
+  }
+}
