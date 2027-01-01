@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Check,
   FileText,
   FlaskConical,
@@ -46,7 +45,19 @@ import {
 import { bonusIds, bonusMastery } from './case/bonus'
 import { binondoBonusMeta, storefrontDifferences } from './case/binondoBonus'
 import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
-import { binondoJournal, binondoSuspects, openBinondoNote } from './case/binondoCast'
+import { binondoJournal, binondoSuspects } from './case/binondoCast'
+import {
+  binondoAccuseGroups,
+  binondoActionGuides,
+  binondoNextLead,
+  binondoStorySteps,
+} from './case/guided'
+import {
+  GuidedFindings,
+  LiaHintToggle,
+  NextLeadHero,
+  StoryProgressStrip,
+} from './GuidedBoard'
 import {
   binondoCenter,
   binondoHitTest,
@@ -406,6 +417,11 @@ export function BinondoCase({
               )}
             </>
           )}
+          <LiaHintToggle
+            key={f.action}
+            plainGoal={binondoActionGuides[f.action].plainGoal}
+            hint={binondoActionGuides[f.action].hint}
+          />
           <p>{a.question}</p>
           {f.action === 'alleySync' ? (
             <button
@@ -479,39 +495,14 @@ export function BinondoCase({
               {suspect === s.id && <Check />}
             </button>
           ))}
-          <fieldset className="findings">
-            <legend>Supporting findings ({findings.length}/3 selected)</legend>
-            {(
-              [
-                ['courier', 'Jun Bautista left the loading alley at 1:08 AM before the 1:15 AM entry'],
-                ['shelf', 'Dr. Soriano confirmed falling stockroom boxes caused the injury'],
-                [
-                  'keySync',
-                  'Aligned cameras (−6 min) place Marco entering with spare key #3 at 1:15 AM and leaving with the ledger at 1:21 AM',
-                ],
-                ['keys2', 'Only two rear stockroom keys existed in total'],
-                [
-                  'ledger',
-                  'Twin ledgers prove Marco Chua (M.C.) skimmed ₱18,400 via phantom duplicate J-184 disbursements',
-                ],
-                ['dante', 'Dante Sy falsified warehouse receiving counts for twenty brake sets'],
-              ] as const
-            ).map(([id, label]) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={findings.includes(id)}
-                  onChange={(e) => {
-                    setWrong(false)
-                    setFindings((old) =>
-                      e.target.checked ? [...old, id] : old.filter((v) => v !== id),
-                    )
-                  }}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <GuidedFindings
+            groups={binondoAccuseGroups}
+            findings={findings}
+            onToggle={(id, checked) => {
+              setWrong(false)
+              setFindings((old) => (checked ? [...old, id] : old.filter((v) => v !== id)))
+            }}
+          />
           <button
             className="primary"
             disabled={!suspect}
@@ -656,8 +647,21 @@ export function BinondoCase({
     )
   }
 
-  const note = openBinondoNote(f)
+  const nextLead = binondoNextLead(f)
   const labUnlocked = binondoSolved(f, 'alleySync')
+
+  function runNextLead() {
+    if (nextLead.kind === 'search' && nextLead.scene) {
+      const done = binondoScoreFor(f, nextLead.scene) > 0
+      write(visitBinondo(f, nextLead.scene, binondoRoundQueue(nextLead.scene, done)))
+    } else if (nextLead.kind === 'action' && nextLead.action) {
+      write(openBinondoAction(f, nextLead.action))
+    } else if (nextLead.kind === 'accuse') {
+      write({ ...f, stage: 'accuse' })
+    } else if (nextLead.kind === 'ending') {
+      write({ ...f, stage: 'ending' })
+    }
+  }
   const entries = binondoJournal.filter((e) => e.unlocked(f))
   const pinnedEntries = entries.filter((e) => f.pinned.includes(e.id))
   const shownEntries =
@@ -718,14 +722,15 @@ export function BinondoCase({
 
         {tab === 'scenes' && (
           <div key="scenes" className="tab-panel">
-            <div className="case-note">
-              <BookOpen size={18} />
-              <div>
-                <div className="label">Case note</div>
-                <strong>{note.question}</strong>
-                <span>{note.nextStep}</span>
-              </div>
-            </div>
+            <StoryProgressStrip steps={binondoStorySteps(f)} />
+            <NextLeadHero
+              lead={{
+                badge: nextLead.badge,
+                summary: nextLead.summary,
+                cta: nextLead.cta,
+                onAction: runNextLead,
+              }}
+            />
             <div className="chapter-grid">
               {binondoScenes.map((scene, i) => {
                 const locked = !binondoAvailable(f, scene)
