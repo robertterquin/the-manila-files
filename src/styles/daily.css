@@ -160,3 +160,52 @@
 .still .combo-float {
   display: none;
 }
+
+.daily-bar {
+  gap: 12px;
+}
+.daily-bar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.daily-exit {
+  flex-shrink: 0;
+  gap: 5px;
+}
+.daily-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.daily-title .label,
+.daily-title h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+  .daily-bar {
+    gap: 8px;
+  }
+  .daily-bar-head {
+    gap: 6px;
+  }
+  .daily-exit {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .daily-title h2 {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .daily-bar .stats {
+    flex-shrink: 0;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .daily-bar .stats b {
+    min-width: 2em;
+  }
+}

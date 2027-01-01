@@ -304,63 +304,32 @@ export function DailyDispatch({
 
   return (
     <section className="playground daily-playground" aria-label="Daily Manila Dispatch search">
-      <header className="row bar">
-        <div className="flex items-center gap-3">
-          <button className="quiet" onClick={onExit} aria-label="Exit daily dispatch">
-            <ArrowLeft /> Menu
+      <header className="row bar daily-bar">
+        <div className="daily-bar-head">
+          <button className="quiet daily-exit" onClick={onExit} aria-label="Exit daily dispatch">
+            <ArrowLeft size={17} /> Menu
           </button>
-          <div>
+          <div className="daily-title">
             <div className="label">
-              Daily Dispatch #{dispatch.dispatchNumber} · {dispatch.scene.district}
+              Daily #{dispatch.dispatchNumber} · {dispatch.scene.district}
             </div>
             <h2>{dispatch.scene.name}</h2>
           </div>
         </div>
         <div className="stats flex items-center">
-          <span className="count">
-            <Eye size={18} />
-            {round.found.length} / 9
-          </span>
           <span>
             <Clock size={18} />
             {formatTime(round.elapsed)}
           </span>
-          <span className="streak-hud">
-            <strong>{round.points.toLocaleString('en-US')}</strong>
-            {round.streak > 1 && (
-              <b className="combo-badge" aria-label={`${round.streak}x streak`}>
-                {round.streak}×
-              </b>
-            )}
+          <div className={'streak-box' + (round.streak >= 4 ? ' streak-hot' : '')}>
+            <strong>×{Math.max(1, round.streak)}</strong>
             {streakLeft > 0 && (
               <i className="streak-meter" aria-hidden="true">
-                <i style={{ width: `${Math.round(streakLeft * 100)}%` }} />
+                <b style={{ width: `${Math.round(streakLeft * 100)}%` }} />
               </i>
             )}
-          </span>
-          <button
-            type="button"
-            className={'icon' + (loupeOn ? ' active-loupe' : '')}
-            aria-label={loupeOn ? 'Disable magnifying loupe' : 'Enable magnifying loupe'}
-            aria-pressed={loupeOn}
-            title="Magnifying Loupe (L)"
-            onClick={() => {
-              setLoupeOn((v) => !v)
-              setLoupePos(null)
-            }}
-          >
-            <Search size={18} />
-          </button>
-          <button
-            type="button"
-            className="hint"
-            disabled={!round.hints || frozen}
-            onClick={triggerHint}
-            aria-label={`Use hint (${round.hints} left)`}
-          >
-            <Lightbulb size={18} />
-            {round.hints}
-          </button>
+          </div>
+          <b>{round.points.toLocaleString('en-US')}</b>
         </div>
       </header>
 
@@ -471,36 +440,55 @@ export function DailyDispatch({
         )}
 
         <div className="zoom" role="group" aria-label="Zoom controls">
-          <button
-            type="button"
-            aria-label="Zoom in"
-            disabled={zoom >= 3}
-            onClick={() => resize(zoom + 0.5)}
-          >
-            <ZoomIn />
-          </button>
-          <button
-            type="button"
-            className="zoom-readout"
-            aria-label="Toggle 1x and 2x zoom"
-            onClick={() => resize(zoom > 1.25 ? 1 : 2)}
-          >
-            {zoom.toFixed(1)}×
-          </button>
-          <button
-            type="button"
-            aria-label="Zoom out"
-            disabled={zoom <= 1}
-            onClick={() => resize(zoom - 0.5)}
-          >
-            <ZoomOut />
-          </button>
+          <div className="zoom-stack">
+            <button
+              type="button"
+              className={loupeOn ? 'loupe-active' : undefined}
+              aria-label={loupeOn ? 'Disable magnifying loupe' : 'Enable magnifying loupe'}
+              aria-pressed={loupeOn}
+              title="Magnifying Loupe (L)"
+              onClick={() => {
+                setLoupeOn((v) => !v)
+                setLoupePos(null)
+              }}
+            >
+              <Search size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              disabled={zoom >= 3}
+              onClick={() => resize(zoom + 0.5)}
+            >
+              <ZoomIn />
+            </button>
+            <button
+              type="button"
+              className={'zoom-readout' + (zoom > 1.05 ? ' is-zoomed' : '')}
+              aria-label="Toggle 1x and 2x zoom"
+              onClick={() => resize(zoom > 1.25 ? 1 : 2)}
+            >
+              {zoom.toFixed(1)}×
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom out"
+              disabled={zoom <= 1}
+              onClick={() => resize(zoom - 0.5)}
+            >
+              <ZoomOut />
+            </button>
+          </div>
         </div>
 
         {viewport && <PanControls viewport={viewport} />}
       </div>
 
       <footer className="tray" aria-label="Daily dispatch target list">
+        <span className="count" aria-label={`${round.found.length} of 9 found`}>
+          <Eye size={18} />
+          {round.found.length}/9
+        </span>
         <div className="objects">
           {shown.map((id) => {
             const en = dispatch.scene.labelOf(id, false)
@@ -519,6 +507,17 @@ export function DailyDispatch({
             )
           })}
         </div>
+        <button
+          type="button"
+          className="hint"
+          disabled={!round.hints || frozen}
+          onClick={triggerHint}
+          aria-label={`Use hint (${round.hints} left)`}
+        >
+          <Lightbulb size={18} />
+          <span>Hint</span>
+          <sup>{round.hints}</sup>
+        </button>
       </footer>
     </section>
   )
