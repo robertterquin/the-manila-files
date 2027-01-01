@@ -39,7 +39,8 @@ test('Phase 11: ? shortcuts sheet, Binondo bonus differences, Career Rank, and C
   await page.keyboard.press('?')
   await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toHaveCount(0)
 
-  await press('Keyboard shortcuts')
+  await press('Settings')
+  await press(/Keyboard shortcuts/)
   await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible()
   await press('Got it')
 

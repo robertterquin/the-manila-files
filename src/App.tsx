@@ -553,14 +553,6 @@ export function App() {
         {prefs.sound ? <Volume2 /> : <VolumeX />}
       </button>
       <button
-        aria-label="Keyboard shortcuts"
-        title="Keyboard shortcuts (?)"
-        className="icon"
-        onClick={() => openPanel('shortcuts')}
-      >
-        <Keyboard />
-      </button>
-      <button
         aria-label="Settings"
         title="Settings"
         className="icon"
@@ -568,16 +560,6 @@ export function App() {
       >
         <Settings />
       </button>
-      {document.fullscreenEnabled && (
-        <button
-          className="icon full"
-          title="Full screen"
-          aria-label={full ? 'Exit full screen' : 'Full screen'}
-          onClick={toggleFull}
-        >
-          {full ? <Minimize /> : <Maximize />}
-        </button>
-      )}
     </div>
   )
   const gameClass = [
@@ -1250,6 +1232,31 @@ export function App() {
                 onChange={(e) => setVolume('sfxVolume', Number(e.target.value) / 100)}
               />
             </label>
+          </div>
+          <div className="settings-extras">
+            <button
+              type="button"
+              className="choice row"
+              onClick={() => setPanel('shortcuts')}
+            >
+              <span>
+                <Keyboard size={16} /> Keyboard shortcuts (?)
+              </span>
+              <ChevronRight size={16} />
+            </button>
+            {document.fullscreenEnabled && (
+              <button
+                type="button"
+                className="choice row"
+                onClick={toggleFull}
+              >
+                <span>
+                  {full ? <Minimize size={16} /> : <Maximize size={16} />}{' '}
+                  {full ? 'Exit full screen' : 'Full screen'}
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            )}
           </div>
           <p className="fine">
             Dialogue stays in Taglish. Translations appear below each line. Reduced gore softens

@@ -593,6 +593,19 @@
   background: #ffcb382c;
   border-color: var(--gold);
 }
+.settings-extras {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.settings-extras .choice {
+  margin: 0;
+}
+.settings-extras .choice > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
 @media (max-width: 720px) {
   .story-focus-media {
