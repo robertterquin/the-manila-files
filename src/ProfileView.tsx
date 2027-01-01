@@ -1,4 +1,5 @@
-import { Award, Check, Cloud, Lock, Shield, Star } from 'lucide-react'
+import { useState } from 'react'
+import { Award, Check, Cloud, Lock, Medal, Shield, Star } from 'lucide-react'
 import {
   bonusMastery,
   bonusMeta,
@@ -6,14 +7,28 @@ import {
   maxMasteryStars,
   type BonusId,
 } from './case/bonus'
+import {
+  binondoBonusMeta,
+  binondoCommendations,
+  binondoMaxMasteryStars,
+} from './case/binondoBonus'
+import {
+  binondoBonusScoreFor,
+  binondoEarnedStars,
+  binondoSceneNames,
+  binondoScoreFor,
+  type BinondoScene,
+  type BinondoState,
+} from './case/binondo'
+import { careerRankProgress } from './case/career'
 import { detectivePortraits } from './case/cast'
 import { bonusScoreFor, earnedStars, scoreFor, stars, type FileState } from './case/investigation'
-import { binondoEarnedStars, type BinondoState } from './case/binondo'
-import { seasonMasteryStars, seasonMaxStars } from './case/season'
+import { seasonMasteryStars, seasonMaxStars, type CaseId } from './case/season'
 import { mastery } from './case/search'
 import { sceneNames, type Scene } from './case/terminal'
+import { CaseArchive } from './CaseArchive'
 
-const nineStages: readonly (
+const quiapoNineStages: readonly (
   | { kind: 'scene'; num: string; id: Scene }
   | { kind: 'bonus'; num: string; id: BonusId }
 )[] = [
@@ -28,21 +43,43 @@ const nineStages: readonly (
   { kind: 'bonus', num: '09', id: 'timeAttack' },
 ]
 
+const binondoNineStages: readonly (
+  | { kind: 'scene'; num: string; id: BinondoScene }
+  | { kind: 'bonus'; num: string; id: BonusId }
+)[] = [
+  { kind: 'scene', num: '01', id: 'storefront' },
+  { kind: 'scene', num: '02', id: 'stockroom' },
+  { kind: 'bonus', num: '03', id: 'differences' },
+  { kind: 'scene', num: '04', id: 'teahouse' },
+  { kind: 'scene', num: '05', id: 'alley' },
+  { kind: 'bonus', num: '06', id: 'reconstruction' },
+  { kind: 'scene', num: '07', id: 'annex' },
+  { kind: 'scene', num: '08', id: 'counting' },
+  { kind: 'bonus', num: '09', id: 'timeAttack' },
+]
+
+type ProfileTab = 'quiapo' | 'binondo' | 'archive'
+
 export function ProfileView({
   file,
   case2 = null,
   persistent,
   onOpenAccount,
+  onLaunchReplay,
 }: {
   file: FileState
   case2?: BinondoState | null
   persistent: boolean
   onOpenAccount?: () => void
+  onLaunchReplay?: (caseId: CaseId, scene: string) => void
 }) {
+  const [tab, setTab] = useState<ProfileTab>('quiapo')
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
+  const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
   const unspent = stars(file)
   const careerStars = seasonMasteryStars(file, case2)
+  const rank = careerRankProgress(careerStars)
 
   return (
     <section className="profile-view" aria-label="Detective profile and commendations">
@@ -76,77 +113,196 @@ export function ProfileView({
         </div>
       </div>
 
-      <div className="mastery-bar" aria-hidden="true">
-        <i style={{ width: `${Math.min(100, (totalMastery / maxMasteryStars) * 100)}%` }} />
-      </div>
+      <section className="career-rank-card" aria-label="Detective Career Rank">
+        <div className="career-rank-head">
+          <span className="rank-emblem">
+            <Medal size={18} />
+            <b>{rank.current.code}</b>
+          </span>
+          <div>
+            <div className="label">Detective Career Rank</div>
+            <h4>{rank.current.title}</h4>
+            <p>{rank.current.citation}</p>
+          </div>
+          <span className="rank-next">
+            {rank.next
+              ? `${rank.remaining} ★ to ${rank.next.title}`
+              : 'Top Season 01 rank'}
+          </span>
+        </div>
+        <div className="mastery-bar" aria-hidden="true">
+          <i style={{ width: `${rank.pct}%` }} />
+        </div>
+      </section>
 
       <div className="route-chip">
         <span className="label">Season 01 career total</span>
         <span>
-          {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02:{' '}
-          {case2 ? binondoEarnedStars(case2) : 0}/45)
+          {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02: {case2Mastery}
+          /45)
         </span>
       </div>
 
-      <section className="commendations" aria-label="Mastery commendations">
-        <div className="label">Profile commendations</div>
-        <div className="commend-grid">
-          {commendations.map((c) => {
-            const unlocked = totalMastery >= c.stars
-            return (
-              <article key={c.stars} className={'commend-card' + (unlocked ? ' unlocked' : '')}>
-                <header className="row">
-                  <Award size={18} />
-                  <strong>{c.subtitle}</strong>
-                  {unlocked ? <Check size={16} /> : <Lock size={15} />}
-                </header>
-                <h4>{c.title}</h4>
-                <p>{c.citation}</p>
-                {!unlocked && (
-                  <small className="fine">
-                    {c.stars - totalMastery} more mastery {c.stars - totalMastery === 1 ? 'star' : 'stars'} needed
-                  </small>
-                )}
-              </article>
-            )
-          })}
-        </div>
-      </section>
+      <div className="profile-tabs" role="tablist" aria-label="Detective record sections">
+        {(
+          [
+            ['quiapo', 'Case 01 · Quiapo'],
+            ['binondo', 'Case 02 · Binondo'],
+            ['archive', 'Case Archive'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={'profile-tab' + (tab === id ? ' active' : '')}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section className="stage-scores" aria-label="Best scores across nine stages">
-        <div className="label">Case 01 · Nine-stage record</div>
-        <ul className="score-list">
-          {nineStages.map((entry) => {
-            const title =
-              entry.kind === 'scene' ? sceneNames[entry.id] : bonusMeta[entry.id].title
-            const total =
-              entry.kind === 'scene' ? scoreFor(file, entry.id) : bonusScoreFor(file, entry.id)
-            const best =
-              entry.kind === 'scene'
-                ? entry.id === 'terminal'
-                  ? file.best
-                  : (file.sceneBest?.[entry.id] ?? 0)
-                : (file.bonusBest?.[entry.id] ?? 0)
-            const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
-            return (
-              <li key={entry.num}>
-                <span className="score-num">{entry.num}</span>
-                <span className="score-name">
-                  <strong>{title}</strong>
-                  <small>
-                    Best {best.toLocaleString('en-US')} · Total {total.toLocaleString('en-US')}
-                  </small>
-                </span>
-                <span className="mini-stars" aria-label={earned + ' of 5 stars'}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} size={13} className={earned >= n ? 'lit' : ''} />
-                  ))}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+      {tab === 'quiapo' && (
+        <>
+          <section className="commendations" aria-label="Mastery commendations">
+            <div className="label">Case 01 · Profile commendations</div>
+            <div className="commend-grid">
+              {commendations.map((c) => {
+                const unlocked = totalMastery >= c.stars
+                return (
+                  <article key={c.stars} className={'commend-card' + (unlocked ? ' unlocked' : '')}>
+                    <header className="row">
+                      <Award size={18} />
+                      <strong>{c.subtitle}</strong>
+                      {unlocked ? <Check size={16} /> : <Lock size={15} />}
+                    </header>
+                    <h4>{c.title}</h4>
+                    <p>{c.citation}</p>
+                    {!unlocked && (
+                      <small className="fine">
+                        {c.stars - totalMastery} more mastery{' '}
+                        {c.stars - totalMastery === 1 ? 'star' : 'stars'} needed
+                      </small>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="stage-scores" aria-label="Best scores across nine stages">
+            <div className="label">Case 01 · Nine-stage record</div>
+            <ul className="score-list">
+              {quiapoNineStages.map((entry) => {
+                const title =
+                  entry.kind === 'scene' ? sceneNames[entry.id] : bonusMeta[entry.id].title
+                const total =
+                  entry.kind === 'scene' ? scoreFor(file, entry.id) : bonusScoreFor(file, entry.id)
+                const best =
+                  entry.kind === 'scene'
+                    ? entry.id === 'terminal'
+                      ? file.best
+                      : (file.sceneBest?.[entry.id] ?? 0)
+                    : (file.bonusBest?.[entry.id] ?? 0)
+                const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
+                return (
+                  <li key={entry.num}>
+                    <span className="score-num">{entry.num}</span>
+                    <span className="score-name">
+                      <strong>{title}</strong>
+                      <small>
+                        Best {best.toLocaleString('en-US')} · Total {total.toLocaleString('en-US')}
+                      </small>
+                    </span>
+                    <span className="mini-stars" aria-label={earned + ' of 5 stars'}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} size={13} className={earned >= n ? 'lit' : ''} />
+                      ))}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {tab === 'binondo' && (
+        <>
+          <section className="commendations" aria-label="Case 02 mastery commendations">
+            <div className="label">
+              Case 02 · Binondo commendations ({case2Mastery} / {binondoMaxMasteryStars} ★)
+            </div>
+            <div className="commend-grid">
+              {binondoCommendations.map((c) => {
+                const unlocked = case2Mastery >= c.stars
+                return (
+                  <article key={c.stars} className={'commend-card' + (unlocked ? ' unlocked' : '')}>
+                    <header className="row">
+                      <Award size={18} />
+                      <strong>{c.subtitle}</strong>
+                      {unlocked ? <Check size={16} /> : <Lock size={15} />}
+                    </header>
+                    <h4>{c.title}</h4>
+                    <p>{c.citation}</p>
+                    {!unlocked && (
+                      <small className="fine">
+                        {c.stars - case2Mastery} more mastery{' '}
+                        {c.stars - case2Mastery === 1 ? 'star' : 'stars'} needed
+                      </small>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="stage-scores" aria-label="Case 02 best scores across nine stages">
+            <div className="label">Case 02 · Nine-stage record</div>
+            <ul className="score-list">
+              {binondoNineStages.map((entry) => {
+                const title =
+                  entry.kind === 'scene'
+                    ? binondoSceneNames[entry.id]
+                    : binondoBonusMeta[entry.id].title
+                const total = !case2
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? binondoScoreFor(case2, entry.id)
+                    : binondoBonusScoreFor(case2, entry.id)
+                const best = !case2
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? (case2.sceneBest[entry.id] ?? 0)
+                    : (case2.bonusBest?.[entry.id] ?? 0)
+                const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
+                return (
+                  <li key={entry.num}>
+                    <span className="score-num">{entry.num}</span>
+                    <span className="score-name">
+                      <strong>{title}</strong>
+                      <small>
+                        Best {best.toLocaleString('en-US')} · Total {total.toLocaleString('en-US')}
+                      </small>
+                    </span>
+                    <span className="mini-stars" aria-label={earned + ' of 5 stars'}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} size={13} className={earned >= n ? 'lit' : ''} />
+                      ))}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {tab === 'archive' && (
+        <CaseArchive file={file} case2={case2} onLaunchReplay={onLaunchReplay} />
+      )}
 
       {onOpenAccount && (
         <button type="button" className="choice row" onClick={onOpenAccount}>
