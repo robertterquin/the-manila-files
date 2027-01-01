@@ -249,10 +249,16 @@
   gap: 12px;
 }
 .journal-card {
+  display: flex;
+  flex-direction: column;
   padding: 14px;
   background: #131c21;
   border: 1px solid var(--line);
   border-radius: 4px;
+}
+.journal-card .row {
+  align-items: center;
+  gap: 8px;
 }
 .journal-card.pinned {
   border-color: var(--gold);
@@ -264,11 +270,14 @@
 .journal-card p {
   margin: 0;
   font-size: 13px;
+  line-height: 1.5;
 }
 .journal-tags {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
+  min-width: 0;
 }
 .kind-badge {
   display: inline-block;

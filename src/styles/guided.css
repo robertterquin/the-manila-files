@@ -303,7 +303,7 @@
   margin: 18px 0 14px !important;
 }
 .guided-findings legend {
-  font: 700 11.5px/1.3 var(--mono);
+  font: 700 11.5px/1.45 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--gold);
@@ -337,11 +337,16 @@
 .guided-step-badge {
   flex-shrink: 0;
   padding: 2px 8px;
+  margin-top: 1px;
   border-radius: 99px;
   background: #1a2832;
   color: var(--gold);
   font: 700 10px/1.4 var(--mono);
   text-transform: uppercase;
+}
+.guided-group-head > div {
+  min-width: 0;
+  flex: 1;
 }
 .guided-group-head strong {
   display: block;
@@ -382,6 +387,9 @@
   line-height: 1.4;
   cursor: pointer;
 }
+.guided-options input[type='checkbox'] {
+  margin-top: 2px;
+}
 .guided-options label.is-checked {
   border-color: var(--gold);
   background: #ffcb3816;
@@ -391,6 +399,7 @@
 @media (max-width: 720px) {
   .story-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
   }
   .next-lead-hero {
     grid-template-columns: 46px 1fr;
