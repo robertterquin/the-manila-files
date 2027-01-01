@@ -1,20 +1,20 @@
 /* Phase 19: Click-to-skip Noir Chapter & Milestone Banner overlay. */
 .chapter-banner {
   position: fixed;
-  top: 72px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 24;
-  width: min(520px, calc(100vw - 24px));
+  width: min(500px, calc(100vw - 24px));
   display: grid;
   grid-template-columns: 38px 1fr auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 10px;
   border: 1px solid var(--district-border, #ffcb3875);
-  background: #0c141bf5;
-  box-shadow: 0 14px 36px rgba(2, 6, 10, 0.72);
+  background: #0c141b;
+  box-shadow: 0 18px 42px rgba(2, 6, 10, 0.86);
   cursor: pointer;
   animation: chapter-banner-in 0.32s var(--ease-out) both;
 }
@@ -104,9 +104,9 @@
     animation: none;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 820px) {
   .chapter-banner {
-    top: 62px;
+    top: 64px;
     padding: 10px 12px;
     gap: 10px;
   }
