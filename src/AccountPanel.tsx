@@ -13,6 +13,7 @@ import { earnedStars, useCase } from './case/investigation'
 import { useCase2 } from './case/binondo'
 import { countChallengeRibbons, loadChallenges, saveChallenges } from './case/career'
 import { useCase3 } from './case/intramuros'
+import { useCase4 } from './case/tondo'
 import { seasonMasteryStars, seasonMaxStars } from './case/season'
 import {
   createEnvelope,
@@ -39,6 +40,7 @@ export function AccountPanel({
   const { file, envelope, replaceEnvelope } = useCase()
   const { file: case2, write: writeCase2 } = useCase2()
   const { file: case3, write: writeCase3 } = useCase3()
+  const { file: case4, write: writeCase4 } = useCase4()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -53,6 +55,7 @@ export function AccountPanel({
         ...envelope,
         ...(case2 ? { case2 } : {}),
         ...(case3 ? { case3 } : {}),
+        ...(case4 ? { case4 } : {}),
         ...(Object.keys(challenges).length ? { challenges } : {}),
       }
     : null
@@ -61,6 +64,7 @@ export function AccountPanel({
     replaceEnvelope(next)
     if (next.case2 !== undefined) writeCase2(next.case2 ?? null)
     if (next.case3 !== undefined) writeCase3(next.case3 ?? null)
+    if (next.case4 !== undefined) writeCase4(next.case4 ?? null)
     if (next.challenges) saveChallenges(next.challenges)
   }
 
@@ -148,12 +152,14 @@ export function AccountPanel({
       resolved = createEnvelope(localSnapshot.file, maxRev, {
         case2: localSnapshot.case2,
         case3: localSnapshot.case3,
+        case4: localSnapshot.case4,
         challenges: localSnapshot.challenges,
       })
     } else if (choice === 'incoming') {
       resolved = createEnvelope(conflict.incoming.file, maxRev, {
         case2: conflict.incoming.case2,
         case3: conflict.incoming.case3,
+        case4: conflict.incoming.case4,
         challenges: conflict.incoming.challenges,
       })
     } else {
@@ -184,6 +190,7 @@ export function AccountPanel({
         localSnapshot.file,
         localSnapshot.case2 ?? null,
         localSnapshot.case3 ?? null,
+        localSnapshot.case4 ?? null,
       )
     : 0
   const localRibbons = countChallengeRibbons(localSnapshot?.challenges ?? {})
@@ -223,6 +230,7 @@ export function AccountPanel({
                   conflict.incoming.file,
                   conflict.incoming.case2 ?? null,
                   conflict.incoming.case3 ?? null,
+                  conflict.incoming.case4 ?? null,
                 )}{' '}
                 / {seasonMaxStars} ★ (Case 01: {earnedStars(conflict.incoming.file)}/
                 {maxMasteryStars})

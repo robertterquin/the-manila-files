@@ -16,6 +16,14 @@ import {
   type IntramurosScene,
   type IntramurosState,
 } from './intramuros'
+import {
+  decodeTondo,
+  tondoEarnedStars,
+  tondoScenes,
+  type TondoActionId,
+  type TondoScene,
+  type TondoState,
+} from './tondo'
 
 function unionStrings<T extends string>(a?: readonly T[], b?: readonly T[]): T[] {
   return Array.from(new Set<T>([...(a ?? []), ...(b ?? [])]))
@@ -169,4 +177,56 @@ export function mergeIntramurosSaves(
   }
 
   return decodeIntramuros(JSON.stringify(merged)) ?? primary
+}
+
+export function mergeTondoSaves(
+  local: TondoState | null | undefined,
+  remote: TondoState | null | undefined,
+): TondoState | null {
+  if (!local && !remote) return null
+  if (!local) return remote ?? null
+  if (!remote) return local
+
+  const localWeight =
+    tondoEarnedStars(local) * 10 + local.solved.length * 5 + (local.closed ? 50 : 0)
+  const remoteWeight =
+    tondoEarnedStars(remote) * 10 + remote.solved.length * 5 + (remote.closed ? 50 : 0)
+  const primary = remoteWeight > localWeight ? remote : local
+  const secondary = primary === local ? remote : local
+
+  const paid = unionStrings<TondoActionId>(local.paid, remote.paid)
+  const solved = unionStrings<TondoActionId>(local.solved, remote.solved).filter((id) =>
+    paid.includes(id),
+  )
+  const bonusScores = maxMap<BonusId>(bonusIds, local.bonusScores, remote.bonusScores)
+  const bonusBest = maxMap<BonusId>(bonusIds, local.bonusBest, remote.bonusBest)
+
+  const merged: TondoState = {
+    ...primary,
+    ...(primary.portrait ?? secondary.portrait
+      ? { portrait: primary.portrait ?? secondary.portrait }
+      : {}),
+    sceneScores: maxMap<TondoScene>(tondoScenes, local.sceneScores, remote.sceneScores),
+    sceneBest: maxMap<TondoScene>(tondoScenes, local.sceneBest, remote.sceneBest),
+    ...(Object.keys(bonusScores).length ? { bonusScores } : {}),
+    ...(Object.keys(bonusBest).length ? { bonusBest } : {}),
+    paid,
+    solved,
+    closed: local.closed || remote.closed,
+    cardoHeard: unionNumbers(local.cardoHeard, remote.cardoHeard),
+    ...(primary.cecilRoute ?? secondary.cecilRoute
+      ? { cecilRoute: primary.cecilRoute ?? secondary.cecilRoute }
+      : {}),
+    ...(primary.cecilTone ?? secondary.cecilTone
+      ? { cecilTone: primary.cecilTone ?? secondary.cecilTone }
+      : {}),
+    cecilHeard: unionNumbers(local.cecilHeard, remote.cecilHeard),
+    bongHeard: unionNumbers(local.bongHeard, remote.bongHeard),
+    brokerageHeard: unionStrings(local.brokerageHeard, remote.brokerageHeard),
+    pinned: unionStrings(local.pinned, remote.pinned),
+    labReviewed: local.labReviewed || remote.labReviewed,
+    epilogueStep: Math.max(local.epilogueStep, remote.epilogueStep),
+  }
+
+  return decodeTondo(JSON.stringify(merged)) ?? primary
 }

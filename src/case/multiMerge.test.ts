@@ -11,11 +11,13 @@ import {
   visitIntramuros,
   type IntramurosState,
 } from './intramuros'
+import { abandonTondoSearch, startTondo, visitTondo, type TondoState } from './tondo'
 import { start } from './investigation'
 import {
   mergeBinondoSaves,
   mergeChallenges,
   mergeIntramurosSaves,
+  mergeTondoSaves,
   sanitizeChallenges,
 } from './multiMerge'
 import {
@@ -81,6 +83,30 @@ describe('Multi-case Season 01 merge & abandon guards', () => {
     expect(mergedI.bonusScores?.reconstruction).toBe(35000)
     expect(mergedI.solved).toEqual(expect.arrayContaining(['seal', 'strip']))
     expect(mergedI.noraHeard).toEqual([0, 1])
+
+    const tA: TondoState = {
+      ...startTondo('Cruz', q),
+      stage: 'hub',
+      sceneScores: { piergate: 70000, warehouse: 25000 },
+      paid: ['waybill'],
+      solved: ['waybill'],
+      cardoHeard: [0],
+    }
+    const tB: TondoState = {
+      ...startTondo('Cruz', q),
+      stage: 'hub',
+      sceneScores: { piergate: 25000, warehouse: 85000 },
+      bonusScores: { timeAttack: 40000 },
+      paid: ['seals'],
+      solved: ['seals'],
+      cardoHeard: [1],
+    }
+    const mergedT = mergeTondoSaves(tA, tB)!
+    expect(mergedT.sceneScores.piergate).toBe(70000)
+    expect(mergedT.sceneScores.warehouse).toBe(85000)
+    expect(mergedT.bonusScores?.timeAttack).toBe(40000)
+    expect(mergedT.solved).toEqual(expect.arrayContaining(['waybill', 'seals']))
+    expect(mergedT.cardoHeard).toEqual([0, 1])
   })
 
   test('SaveEnvelope serializes, detects conflicts, and merges Case 01-03 + Challenge ribbons', () => {
@@ -95,6 +121,11 @@ describe('Multi-case Season 01 merge & abandon guards', () => {
       stage: 'hub',
       sceneScores: { records: 40000 },
     }
+    const c4: TondoState = {
+      ...startTondo('Santos', q, 'det-2'),
+      stage: 'hub',
+      sceneScores: { piergate: 45000 },
+    }
 
     const envA = createEnvelope(file, 1, {
       case2: c2,
@@ -102,9 +133,11 @@ describe('Multi-case Season 01 merge & abandon guards', () => {
     })
     const envB = createEnvelope(file, 2, {
       case3: c3,
+      case4: c4,
       challenges: {
         'quiapo:terminal': ['no-hints'],
         'intramuros:records': ['night-shift'],
+        'tondo:piergate': ['clean-sweep'],
       },
     })
 
@@ -115,6 +148,7 @@ describe('Multi-case Season 01 merge & abandon guards', () => {
     expect(merged.revision).toBe(4)
     expect(merged.case2?.sceneScores.storefront).toBe(35000)
     expect(merged.case3?.sceneScores.records).toBe(40000)
+    expect(merged.case4?.sceneScores.piergate).toBe(45000)
     expect(merged.challenges?.['quiapo:terminal']).toEqual(
       expect.arrayContaining(['clean-sweep', 'no-hints']),
     )
@@ -149,5 +183,16 @@ describe('Multi-case Season 01 merge & abandon guards', () => {
     )
     expect(replayI.stage).toBe('search')
     expect(abandonIntramurosSearch(replayI).stage).toBe('hub')
+
+    const freshT = { ...startTondo('Cruz', q), stage: 'search' as const }
+    expect(abandonTondoSearch(freshT)).toBe(freshT)
+
+    const replayT = visitTondo(
+      { ...freshT, stage: 'hub', sceneScores: { piergate: 25000 } },
+      'warehouse',
+      q,
+    )
+    expect(replayT.stage).toBe('search')
+    expect(abandonTondoSearch(replayT).stage).toBe('hub')
   })
 })

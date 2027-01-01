@@ -7,8 +7,10 @@ import {
   mergeBinondoSaves,
   mergeChallenges,
   mergeIntramurosSaves,
+  mergeTondoSaves,
   sanitizeChallenges,
 } from './multiMerge'
+import { decodeTondo, type TondoState } from './tondo'
 import { scenes, type Scene } from './terminal'
 
 export const contentVersion = 'case01-v1'
@@ -20,6 +22,7 @@ const recordKey = 'pilot:v1'
 export type SeasonExtras = {
   case2?: BinondoState | null
   case3?: IntramurosState | null
+  case4?: TondoState | null
   challenges?: ChallengeMap
 }
 
@@ -31,6 +34,7 @@ export type SaveEnvelope = {
   file: FileState
   case2?: BinondoState
   case3?: IntramurosState
+  case4?: TondoState
   challenges?: ChallengeMap
 }
 
@@ -48,6 +52,7 @@ export function createEnvelope(
     file,
     ...(extras?.case2 ? { case2: extras.case2 } : {}),
     ...(extras?.case3 ? { case3: extras.case3 } : {}),
+    ...(extras?.case4 ? { case4: extras.case4 } : {}),
     ...(cleanChallenges && Object.keys(cleanChallenges).length
       ? { challenges: cleanChallenges }
       : {}),
@@ -74,6 +79,7 @@ export function parseEnvelope(raw: string | null): SaveEnvelope | null {
       const cv = typeof parsed.contentVersion === 'string' ? parsed.contentVersion : contentVersion
       const validCase2 = parsed.case2 ? decodeBinondo(JSON.stringify(parsed.case2)) : null
       const validCase3 = parsed.case3 ? decodeIntramuros(JSON.stringify(parsed.case3)) : null
+      const validCase4 = parsed.case4 ? decodeTondo(JSON.stringify(parsed.case4)) : null
       const cleanChallenges = parsed.challenges ? sanitizeChallenges(parsed.challenges) : undefined
       return {
         version: 1,
@@ -83,6 +89,7 @@ export function parseEnvelope(raw: string | null): SaveEnvelope | null {
         file: validFile,
         ...(validCase2 ? { case2: validCase2 } : {}),
         ...(validCase3 ? { case3: validCase3 } : {}),
+        ...(validCase4 ? { case4: validCase4 } : {}),
         ...(cleanChallenges && Object.keys(cleanChallenges).length
           ? { challenges: cleanChallenges }
           : {}),
@@ -114,6 +121,7 @@ export function detectConflict(local: SaveEnvelope, remote: SaveEnvelope): boole
   if (savesDiffer(local.file, remote.file)) return true
   if (JSON.stringify(local.case2 ?? null) !== JSON.stringify(remote.case2 ?? null)) return true
   if (JSON.stringify(local.case3 ?? null) !== JSON.stringify(remote.case3 ?? null)) return true
+  if (JSON.stringify(local.case4 ?? null) !== JSON.stringify(remote.case4 ?? null)) return true
   if (JSON.stringify(local.challenges ?? {}) !== JSON.stringify(remote.challenges ?? {}))
     return true
   return false
@@ -124,6 +132,7 @@ export function mergeEnvelopes(local: SaveEnvelope, remote: SaveEnvelope): SaveE
   return createEnvelope(mergeSaves(local.file, remote.file), maxRev, {
     case2: mergeBinondoSaves(local.case2, remote.case2),
     case3: mergeIntramurosSaves(local.case3, remote.case3),
+    case4: mergeTondoSaves(local.case4, remote.case4),
     challenges: mergeChallenges(local.challenges, remote.challenges),
   })
 }
