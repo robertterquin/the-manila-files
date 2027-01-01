@@ -1,6 +1,39 @@
 import { useState } from 'react'
-import { ArrowRight, Check, HelpCircle, Lightbulb, Sparkles } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  LayoutGrid,
+  Lightbulb,
+  Sparkles,
+} from 'lucide-react'
 import { sound } from './audio'
+
+export type BoardMode = 'story' | 'full'
+export const boardModeKey = 'manila-board-mode'
+
+export function useBoardMode(): [BoardMode, (next: BoardMode) => void] {
+  const [mode, setModeState] = useState<BoardMode>(() => {
+    try {
+      return window.localStorage.getItem(boardModeKey) === 'full' ? 'full' : 'story'
+    } catch {
+      return 'story'
+    }
+  })
+
+  function setMode(next: BoardMode) {
+    setModeState(next)
+    try {
+      window.localStorage.setItem(boardModeKey, next)
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }
+
+  return [mode, setMode]
+}
 
 export type StoryStep = {
   id: string
@@ -38,6 +71,10 @@ export type NextLeadAction = {
   badge: string
   summary: string
   cta: string
+  title?: string
+  location?: string
+  photo?: string
+  recap?: string
   onAction: () => void
 }
 
@@ -55,6 +92,93 @@ export function NextLeadHero({ lead }: { lead: NextLeadAction }) {
         {lead.cta} <ArrowRight size={16} />
       </button>
     </section>
+  )
+}
+
+export function StoryFocusCard({
+  lead,
+  onOpenFullBoard,
+  fullBoardHint = 'All scenes, Evidence, Lab, Suspects & Bonus',
+}: {
+  lead: NextLeadAction
+  onOpenFullBoard: () => void
+  fullBoardHint?: string
+}) {
+  return (
+    <div className="story-focus-wrap">
+      <section className="story-focus-card" aria-label="Current case step">
+        <div className="story-focus-media">
+          <img src={lead.photo ?? './art/lia.webp'} alt="" />
+          <div className="story-focus-scrim" aria-hidden="true" />
+          <div className="story-focus-overlay">
+            <span className="story-focus-badge">
+              <Sparkles size={12} /> {lead.badge}
+            </span>
+            {lead.title && <h3>{lead.title}</h3>}
+            {lead.location && <small>{lead.location}</small>}
+          </div>
+        </div>
+        <div className="story-focus-body">
+          <div className="story-focus-recap">
+            <img src="./art/lia.webp" alt="Detective Lia Dizon" className="story-focus-avatar" />
+            <div>
+              <strong>What we know so far</strong>
+              <p>{lead.recap ?? lead.summary}</p>
+              {lead.recap && lead.recap !== lead.summary && (
+                <p className="story-focus-task">{lead.summary}</p>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="primary story-focus-cta"
+            onClick={() => {
+              sound('paper', true, 0.45)
+              lead.onAction()
+            }}
+          >
+            <span>{lead.cta}</span>
+            <ArrowRight size={17} />
+          </button>
+        </div>
+      </section>
+
+      <button
+        type="button"
+        className="board-mode-toggle"
+        aria-expanded="false"
+        onClick={() => {
+          sound('paper', true, 0.45)
+          onOpenFullBoard()
+        }}
+      >
+        <LayoutGrid size={15} />
+        <span>
+          <strong>Open full case board</strong>
+          <small>{fullBoardHint}</small>
+        </span>
+        <ChevronDown size={16} />
+      </button>
+    </div>
+  )
+}
+
+export function FullBoardBar({ onReturnStory }: { onReturnStory: () => void }) {
+  return (
+    <div className="full-board-bar">
+      <span>Showing full detective board (all scenes, tabs &amp; bonus stages)</span>
+      <button
+        type="button"
+        className="full-board-back"
+        onClick={() => {
+          sound('paper', true, 0.45)
+          onReturnStory()
+        }}
+      >
+        <ChevronUp size={14} />
+        Simple Story View
+      </button>
+    </div>
   )
 }
 
