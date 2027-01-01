@@ -79,6 +79,7 @@ import { BinondoCamera, binondoAligned } from './BinondoCamera'
 import { BinondoLab } from './BinondoLab'
 import { BinondoTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
+import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -193,6 +194,44 @@ export function BinondoCase({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
+  const { milestone, dismissMilestone } = useMilestoneBanner(
+    'binondo',
+    [
+      {
+        id: 'b-ch2',
+        unlocked: binondoSolved(f, 'audit') && binondoSolved(f, 'stub'),
+        tag: 'Chapter 2 unlocked',
+        title: 'Estero Trail',
+        subtitle: 'Trace the Dock 3 stub to Ate Sally’s corner panciteria and loading alley.',
+        kind: 'chapter',
+      },
+      {
+        id: 'b-ch3',
+        unlocked: binondoSolved(f, 'sally') && binondoSolved(f, 'delivery'),
+        tag: 'Chapter 3 unlocked',
+        title: 'The Twin Ledgers',
+        subtitle: 'Jun Bautista is cleared — search the fleet annex and counting room.',
+        kind: 'chapter',
+      },
+      {
+        id: 'b-lab',
+        unlocked: binondoSolved(f, 'alleySync'),
+        tag: 'Lab Report ML-25-0122',
+        title: 'Forensic Findings Ready',
+        subtitle: 'Dr. Ana Soriano’s report and −6 min corridor clock sync are complete.',
+        kind: 'lab',
+      },
+      {
+        id: 'b-accuse',
+        unlocked: binondoCanAccuse(f),
+        tag: 'Final Assessment Ready',
+        title: 'Name the Binondo Culprit',
+        subtitle: 'All Binondo chapters are verified — submit your case assessment.',
+        kind: 'finale',
+      },
+    ],
+    { soundOn: prefs.sound, sfxVolume: prefs.sfxVolume, still: prefs.still },
+  )
   useEffect(() => {
     if (f.stage === 'results' && f.round.queue.length === 0) {
       recordChallengeRun('binondo', f.scene, f.round)
@@ -708,7 +747,9 @@ export function BinondoCase({
   }
 
   return (
-    <article className="desk case-board">
+    <>
+      <ChapterBanner milestone={milestone} onDismiss={dismissMilestone} />
+      <article className="desk case-board">
       <div className="body">
         <div className="board-header">
           <div>
@@ -1076,5 +1117,6 @@ export function BinondoCase({
         )}
       </div>
     </article>
+    </>
   )
 }
