@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Calendar,
   Check,
   ChevronRight,
   CircleHelp,
@@ -38,6 +39,8 @@ import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
 import { ShortcutSheet } from './ShortcutSheet'
 import { DistrictMap } from './DistrictMap'
+import { DailyDispatch } from './DailyDispatch'
+import { dailyDispatch, loadDailyHistory } from './case/daily'
 import { abandonSearch, start, useCase, stars, visit } from './case/investigation'
 import {
   abandonBinondoSearch,
@@ -181,6 +184,7 @@ export function App() {
   const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
   const [pendingCase, setPendingCase] = useState<CaseId>('quiapo')
   const [home, setHome] = useState(true)
+  const [dailyOpen, setDailyOpen] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
   const [prefs, setPrefs] = useState(preferences)
   const [full, setFull] = useState(false)
@@ -288,6 +292,7 @@ export function App() {
   }
   function toHome() {
     setHome(true)
+    setDailyOpen(false)
     setPanel(null)
   }
   function launchArchiveReplay(caseId: CaseId, scene: string) {
@@ -362,6 +367,10 @@ export function App() {
         setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
         return
       }
+      if (dailyOpen) {
+        setDailyOpen(false)
+        return
+      }
       if (!inCase) return
       if (activeCase === 'intramuros' && case3) {
         if (case3.stage === 'search') {
@@ -417,7 +426,7 @@ export function App() {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
     }
-  }, [activeCase, case2, case3, file, inCase, panel, searching, write, writeCase2, writeCase3])
+  }, [activeCase, case2, case3, dailyOpen, file, inCase, panel, searching, write, writeCase2, writeCase3])
   const toggleFull = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -426,16 +435,22 @@ export function App() {
       setError('Full screen is unavailable in this browser.')
     }
   }
-  const activeAmbience =
-    !inCase || panel
-      ? 'silent'
-      : activeCase === 'intramuros' && case3
-        ? sceneAmbience(case3.stage, case3.scene, case3.bonusStage)
-        : activeCase === 'binondo' && case2
-          ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
-          : file
-            ? sceneAmbience(file.stage, file.scene, file.bonusStage)
-            : 'silent'
+  const todayDispatch = dailyDispatch()
+  const dailyHistory = loadDailyHistory()
+  const todayDailyRecord = dailyHistory.records[todayDispatch.dateKey]
+  const activeAmbience = panel
+    ? 'silent'
+    : dailyOpen
+      ? sceneAmbience('search', todayDispatch.scene.scene)
+      : !inCase
+        ? 'silent'
+        : activeCase === 'intramuros' && case3
+          ? sceneAmbience(case3.stage, case3.scene, case3.bonusStage)
+          : activeCase === 'binondo' && case2
+            ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
+            : file
+              ? sceneAmbience(file.stage, file.scene, file.bonusStage)
+              : 'silent'
   useEffect(() => {
     syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
     return () => stopAmbience()
@@ -521,7 +536,13 @@ export function App() {
         }
       }}
     >
-      {!inCase ? (
+      {dailyOpen ? (
+        <DailyDispatch
+          prefs={prefs}
+          paused={!!panel}
+          onExit={() => setDailyOpen(false)}
+        />
+      ) : !inCase ? (
         <section
           ref={homeRef}
           className="home"
@@ -567,6 +588,25 @@ export function App() {
                 How to play
               </button>
             </div>
+            <button
+              type="button"
+              className="daily-menu-btn"
+              onClick={() => {
+                pushGuard('daily')
+                setDailyOpen(true)
+                setPanel(null)
+              }}
+            >
+              <span className="flex items-center gap-2">
+                <Calendar size={16} />
+                Daily Dispatch #{todayDispatch.dispatchNumber}
+              </span>
+              <small>
+                {todayDailyRecord
+                  ? `${todayDailyRecord.medal.toUpperCase()} · ${dailyHistory.streak}d`
+                  : todayDispatch.scene.district}
+              </small>
+            </button>
           </div>
           <footer className="row home-foot">
             <span className="place">
