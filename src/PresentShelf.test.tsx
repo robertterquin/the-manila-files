@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { PresentShelf, type PresentOption } from './PresentShelf'
+
+const sampleItems: PresentOption[] = [
+  {
+    id: 'receipt',
+    label: 'Slip 013764',
+    answer: 'Ito ang resibo ng pares ni Nestor.',
+    translation: 'This is Nestor’s pares receipt.',
+  },
+  {
+    id: 'ledger',
+    label: 'J-184 Ledger',
+    answer: 'Dalawang beses kinaltas ang ₱1,200.',
+    translation: 'The ₱1,200 charge was deducted twice.',
+  },
+]
+
+describe('PresentShelf', () => {
+  let host: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  })
+
+  test('renders exhibit chips, invokes onPresent, and marks active chip pressed', async () => {
+    const onPresent = vi.fn()
+    await act(async () => {
+      root.render(
+        <PresentShelf items={sampleItems} activeId="receipt" onPresent={onPresent} />,
+      )
+    })
+
+    const buttons = Array.from(host.querySelectorAll('button.present-chip'))
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true')
+    expect(buttons[0].classList.contains('active')).toBe(true)
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('false')
+    expect(buttons[1].classList.contains('active')).toBe(false)
+
+    await act(async () => {
+      ;(buttons[1] as HTMLButtonElement).click()
+    })
+    expect(onPresent).toHaveBeenCalledTimes(1)
+    expect(onPresent).toHaveBeenCalledWith(sampleItems[1])
+  })
+})
