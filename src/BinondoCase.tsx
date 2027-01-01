@@ -47,6 +47,14 @@ import { BinondoCamera, binondoAligned } from './BinondoCamera'
 import { BinondoLab } from './BinondoLab'
 import { BinondoTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
+import {
+  loadSuspectTags,
+  saveSuspectTags,
+  suspectTagMeta,
+  type EvidenceFilter,
+  type SuspectTag,
+} from './CaseBoardViews'
+import { sound } from './audio'
 
 const binondoKeyClues: Record<BinondoScene, string> = {
   storefront: 'Key evidence: Counter receipt spike with duplicate J-184 invoice & accounting ledger',
@@ -141,6 +149,8 @@ export function BinondoCase({
   togglePref?: (k: BooleanSetting) => void
 }) {
   const [tab, setTab] = useState<HubTab>('scenes')
+  const [filter, setFilter] = useState<EvidenceFilter>('all')
+  const [suspectTags, setSuspectTags] = useState<Record<string, SuspectTag>>(loadSuspectTags)
   const [wrong, setWrong] = useState(false)
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
@@ -546,6 +556,23 @@ export function BinondoCase({
   const note = openBinondoNote(f)
   const labUnlocked = binondoSolved(f, 'alleySync')
   const entries = binondoJournal.filter((e) => e.unlocked(f))
+  const pinnedEntries = entries.filter((e) => f.pinned.includes(e.id))
+  const shownEntries =
+    filter === 'all'
+      ? entries
+      : filter === 'pinned'
+        ? pinnedEntries
+        : entries.filter((e) => e.kind === filter)
+  const toggleSuspectTag = (id: string, next: SuspectTag) => {
+    sound('paper', true, 0.55)
+    setSuspectTags((cur) => {
+      const updated = { ...cur }
+      if (updated[id] === next) delete updated[id]
+      else updated[id] = next
+      saveSuspectTags(updated)
+      return updated
+    })
+  }
 
   return (
     <article className="desk case-board">
@@ -693,39 +720,76 @@ export function BinondoCase({
                 findings.
               </p>
             ) : (
-              <div className="journal-list">
-                {entries.map((entry) => {
-                  const isPinned = f.pinned.includes(entry.id)
-                  return (
-                    <article key={entry.id} className={'journal-card' + (isPinned ? ' pinned' : '')}>
-                      <header className="row">
-                        <div className="journal-tags">
-                          <span className={'kind-badge kind-' + entry.kind}>{entry.kind}</span>
-                          <small className="label">Chapter {entry.chapter}</small>
-                        </div>
-                        <button
-                          type="button"
-                          className="pin-btn"
-                          aria-pressed={isPinned}
-                          onClick={() =>
-                            write({
-                              ...f,
-                              pinned: isPinned
-                                ? f.pinned.filter((x) => x !== entry.id)
-                                : [...f.pinned, entry.id],
-                            })
-                          }
+              <>
+                <div className="filter-bar" role="group" aria-label="Filter Binondo evidence">
+                  {(
+                    [
+                      ['all', `All (${entries.length})`],
+                      ['pinned', `Pinned (${pinnedEntries.length})`],
+                      ['record', `Records (${entries.filter((e) => e.kind === 'record').length})`],
+                      [
+                        'observation',
+                        `Observations (${entries.filter((e) => e.kind === 'observation').length})`,
+                      ],
+                      [
+                        'inference',
+                        `Inferences (${entries.filter((e) => e.kind === 'inference').length})`,
+                      ],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={'filter-chip' + (filter === id ? ' active' : '')}
+                      aria-pressed={filter === id}
+                      onClick={() => setFilter(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {shownEntries.length === 0 ? (
+                  <p className="fine">No logged entries match this filter yet.</p>
+                ) : (
+                  <div className="journal-list">
+                    {shownEntries.map((entry) => {
+                      const isPinned = f.pinned.includes(entry.id)
+                      return (
+                        <article
+                          key={entry.id}
+                          className={'journal-card' + (isPinned ? ' pinned' : '')}
                         >
-                          {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
-                          {isPinned ? 'Pinned' : 'Pin'}
-                        </button>
-                      </header>
-                      <h3>{entry.speaker}</h3>
-                      <p>{entry.text}</p>
-                    </article>
-                  )
-                })}
-              </div>
+                          <header className="row">
+                            <div className="journal-tags">
+                              <span className={'kind-badge kind-' + entry.kind}>{entry.kind}</span>
+                              <small className="label">Chapter {entry.chapter}</small>
+                            </div>
+                            <button
+                              type="button"
+                              className="pin-btn"
+                              aria-pressed={isPinned}
+                              onClick={() => {
+                                sound('paper', true, 0.5)
+                                write({
+                                  ...f,
+                                  pinned: isPinned
+                                    ? f.pinned.filter((x) => x !== entry.id)
+                                    : [...f.pinned, entry.id],
+                                })
+                              }}
+                            >
+                              {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
+                              {isPinned ? 'Pinned' : 'Pin'}
+                            </button>
+                          </header>
+                          <h3>{entry.speaker}</h3>
+                          <p>{entry.text}</p>
+                        </article>
+                      )
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -746,32 +810,57 @@ export function BinondoCase({
 
         {tab === 'suspects' && (
           <div key="suspects" className="tab-panel suspects-grid">
-            {binondoSuspects.map((s) => (
-              <article key={s.id} className="suspect-card">
-                <div className="suspect-head">
-                  <img src={s.photo} alt={s.name + ', ' + s.role} loading="lazy" />
-                  <div>
-                    <h3>{s.name}</h3>
-                    <span className="label">{s.role}</span>
+            {binondoSuspects.map((s) => {
+              const tag = suspectTags['c2-' + s.id]
+              return (
+                <article key={s.id} className={'suspect-card' + (tag ? ' tag-' + tag : '')}>
+                  <div className="suspect-head">
+                    <img src={s.photo} alt={s.name + ', ' + s.role} loading="lazy" />
+                    <div>
+                      <h3>{s.name}</h3>
+                      <span className="label">{s.role}</span>
+                    </div>
+                    {tag && (
+                      <span className={'suspect-stamp stamp-' + tag} aria-hidden="true">
+                        {suspectTagMeta.find(([k]) => k === tag)?.[1]}
+                      </span>
+                    )}
                   </div>
-                </div>
-                <p className="suspect-reason">{s.motiveOrReason}</p>
-                <dl className="suspect-facts">
-                  <div>
-                    <dt>Statement</dt>
-                    <dd>{s.statement(f)}</dd>
+                  <p className="suspect-reason">{s.motiveOrReason}</p>
+                  <dl className="suspect-facts">
+                    <div>
+                      <dt>Statement</dt>
+                      <dd>{s.statement(f)}</dd>
+                    </div>
+                    <div>
+                      <dt>Linked evidence</dt>
+                      <dd>{s.evidenceLink(f)}</dd>
+                    </div>
+                    <div>
+                      <dt>Timeline check</dt>
+                      <dd>{s.timelineGap(f)}</dd>
+                    </div>
+                  </dl>
+                  <div
+                    className="suspect-tag-bar"
+                    role="group"
+                    aria-label={'Mark status for ' + s.name}
+                  >
+                    {suspectTagMeta.map(([k, label]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className={'stag-btn' + (tag === k ? ' active stag-' + k : '')}
+                        aria-pressed={tag === k}
+                        onClick={() => toggleSuspectTag('c2-' + s.id, k)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <dt>Linked evidence</dt>
-                    <dd>{s.evidenceLink(f)}</dd>
-                  </div>
-                  <div>
-                    <dt>Timeline check</dt>
-                    <dd>{s.timelineGap(f)}</dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
       </div>

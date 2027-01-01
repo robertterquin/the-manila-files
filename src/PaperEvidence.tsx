@@ -63,6 +63,12 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
   const drag = useRef<{ x: number; start: number } | null>(null)
   const aligned = shift === 0
   const clamp = (n: number) => Math.max(-3, Math.min(3, n))
+  const moveShift = (nextRaw: number) => {
+    const next = clamp(nextRaw)
+    if (next === shift) return
+    sound(next === 0 ? 'star' : 'paper', true, 0.5)
+    setShift(next)
+  }
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
     setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
@@ -97,7 +103,7 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
             onPointerMove={(e) => {
               const d = drag.current
               if (!d || !e.isPrimary) return
-              setShift(clamp(d.start + Math.round((e.clientX - d.x) / 14)))
+              moveShift(d.start + Math.round((e.clientX - d.x) / 14))
             }}
             onPointerUp={() => {
               drag.current = null
@@ -140,14 +146,14 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
               className="crease-btn"
               aria-label="Shift lower receipt left"
               disabled={shift <= -3}
-              onClick={() => setShift((s) => clamp(s - 1))}
+              onClick={() => moveShift(shift - 1)}
             >
               <ChevronLeft size={15} />
             </button>
             <button
               type="button"
               className="crease-status"
-              onClick={() => setShift(0)}
+              onClick={() => moveShift(0)}
               aria-label={aligned ? 'Receipt crease aligned' : 'Snap crease into alignment'}
             >
               {aligned ? (
@@ -165,7 +171,7 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
               className="crease-btn"
               aria-label="Shift lower receipt right"
               disabled={shift >= 3}
-              onClick={() => setShift((s) => clamp(s + 1))}
+              onClick={() => moveShift(shift + 1)}
             >
               <ChevronRight size={15} />
             </button>

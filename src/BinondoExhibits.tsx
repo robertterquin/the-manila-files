@@ -134,6 +134,12 @@ export function TornStubEvidence({ tapControls = false }: { tapControls?: boolea
   const drag = useRef<{ x: number; start: number } | null>(null)
   const aligned = shift === 0
   const clamp = (n: number) => Math.max(-3, Math.min(3, n))
+  const moveShift = (nextRaw: number) => {
+    const next = clamp(nextRaw)
+    if (next === shift) return
+    sound(next === 0 ? 'star' : 'paper', true, 0.5)
+    setShift(next)
+  }
   return (
     <section className="paper-layout" aria-label="Torn carbon stub B-409 alignment">
       <figure className="paper-exhibit">
@@ -158,7 +164,7 @@ export function TornStubEvidence({ tapControls = false }: { tapControls?: boolea
             onPointerMove={(e) => {
               const d = drag.current
               if (!d || !e.isPrimary) return
-              setShift(clamp(d.start + Math.round((e.clientX - d.x) / 14)))
+              moveShift(d.start + Math.round((e.clientX - d.x) / 14))
             }}
             onPointerUp={() => {
               drag.current = null
@@ -189,14 +195,14 @@ export function TornStubEvidence({ tapControls = false }: { tapControls?: boolea
               className="crease-btn"
               aria-label="Shift lower stub left"
               disabled={shift <= -3}
-              onClick={() => setShift((s) => clamp(s - 1))}
+              onClick={() => moveShift(shift - 1)}
             >
               <ChevronLeft size={15} />
             </button>
             <button
               type="button"
               className="crease-status"
-              onClick={() => setShift(0)}
+              onClick={() => moveShift(0)}
               aria-label={aligned ? 'Carbon stub aligned' : 'Align torn stub'}
             >
               {aligned ? (
@@ -214,7 +220,7 @@ export function TornStubEvidence({ tapControls = false }: { tapControls?: boolea
               className="crease-btn"
               aria-label="Shift lower stub right"
               disabled={shift >= 3}
-              onClick={() => setShift((s) => clamp(s + 1))}
+              onClick={() => moveShift(shift + 1)}
             >
               <ChevronRight size={15} />
             </button>
