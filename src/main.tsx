@@ -12,6 +12,7 @@ import './styles/search-fx.css'
 import './styles/dialogue.css'
 import './styles/timeline-hud.css'
 import './styles/notes.css'
+import './styles/career.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

@@ -1,0 +1,261 @@
+/* Phase 11: Detective Career Ranks, Profile tabs, Replay Challenge ribbons & Case Archive. */
+.career-rank-card {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  background: linear-gradient(135deg, #101920 0%, #0b1218 100%);
+  border: 1px solid #ffcb3844;
+  border-radius: 6px;
+}
+.career-rank-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.rank-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 8px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--gold);
+  background: #ffcb3816;
+  color: var(--gold);
+  font: 800 10px var(--mono);
+  letter-spacing: 0.08em;
+  gap: 3px;
+}
+.career-rank-head h4 {
+  margin: 2px 0;
+  font-size: 16px;
+  color: #f6f4eb;
+}
+.career-rank-head p {
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: #b7c3c9 !important;
+}
+.rank-next {
+  padding: 5px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #0f181f;
+  color: var(--gold);
+  font: 700 11px var(--mono);
+  white-space: nowrap;
+}
+
+.profile-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.profile-tab {
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b7c3c9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--ease-out),
+    color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out);
+}
+.profile-tab:hover {
+  color: #f6f4eb;
+  background: #141f27;
+}
+.profile-tab.active {
+  color: #0b1014;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* Replay Challenge ribbons on Scene Results */
+.challenge-ribbons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.ribbon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid #ffcb3877;
+  background: #ffcb381a;
+  color: var(--gold);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.03em;
+}
+
+/* Manila Case Archive */
+.archive-view {
+  display: grid;
+  gap: 12px;
+}
+.archive-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.archive-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 0;
+  font-size: 15px;
+  color: #f6f4eb;
+}
+.archive-head h4 svg {
+  color: var(--gold);
+}
+.archive-legend {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.archive-legend li {
+  display: grid;
+  gap: 2px;
+}
+.archive-legend strong {
+  font-size: 12px;
+  color: var(--gold);
+}
+.archive-legend span {
+  font-size: 11px;
+  color: #aeb9be;
+}
+.archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.archive-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: #0c141a;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.archive-row.is-locked {
+  opacity: 0.72;
+}
+.archive-row img {
+  width: 76px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #2a343b;
+}
+.archive-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.archive-info strong {
+  font-size: 13px;
+  color: #f6f4eb;
+}
+.archive-ribbons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.ribbon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px dashed #3a464e;
+  background: #091015;
+  color: #87969e;
+  font: 700 10px var(--mono);
+}
+.ribbon-chip.earned {
+  border-style: solid;
+  border-color: #ffcb3888;
+  background: #ffcb381c;
+  color: var(--gold);
+}
+.archive-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  border: 1px solid #ffcb3866;
+  background: #141f27;
+  color: #f6f4eb;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.archive-launch:hover:not(:disabled) {
+  background: var(--gold);
+  color: #0b1014;
+}
+.archive-launch:disabled {
+  border-color: var(--line);
+  color: #7d8b93;
+  cursor: not-allowed;
+}
+
+.rank-pill-foot {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  margin: 0 2px;
+  border-radius: 99px;
+  border: 1px solid #ffcb3855;
+  background: #ffcb3814;
+  color: var(--gold);
+  font: 700 11px var(--mono);
+}
+
+@media (max-width: 600px) {
+  .career-rank-head {
+    grid-template-columns: auto 1fr;
+  }
+  .rank-next {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .archive-row {
+    grid-template-columns: 60px 1fr;
+  }
+  .archive-launch {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
