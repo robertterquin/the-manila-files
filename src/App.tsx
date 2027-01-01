@@ -34,10 +34,18 @@ import { BinondoCase } from './BinondoCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
-import { abandonSearch, start, useCase, stars } from './case/investigation'
-import { binondoStars, startBinondo, useCase2 } from './case/binondo'
-import { binondoSceneFirst } from './case/binondoScenes'
-import type { CaseId } from './case/season'
+import { abandonSearch, start, useCase, stars, visit } from './case/investigation'
+import {
+  binondoStars,
+  startBinondo,
+  useCase2,
+  visitBinondo,
+  type BinondoScene,
+} from './case/binondo'
+import { binondoRoundQueue, binondoSceneFirst } from './case/binondoScenes'
+import { careerRank } from './case/career'
+import { seasonMasteryStars, type CaseId } from './case/season'
+import type { Scene } from './case/terminal'
 import {
   fetchAuthUser,
   loadCloudSession,
@@ -233,6 +241,30 @@ export function App() {
   function toHome() {
     setHome(true)
     setPanel(null)
+  }
+  function launchArchiveReplay(caseId: CaseId, scene: string) {
+    if (caseId === 'quiapo' && file) {
+      const next = visit({ ...file, stage: 'hub' }, scene as Scene)
+      if (next.stage === 'search') {
+        write(next)
+        setActiveCase('quiapo')
+        pushGuard('case')
+        setHome(false)
+        setPanel(null)
+      }
+      return
+    }
+    if (caseId === 'binondo' && case2) {
+      const s = scene as BinondoScene
+      const next = visitBinondo({ ...case2, stage: 'hub' }, s, binondoRoundQueue(s, true))
+      if (next.stage === 'search') {
+        writeCase2(next)
+        setActiveCase('binondo')
+        pushGuard('case')
+        setHome(false)
+        setPanel(null)
+      }
+    }
   }
   const dismiss = () =>
     setPanel(
@@ -440,7 +472,17 @@ export function App() {
             </span>
             <span className="guest">
               <i />
-              {file ? 'Det. ' + file.name : 'Guest'} · {persistent ? 'Local save' : 'Session only'}
+              {file ? (
+                <>
+                  Det. {file.name} ·{' '}
+                  <span className="rank-pill-foot">
+                    {careerRank(seasonMasteryStars(file, case2)).title}
+                  </span>
+                </>
+              ) : (
+                'Guest'
+              )}{' '}
+              · {persistent ? 'Local save' : 'Session only'}
             </span>
           </footer>
         </section>
@@ -657,6 +699,7 @@ export function App() {
             case2={case2}
             persistent={persistent}
             onOpenAccount={() => setPanel('account')}
+            onLaunchReplay={launchArchiveReplay}
           />
           <button className="primary mt-4" onClick={() => setPanel(null)}>
             Done
