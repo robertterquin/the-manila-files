@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { mastery } from './search'
 import { portraitIds, type PortraitId } from './cast'
+import { bonusIds, type BonusId } from './bonus'
+import { binondoBonusMeta } from './binondoBonus'
 
 export const binondoScenes = [
   'storefront',
@@ -45,7 +47,16 @@ export const binondoActionScene: Record<BinondoActionId, BinondoScene> = {
 export const binondoSuspectIds = ['victor', 'jun', 'marco', 'dante', 'gina'] as const
 export type BinondoSuspectId = (typeof binondoSuspectIds)[number]
 
-export const binondoStages = ['brief', 'search', 'results', 'hub', 'action', 'accuse', 'ending'] as const
+export const binondoStages = [
+  'brief',
+  'search',
+  'results',
+  'hub',
+  'action',
+  'bonus',
+  'accuse',
+  'ending',
+] as const
 export type BinondoStage = (typeof binondoStages)[number]
 
 export type BinondoRound = {
@@ -70,6 +81,9 @@ export type BinondoState = {
   round: BinondoRound
   sceneScores: Partial<Record<BinondoScene, number>>
   sceneBest: Partial<Record<BinondoScene, number>>
+  bonusScores?: Partial<Record<BonusId, number>>
+  bonusBest?: Partial<Record<BonusId, number>>
+  bonusStage?: BonusId
   paid: BinondoActionId[]
   solved: BinondoActionId[]
   action?: BinondoActionId
@@ -132,10 +146,35 @@ export function startBinondo(
 export const binondoScoreFor = (f: BinondoState, scene: BinondoScene = f.scene) =>
   f.sceneScores[scene] ?? 0
 
+export const binondoBonusScoreFor = (f: BinondoState, id: BonusId) => f.bonusScores?.[id] ?? 0
+
 export const binondoEarnedStars = (f: BinondoState) =>
-  binondoScenes.reduce((sum, s) => sum + mastery(binondoScoreFor(f, s)), 0)
+  binondoScenes.reduce((sum, s) => sum + mastery(binondoScoreFor(f, s)), 0) +
+  bonusIds.reduce((sum, id) => sum + mastery(binondoBonusScoreFor(f, id)), 0)
 
 export const binondoStars = (f: BinondoState) => binondoEarnedStars(f) - f.paid.length
+
+export const binondoBonusAvailable = (f: BinondoState, id: BonusId) =>
+  binondoBonusMeta[id].requires.every((scene) => binondoScoreFor(f, scene) > 0)
+
+export function openBinondoBonus(f: BinondoState, id: BonusId): BinondoState {
+  if (f.stage !== 'hub' || !binondoBonusAvailable(f, id)) return f
+  return { ...f, stage: 'bonus', bonusStage: id }
+}
+
+export function recordBinondoBonusScore(
+  f: BinondoState,
+  id: BonusId,
+  points: number,
+): BinondoState {
+  if (f.stage !== 'bonus' || f.bonusStage !== id || !Number.isFinite(points) || points <= 0)
+    return f
+  return {
+    ...f,
+    bonusScores: { ...f.bonusScores, [id]: binondoBonusScoreFor(f, id) + points },
+    bonusBest: { ...f.bonusBest, [id]: Math.max(points, f.bonusBest?.[id] ?? 0) },
+  }
+}
 
 export const binondoSolved = (f: BinondoState, id: BinondoActionId) => f.solved.includes(id)
 
@@ -368,6 +407,8 @@ export function decodeBinondo(raw: string | null): BinondoState | null {
     if (f.paid.some((id) => !binondoActionIds.includes(id))) return null
     if (f.solved.some((id) => !binondoActionIds.includes(id) || !f.paid.includes(id))) return null
     if (f.stage === 'action' && (!f.action || !f.paid.includes(f.action))) return null
+    if (f.bonusStage !== undefined && !bonusIds.includes(f.bonusStage)) return null
+    if (f.stage === 'bonus' && (!f.bonusStage || !bonusIds.includes(f.bonusStage))) return null
     if ((f.closed || ['accuse', 'ending'].includes(f.stage)) && !binondoCanAccuse(f)) return null
     if (binondoStars(f) < 0) return null
     if (!f.round || !Array.isArray(f.round.queue) || !Array.isArray(f.round.found)) return null
