@@ -484,7 +484,10 @@ export function DailyDispatch({
         {viewport && <PanControls viewport={viewport} />}
       </div>
 
-      <footer className="tray" aria-label="Daily dispatch target list">
+      <footer
+        className={'tray' + (ring ? ' just-found' : '')}
+        aria-label="Daily dispatch target list"
+      >
         <div className="tray-progress" aria-hidden="true">
           <span
             className="tray-progress-fill"

@@ -245,3 +245,47 @@
   }
 }
 
+/* Phase 18: Found-object tray counter pulse and fresh item slot-in sweep. */
+.tray.just-found {
+  box-shadow: inset 0 1px 0 #ffdb6eb3;
+}
+.tray.just-found .count {
+  color: var(--gold);
+  animation: count-bump 0.34s var(--ease-out);
+}
+.objects button {
+  animation: tray-slot-in 0.28s var(--ease-out) both;
+}
+@keyframes count-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tray-slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    color: var(--gold);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.still .tray.just-found .count,
+.still .objects button {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray.just-found .count,
+  .objects button {
+    animation: none;
+  }
+}
+

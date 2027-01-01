@@ -462,7 +462,7 @@ export function BinondoSearch({
           </div>
         )}
       </div>
-      <footer className="tray">
+      <footer className={'tray' + (ring ? ' just-found' : '')}>
         <div className="tray-progress" aria-hidden="true">
           <span
             className="tray-progress-fill"
