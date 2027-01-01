@@ -91,6 +91,7 @@ export function DailyDispatch({
       ready,
       paused: paused || !!completed,
       still: prefs.still,
+      onHint: () => triggerHint(),
     })
 
   const visibleCount = wideTray ? 6 : 4

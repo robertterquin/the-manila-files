@@ -83,7 +83,14 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [clueToast, setClueToast] = useState<string | null>(null)
   const { tipDismissed, dismissTip } = useFieldTip()
   const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
-    useSearchViewport({ viewport, image, ready, paused, still: prefs.still })
+    useSearchViewport({
+      viewport,
+      image,
+      ready,
+      paused,
+      still: prefs.still,
+      onHint: () => reveal(),
+    })
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
   const scene = file.scene ?? 'terminal'
@@ -188,7 +195,13 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     } else {
       setShaking(true)
     }
-    setFlash({ x, y, value: id ? '+' + 500 * next.streak : '×', kind: id ? 'hit' : 'miss' })
+    const hitText =
+      next.streak >= 6
+        ? '+3,000 · MAX ×6'
+        : next.streak > 1
+          ? '+' + (500 * next.streak).toLocaleString('en-US') + ' · ×' + next.streak
+          : '+500'
+    setFlash({ x, y, value: id ? hitText : '×', kind: id ? 'hit' : 'miss' })
     if (fromTouch && next.queue.length === 0) {
       // Brief pause lets WebKit's synthetic touch click settle before Results mounts.
       setFinishing(true)
