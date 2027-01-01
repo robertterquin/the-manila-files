@@ -26,8 +26,10 @@ describe('IntramurosExhibits', () => {
   })
 
   test('SealAuditEvidence links unauthorized die #09 on permit F-412 against counter die #04', async () => {
+    const onLinkedChange = vi.fn()
+    const onContinue = vi.fn()
     await act(async () => {
-      root.render(<SealAuditEvidence />)
+      root.render(<SealAuditEvidence onLinkedChange={onLinkedChange} onContinue={onContinue} />)
     })
 
     const fields = Array.from(host.querySelectorAll<HTMLButtonElement>('button.exhibit-field'))
@@ -43,6 +45,15 @@ describe('IntramurosExhibits', () => {
 
     expect(host.querySelector('.link-banner')?.classList.contains('is-linked')).toBe(true)
     expect(host.querySelector('.link-banner')?.textContent).toContain('Unauthorized seal linked')
+    expect(genuine.querySelector('.stamp-state-tag.is-verified')?.textContent).toContain('Verified')
+    expect(phantom.classList.contains('is-flagged')).toBe(true)
+    expect(phantom.querySelector('.stamp-state-tag.is-flagged')?.textContent).toContain('Forged')
+    expect(onLinkedChange).toHaveBeenLastCalledWith(true)
+
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.audit-next-cta')!.click()
+    })
+    expect(onContinue).toHaveBeenCalledTimes(1)
   })
 
   test('TornPermitEvidence aligns torn proof strip P-908 via the align control', async () => {

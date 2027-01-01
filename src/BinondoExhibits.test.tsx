@@ -26,8 +26,12 @@ describe('BinondoExhibits', () => {
   })
 
   test('InvoiceAuditEvidence links duplicate J-184 billing across Quiapo and Binondo fleets', async () => {
+    const onLinkedChange = vi.fn()
+    const onContinue = vi.fn()
     await act(async () => {
-      root.render(<InvoiceAuditEvidence />)
+      root.render(
+        <InvoiceAuditEvidence onLinkedChange={onLinkedChange} onContinue={onContinue} />,
+      )
     })
 
     const fields = Array.from(host.querySelectorAll<HTMLButtonElement>('button.exhibit-field'))
@@ -43,6 +47,15 @@ describe('BinondoExhibits', () => {
 
     expect(host.querySelector('.link-banner')?.classList.contains('is-linked')).toBe(true)
     expect(host.querySelector('.link-banner')?.textContent).toContain('Duplicate linked')
+    expect(quiapo.querySelector('.stamp-state-tag.is-verified')?.textContent).toContain('Original')
+    expect(binondo.classList.contains('is-flagged')).toBe(true)
+    expect(binondo.querySelector('.stamp-state-tag.is-flagged')?.textContent).toContain('Duplicate')
+    expect(onLinkedChange).toHaveBeenLastCalledWith(true)
+
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.audit-next-cta')!.click()
+    })
+    expect(onContinue).toHaveBeenCalledTimes(1)
   })
 
   test('TornStubEvidence aligns the carbon stub tear via the align control', async () => {

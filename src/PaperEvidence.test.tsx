@@ -55,8 +55,10 @@ describe('PaperEvidence', () => {
   })
 
   test('ChargeEvidence links a ₱1,200 job card figure with a ₱2,400 double-billed total', async () => {
+    const onLinkedChange = vi.fn()
+    const onContinue = vi.fn()
     await act(async () => {
-      root.render(<ChargeEvidence />)
+      root.render(<ChargeEvidence onLinkedChange={onLinkedChange} onContinue={onContinue} />)
     })
 
     const banner = () => host.querySelector('.link-banner')!
@@ -74,6 +76,14 @@ describe('PaperEvidence', () => {
     expect(banner().classList.contains('is-linked')).toBe(true)
     expect(banner().textContent).toContain('Contradiction linked')
     expect(job1200.classList.contains('linked')).toBe(true)
+    expect(job1200.classList.contains('is-flagged')).toBe(false)
     expect(recon2400.classList.contains('linked')).toBe(true)
+    expect(recon2400.classList.contains('is-flagged')).toBe(true)
+    expect(onLinkedChange).toHaveBeenLastCalledWith(true)
+
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.audit-next-cta')!.click()
+    })
+    expect(onContinue).toHaveBeenCalledTimes(1)
   })
 })

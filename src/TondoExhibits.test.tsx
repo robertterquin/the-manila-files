@@ -22,25 +22,45 @@ describe('TondoExhibits', () => {
   })
 
   test('WaybillAuditEvidence links counterfeit Intramuros Die #09 on waybill W-714 against PPA Seal #14', async () => {
+    const onLinkedChange = vi.fn()
+    const onContinue = vi.fn()
     await act(async () => {
-      root.render(<WaybillAuditEvidence />)
+      root.render(
+        <WaybillAuditEvidence onLinkedChange={onLinkedChange} onContinue={onContinue} />,
+      )
     })
 
     const fields = Array.from(host.querySelectorAll<HTMLButtonElement>('button.exhibit-field'))
     const genuine = fields.find((b) => b.textContent?.includes('PPA Seal #14'))!
     const forged = fields.find((b) => b.textContent?.includes('Intramuros Die #09'))!
+    const alert = fields.find((b) => b.textContent?.includes('Die #09 is unauthorized'))!
 
     expect(host.querySelector('.link-banner')?.classList.contains('is-linked')).toBe(false)
+    expect(host.querySelector('.audit-next-cta')).toBeNull()
 
     await act(async () => {
       genuine.click()
       forged.click()
+      alert.click()
     })
 
     expect(host.querySelector('.link-banner')?.classList.contains('is-linked')).toBe(true)
     expect(host.querySelector('.link-banner')?.textContent).toContain(
       'Counterfeit gate clearance linked',
     )
+    expect(genuine.classList.contains('linked')).toBe(true)
+    expect(genuine.classList.contains('is-flagged')).toBe(false)
+    expect(genuine.querySelector('.stamp-state-tag.is-verified')?.textContent).toContain('Verified')
+    expect(forged.classList.contains('is-flagged')).toBe(true)
+    expect(forged.querySelector('.stamp-state-tag.is-flagged')?.textContent).toContain('Forged')
+    expect(alert.classList.contains('is-alert-match')).toBe(true)
+    expect(alert.querySelector('.stamp-state-tag.is-alert')?.textContent).toContain('Match')
+    expect(onLinkedChange).toHaveBeenLastCalledWith(true)
+
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.audit-next-cta')!.click()
+    })
+    expect(onContinue).toHaveBeenCalledTimes(1)
   })
 
   test('TornSealEvidence aligns torn customs seal tag C-414 to reveal C.D.R. and RFID P-01', async () => {
