@@ -473,7 +473,7 @@ export function BinondoSearch({
         </div>
         {ready && !paused && !locked && !label && !previewSeen && r.found.length < 2 && (
           <div className="tray-preview-cue" aria-hidden="true">
-            Tip: Tap any item name below for a free close-up photo
+            Tap any item below for a free close-up
           </div>
         )}
         <span className="count">

@@ -412,9 +412,14 @@
   .pocketbook-suspects {
     grid-template-columns: 1fr;
   }
+  .pocketbook-tabs {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 5px;
+  }
   .pocketbook-tab {
     font-size: 12px;
     padding: 8px 6px;
     gap: 5px;
+    white-space: nowrap;
   }
 }
