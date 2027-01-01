@@ -1,14 +1,32 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Clock3, Layers, Lightbulb, RefreshCw, Star } from 'lucide-react'
 import type { SettingsState } from './App'
-import { bonusFindScore, bonusMastery, terminalDifferences } from './case/bonus'
+import {
+  bonusFindScore,
+  bonusMastery,
+  terminalDifferences,
+  type DifferenceSpot,
+} from './case/bonus'
 import { bonusScoreFor, recordBonusScore, type FileState } from './case/investigation'
 import { height, width } from './case/terminal'
 import { sound } from './audio'
 
+export type BonusDifferencesConfig = {
+  originalPhoto: string
+  alteredPhoto: string
+  originalLabel: string
+  alteredLabel: string
+  sceneAlt: string
+  completionCopy: string
+  spots: readonly DifferenceSpot[]
+  totalScore: number
+  onRecordScore: (points: number) => void
+}
+
 type Props = {
-  file: FileState
-  write: (f: FileState) => void
+  file?: FileState
+  write?: (f: FileState) => void
+  config?: BonusDifferencesConfig
   prefs: SettingsState
   paused: boolean
   onBack: () => void
@@ -18,7 +36,21 @@ function spotCenter(box: readonly [number, number, number, number]) {
   return { x: (box[0] + box[2]) / 2 / width, y: (box[1] + box[3]) / 2 / height }
 }
 
-export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) {
+export function BonusDifferences({ file, write, config, prefs, paused, onBack }: Props) {
+  const spots = config?.spots ?? terminalDifferences
+  const originalPhoto = config?.originalPhoto ?? './art/terminal.webp'
+  const alteredPhoto = config?.alteredPhoto ?? './art/terminaldiff.webp'
+  const originalLabel = config?.originalLabel ?? 'Original curb'
+  const alteredLabel = config?.alteredLabel ?? 'Altered view'
+  const sceneAlt = config?.sceneAlt ?? 'of the Quiapo terminal curb'
+  const completionCopy =
+    config?.completionCopy ?? 'All six curb differences logged. Mastery progress saved to Case 01.'
+  const totalScore = config
+    ? config.totalScore
+    : file
+      ? bonusScoreFor(file, 'differences')
+      : 0
+
   const [found, setFound] = useState<string[]>([])
   const [elapsed, setElapsed] = useState(0)
   const [lastFind, setLastFind] = useState<number | null>(null)
@@ -36,7 +68,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
 
   const done = result !== null
   const locked = elapsed < frozenUntil
-  const remaining = terminalDifferences.filter((d) => !found.includes(d.id))
+  const remaining = spots.filter((d) => !found.includes(d.id))
 
   useEffect(() => {
     if (paused || done) return
@@ -100,7 +132,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
     const nextPoints = findPoints + 500 * nextStreak
     const nextFound = [...found, id]
     sound(
-      nextFound.length === terminalDifferences.length ? 'star' : 'find',
+      nextFound.length === spots.length ? 'star' : 'find',
       prefs.sound,
       prefs.sfxVolume,
       nextStreak,
@@ -110,7 +142,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
     setFindPoints(nextPoints)
     setLastFind(elapsed)
     if (hinted === id) setHinted(null)
-    if (nextFound.length === terminalDifferences.length) {
+    if (nextFound.length === spots.length) {
       const summary = bonusFindScore({
         findPoints: nextPoints,
         elapsedMs: elapsed,
@@ -118,7 +150,8 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
         hintsSpent,
       })
       setResult(summary)
-      write(recordBonusScore(file, 'differences', summary.total))
+      if (config) config.onRecordScore(summary.total)
+      else if (file && write) write(recordBonusScore(file, 'differences', summary.total))
     }
   }
 
@@ -158,7 +191,6 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
     .join(':')
 
   if (result) {
-    const totalScore = bonusScoreFor(file, 'differences')
     return (
       <article className="desk compact">
         <div className="body">
@@ -176,7 +208,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
             Finds {findPoints.toLocaleString('en-US')} · Speed {result.speed} · Accuracy{' '}
             {result.accuracy} · Hints {result.unused}
           </p>
-          <p>All six curb differences logged. Mastery progress saved to Case 01.</p>
+          <p>{completionCopy}</p>
           <button className="primary" onClick={onBack}>
             Investigation board <ArrowRight />
           </button>
@@ -192,22 +224,22 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
     ? [
         {
           key: showAltered ? 'altered' : 'original',
-          title: showAltered ? 'Altered view' : 'Original curb',
-          src: showAltered ? './art/terminaldiff.webp' : './art/terminal.webp',
+          title: showAltered ? alteredLabel : originalLabel,
+          src: showAltered ? alteredPhoto : originalPhoto,
           interactiveKeys: true,
         },
       ]
     : [
         {
           key: 'original',
-          title: 'Original curb',
-          src: './art/terminal.webp',
+          title: originalLabel,
+          src: originalPhoto,
           interactiveKeys: false,
         },
         {
           key: 'altered',
-          title: 'Altered view',
-          src: './art/terminaldiff.webp',
+          title: alteredLabel,
+          src: alteredPhoto,
           interactiveKeys: true,
         },
       ]
@@ -230,7 +262,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
         </div>
         <div className="bonus-bar">
           <span className="count">
-            {found.length} / {terminalDifferences.length} changes found
+            {found.length} / {spots.length} changes found
           </span>
           <div className="bonus-controls">
             <button
@@ -271,12 +303,12 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
               <div className="diff-stage">
                 <img
                   src={view.src}
-                  alt={view.title + ' of the Quiapo terminal curb'}
+                  alt={view.title + ' ' + sceneAlt}
                   draggable={false}
                   onClick={onPhotoClick}
                 />
                 {found.map((id) => {
-                  const spot = terminalDifferences.find((d) => d.id === id)!
+                  const spot = spots.find((d) => d.id === id)!
                   const c = spotCenter(spot.box)
                   return (
                     <span
@@ -291,7 +323,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
                 })}
                 {hinted &&
                   (() => {
-                    const spot = terminalDifferences.find((d) => d.id === hinted)!
+                    const spot = spots.find((d) => d.id === hinted)!
                     const c = spotCenter(spot.box)
                     return (
                       <span
@@ -324,7 +356,7 @@ export function BonusDifferences({ file, write, prefs, paused, onBack }: Props) 
           </p>
         )}
         <ul className="diff-chips" aria-label="Differences checklist">
-          {terminalDifferences.map((spot) => {
+          {spots.map((spot) => {
             const isFound = found.includes(spot.id)
             return (
               <li key={spot.id} className={isFound ? 'found' : ''}>
