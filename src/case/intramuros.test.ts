@@ -86,7 +86,7 @@ test('Case 03 Intramuros reaches the ending across all eight chapter action orde
         expect(closed.closed).toBe(true)
         expect(intramurosEarnedStars(closed)).toBe(6)
         expect(seasonMasteryStars(null, null, closed)).toBe(6)
-        expect(seasonMaxStars).toBe(135)
+        expect(seasonMaxStars).toBe(180)
       }
 })
 

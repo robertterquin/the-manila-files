@@ -40,9 +40,10 @@ export const districts = [
   {
     id: 'tondo',
     name: 'Tondo',
-    status: 'locked',
-    caseCode: 'Case 04 · Locked',
-    summary: 'Future district in Season 01 · After Dark.',
+    status: 'active',
+    caseCode: 'Case 04 · Huling Pantalan',
+    summary:
+      'Follow the waterfront chassis manifest to Pier 14 in Manila North Harbor for the Season 01 Finale.',
   },
 ] as const
 

@@ -71,7 +71,7 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('Senior Detective')
     expect(host.textContent).toContain('12 ★ to Homicide Lead')
     expect(host.textContent).toContain('30 / 45')
-    expect(host.textContent).toContain('38 / 135 ★ (Case 01: 30/45 · Case 02: 8/45 · Case 03: 0/45)')
+    expect(host.textContent).toContain('38 / 180 ★ (Case 01: 30/45 · Case 02: 8/45 · Case 03: 0/45')
 
     // Switch to Case 02 tab and verify Binondo 9-stage record renders
     const case2Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
@@ -179,7 +179,7 @@ describe('ProfileView', () => {
 
     expect(host.textContent).toContain('Manila Chief Inspector')
     expect(host.textContent).toContain('Top Season 01 rank')
-    expect(host.textContent).toContain('135 / 135 ★ (Case 01: 45/45 · Case 02: 45/45 · Case 03: 45/45)')
+    expect(host.textContent).toContain('135 / 180 ★ (Case 01: 45/45 · Case 02: 45/45 · Case 03: 45/45')
 
     const case3Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
       (b) => b.textContent?.includes('Case 03'),

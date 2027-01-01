@@ -64,11 +64,12 @@ describe('DistrictMap', () => {
     expect(onOpenCase).toHaveBeenCalledWith('intramuros')
 
     const tondoPin = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Tondo (Case 04 · Locked coming soon)"]',
+      'button[aria-label="Map pin Tondo (Case 04 · Huling Pantalan)"]',
     )!
     await act(async () => {
       tondoPin.click()
     })
-    expect(onOpenCase).toHaveBeenCalledTimes(1)
+    expect(onOpenCase).toHaveBeenCalledWith('tondo')
+    expect(onOpenCase).toHaveBeenCalledTimes(2)
   })
 })

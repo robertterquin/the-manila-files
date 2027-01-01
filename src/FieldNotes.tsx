@@ -3,6 +3,7 @@ import { Check, Plus, Trash2 } from 'lucide-react'
 import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
 import { intramurosSolved, type IntramurosState } from './case/intramuros'
+import { tondoSolved, type TondoState } from './case/tondo'
 import type { CaseId } from './case/season'
 import { sound } from './audio'
 
@@ -28,6 +29,13 @@ const quickClues: Record<CaseId, readonly string[]> = {
     'Dual registry skim ₱145,000 (R.N.)',
     'Vault clock +5 min slow offset',
   ],
+  tondo: [
+    'Waybill W-714 · Forged Die #09',
+    'Seal C-414 · C.D.R. · RFID P-01',
+    'Bong cleared apron at 2:10 AM',
+    'Dual manifest skim ₱320,000 (C.D.R.)',
+    'Berth 4 clock +7 min slow offset',
+  ],
 }
 
 function loadNote(caseId: CaseId) {
@@ -51,11 +59,13 @@ export function FieldNotes({
   case1,
   case2,
   case3 = null,
+  case4 = null,
 }: {
   caseId: CaseId
   case1: FileState | null
   case2: BinondoState | null
   case3?: IntramurosState | null
+  case4?: TondoState | null
 }) {
   const [text, setText] = useState(() => loadNote(caseId))
 
@@ -71,7 +81,16 @@ export function FieldNotes({
   }
 
   const milestones: [string, boolean][] =
-    caseId === 'intramuros' && case3
+    caseId === 'tondo' && case4
+      ? [
+          ['Audit waybill W-714 & Mang Cardo', tondoSolved(case4, 'waybill')],
+          ['Align torn red seal tag C-414', tondoSolved(case4, 'seals')],
+          ['Interview Aling Cecil (1:55 AM)', tondoSolved(case4, 'cecil')],
+          ['Verify Bong’s 2:10 AM apron return', tondoSolved(case4, 'apronCam')],
+          ['Reconcile M-414 vs M-414-R manifests', tondoSolved(case4, 'manifest')],
+          ['Sync Berth 4 clock (+7 min)', tondoSolved(case4, 'berthSync')],
+        ]
+      : caseId === 'intramuros' && case3
       ? [
           ['Audit F-412 dry-seal die #09 & Nora', intramurosSolved(case3, 'seal')],
           ['Align torn blue proof strip P-908', intramurosSolved(case3, 'strip')],
@@ -104,11 +123,13 @@ export function FieldNotes({
     <div className="notes-sheet">
       <div className="notes-milestones">
         <div className="label">
-          {caseId === 'intramuros'
-            ? 'Case 03 · Intramuros checklist'
-            : caseId === 'binondo'
-              ? 'Case 02 · Binondo checklist'
-              : 'Case 01 · Quiapo checklist'}
+          {caseId === 'tondo'
+            ? 'Case 04 · Tondo checklist'
+            : caseId === 'intramuros'
+              ? 'Case 03 · Intramuros checklist'
+              : caseId === 'binondo'
+                ? 'Case 02 · Binondo checklist'
+                : 'Case 01 · Quiapo checklist'}
         </div>
         <ul>
           {milestones.map(([label, done]) => (

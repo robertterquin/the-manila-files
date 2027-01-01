@@ -5,6 +5,7 @@ import { districts } from './case/cast'
 import { intramurosEarnedStars, type IntramurosState } from './case/intramuros'
 import { earnedStars, type FileState } from './case/investigation'
 import type { CaseId } from './case/season'
+import { tondoEarnedStars, type TondoState } from './case/tondo'
 
 type DistrictId = (typeof districts)[number]['id']
 type PinCoord = { x: number; y: number; tag: string }
@@ -20,23 +21,27 @@ const casePhotos: Record<CaseId, string> = {
   quiapo: './art/terminal.webp',
   binondo: './art/storefront.webp',
   intramuros: './art/records.webp',
+  tondo: './art/piergate.webp',
 }
 
 const caseHeadings: Record<CaseId, string> = {
   quiapo: 'Quiapo · Huling Biyahe',
   binondo: 'Binondo · Kambal na Tala',
   intramuros: 'Intramuros · Selyo ng Lungsod',
+  tondo: 'Tondo · Huling Pantalan',
 }
 
 export function DistrictMap({
   file,
   case2,
   case3,
+  case4 = null,
   onOpenCase,
 }: {
   file: FileState | null
   case2: BinondoState | null
   case3: IntramurosState | null
+  case4?: TondoState | null
   onOpenCase: (id: CaseId) => void
 }) {
   const [focused, setFocused] = useState<DistrictId>('quiapo')
@@ -45,15 +50,20 @@ export function DistrictMap({
     quiapo: file ? earnedStars(file) : 0,
     binondo: case2 ? binondoEarnedStars(case2) : 0,
     intramuros: case3 ? intramurosEarnedStars(case3) : 0,
+    tondo: case4 ? tondoEarnedStars(case4) : 0,
   }
 
   const closedByCase: Record<CaseId, boolean> = {
     quiapo: !!(file?.closed || file?.stage === 'ending'),
     binondo: !!(case2?.closed || case2?.stage === 'ending'),
     intramuros: !!(case3?.closed || case3?.stage === 'ending'),
+    tondo: !!(case4?.closed || case4?.stage === 'ending'),
   }
 
   function statusLine(id: CaseId) {
+    if (id === 'tondo') {
+      return closedByCase.tondo ? 'Season 01 closed' : case4 ? 'In progress' : 'Open case 04'
+    }
     if (id === 'intramuros') {
       return closedByCase.intramuros ? 'Case closed' : case3 ? 'In progress' : 'Open case 03'
     }
