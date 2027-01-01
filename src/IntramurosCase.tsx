@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Check,
   FileText,
   FlaskConical,
@@ -46,7 +45,19 @@ import {
 import { bonusIds, bonusMastery } from './case/bonus'
 import { intramurosBonusMeta, recordsDifferences } from './case/intramurosBonus'
 import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
-import { intramurosJournal, intramurosSuspects, openIntramurosNote } from './case/intramurosCast'
+import { intramurosJournal, intramurosSuspects } from './case/intramurosCast'
+import {
+  intramurosAccuseGroups,
+  intramurosActionGuides,
+  intramurosNextLead,
+  intramurosStorySteps,
+} from './case/guided'
+import {
+  GuidedFindings,
+  LiaHintToggle,
+  NextLeadHero,
+  StoryProgressStrip,
+} from './GuidedBoard'
 import {
   intramurosCenter,
   intramurosHitTest,
@@ -430,6 +441,11 @@ export function IntramurosCase({
               )}
             </>
           )}
+          <LiaHintToggle
+            key={f.action}
+            plainGoal={intramurosActionGuides[f.action].plainGoal}
+            hint={intramurosActionGuides[f.action].hint}
+          />
           <p>{a.question}</p>
           {f.action === 'vaultSync' ? (
             <button
@@ -507,48 +523,14 @@ export function IntramurosCase({
               {suspect === s.id && <Check />}
             </button>
           ))}
-          <fieldset className="findings">
-            <legend>Supporting findings ({findings.length}/3 selected)</legend>
-            {(
-              [
-                [
-                  'printer',
-                  'Tomas Reyes rode out of the courtyard at 1:29 AM before the 1:38 AM vault entry',
-                ],
-                ['stairs', 'Dr. Soriano confirmed an accidental stairwell fall caused the injury'],
-                [
-                  'vaultSync',
-                  'Aligned cameras (+5 min) place Atty. Navarro entering with keycard V-02 at 1:38 AM and exiting with the Ombudsman folder at 1:46 AM',
-                ],
-                [
-                  'die04',
-                  'Franchise folder F-412 carried the authorized counter dry-seal die #04',
-                ],
-                [
-                  'registry',
-                  'Dual registries prove Atty. Rafael Navarro (R.N.) skimmed ₱145,000 via phantom clearances under die #09',
-                ],
-                [
-                  'nora',
-                  'Nora Bautista held executive override keycard V-02 and entered the vault overnight',
-                ],
-              ] as const
-            ).map(([id, label]) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={findings.includes(id)}
-                  onChange={(e) => {
-                    setWrong(false)
-                    setFindings((old) =>
-                      e.target.checked ? [...old, id] : old.filter((v) => v !== id),
-                    )
-                  }}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <GuidedFindings
+            groups={intramurosAccuseGroups}
+            findings={findings}
+            onToggle={(id, checked) => {
+              setWrong(false)
+              setFindings((old) => (checked ? [...old, id] : old.filter((v) => v !== id)))
+            }}
+          />
           <button
             className="primary"
             disabled={!suspect}
@@ -705,8 +687,21 @@ export function IntramurosCase({
     )
   }
 
-  const note = openIntramurosNote(f)
+  const nextLead = intramurosNextLead(f)
   const labUnlocked = intramurosSolved(f, 'vaultSync')
+
+  function runNextLead() {
+    if (nextLead.kind === 'search' && nextLead.scene) {
+      const done = intramurosScoreFor(f, nextLead.scene) > 0
+      write(visitIntramuros(f, nextLead.scene, intramurosRoundQueue(nextLead.scene, done)))
+    } else if (nextLead.kind === 'action' && nextLead.action) {
+      write(openIntramurosAction(f, nextLead.action))
+    } else if (nextLead.kind === 'accuse') {
+      write({ ...f, stage: 'accuse' })
+    } else if (nextLead.kind === 'ending') {
+      write({ ...f, stage: 'ending' })
+    }
+  }
   const entries = intramurosJournal.filter((e) => e.unlocked(f))
   const pinnedEntries = entries.filter((e) => f.pinned.includes(e.id))
   const shownEntries =
@@ -769,14 +764,15 @@ export function IntramurosCase({
 
         {tab === 'scenes' && (
           <div key="scenes" className="tab-panel">
-            <div className="case-note">
-              <BookOpen size={18} />
-              <div>
-                <div className="label">Case note</div>
-                <strong>{note.question}</strong>
-                <span>{note.nextStep}</span>
-              </div>
-            </div>
+            <StoryProgressStrip steps={intramurosStorySteps(f)} />
+            <NextLeadHero
+              lead={{
+                badge: nextLead.badge,
+                summary: nextLead.summary,
+                cta: nextLead.cta,
+                onAction: runNextLead,
+              }}
+            />
             <div className="chapter-grid">
               {intramurosScenes.map((scene, i) => {
                 const locked = !intramurosAvailable(f, scene)
