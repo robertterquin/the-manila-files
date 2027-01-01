@@ -272,6 +272,11 @@ export function visitBinondo(
   return { ...f, scene, stage: 'search', round: emptyBinondoRound(queue) }
 }
 
+export function abandonBinondoSearch(f: BinondoState): BinondoState {
+  if (f.stage !== 'search' || binondoScoreFor(f, 'storefront') <= 0) return f
+  return { ...f, stage: 'hub', round: emptyBinondoRound([]) }
+}
+
 export function openBinondoAction(f: BinondoState, action: BinondoActionId): BinondoState {
   if (f.stage !== 'hub' || !binondoScoreFor(f, binondoActionScene[action])) return f
   if (!f.paid.includes(action) && binondoStars(f) < 1) return f
