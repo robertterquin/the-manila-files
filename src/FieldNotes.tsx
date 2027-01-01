@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BookOpen, Check, NotebookPen, Plus, Trash2 } from 'lucide-react'
 import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
@@ -93,6 +93,13 @@ export function FieldNotes({
 }) {
   const [tab, setTab] = useState<PocketbookTab>('scratchpad')
   const [text, setText] = useState(() => loadNote(caseId))
+  const [jotted, setJotted] = useState(false)
+
+  useEffect(() => {
+    if (!jotted) return
+    const t = window.setTimeout(() => setJotted(false), 1800)
+    return () => window.clearTimeout(t)
+  }, [jotted])
 
   const update = (next: string) => {
     setText(next)
@@ -103,6 +110,7 @@ export function FieldNotes({
     sound('paper', true, 0.5)
     const next = text.trim() ? text.trimEnd() + '\n• ' + clue : '• ' + clue
     update(next)
+    setJotted(true)
   }
 
   const milestones: [string, boolean][] =
@@ -285,7 +293,14 @@ export function FieldNotes({
           </div>
           <label className="notes-pad-label">
             <span className="row">
-              <span className="label">Personal detective notes</span>
+              <span className="label">
+                Personal detective notes
+                {jotted && (
+                  <em className="notes-jotted" role="status">
+                    Added
+                  </em>
+                )}
+              </span>
               {text && (
                 <button
                   type="button"

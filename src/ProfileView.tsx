@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Award, Check, Cloud, Lock, Medal, Pencil, Shield, Star } from 'lucide-react'
 import {
   bonusMastery,
@@ -140,8 +140,14 @@ export function ProfileView({
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab)
   const [editing, setEditing] = useState(false)
+  const [savedNotice, setSavedNotice] = useState(false)
   const [editName, setEditName] = useState(file.name)
   const [editPortrait, setEditPortrait] = useState<PortraitId>(file.portrait ?? 'det-1')
+  useEffect(() => {
+    if (!savedNotice) return
+    const t = window.setTimeout(() => setSavedNotice(false), 2400)
+    return () => window.clearTimeout(t)
+  }, [savedNotice])
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
   const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
@@ -177,6 +183,11 @@ export function ProfileView({
                   <Pencil size={12} /> {editing ? 'Cancel' : 'Edit badge'}
                 </button>
               )}
+              {savedNotice && !editing && (
+                <span className="profile-saved-pill" role="status">
+                  <Check size={12} /> Saved
+                </span>
+              )}
             </div>
             <span>
               Partner: Det. Lia Dizon · {persistent ? 'Local guest save' : 'Session save'}
@@ -207,6 +218,7 @@ export function ProfileView({
             e.preventDefault()
             onUpdateProfile(editName.trim().slice(0, 24) || 'Cruz', editPortrait)
             setEditing(false)
+            setSavedNotice(true)
           }}
         >
           <div className="profile-edit-row">

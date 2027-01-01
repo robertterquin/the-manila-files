@@ -180,6 +180,18 @@
   display: grid;
   gap: 8px;
 }
+.notes-jotted {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid #3bb27366;
+  background: #102a1e;
+  color: #8bf0bc;
+  font: 700 10.5px/1.2 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .notes-clear {
   appearance: none;
   display: inline-flex;
