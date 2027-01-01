@@ -7,6 +7,7 @@ import {
   HelpCircle,
   LayoutGrid,
   Lightbulb,
+  Lock,
   Sparkles,
 } from 'lucide-react'
 import { sound } from './audio'
@@ -49,13 +50,14 @@ export function StoryProgressStrip({ steps }: { steps: readonly StoryStep[] }) {
       {steps.map((step) => (
         <li
           key={step.id}
+          aria-current={step.active ? 'step' : undefined}
           className={
             'story-step' +
             (step.done ? ' is-done' : step.active ? ' is-active' : ' is-upcoming')
           }
         >
           <span className="story-dot" aria-hidden="true">
-            {step.done ? <Check size={12} /> : step.chapter}
+            {step.done ? <Check size={12} /> : step.active ? step.chapter : <Lock size={11} />}
           </span>
           <span className="story-copy">
             <small>{step.done ? 'Done' : step.active ? 'Now' : 'Next'}</small>

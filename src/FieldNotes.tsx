@@ -9,7 +9,7 @@ import { binondoJournal, binondoSuspects } from './case/binondoCast'
 import { intramurosJournal, intramurosSuspects } from './case/intramurosCast'
 import { tondoJournal, tondoSuspects } from './case/tondoCast'
 import type { CaseId } from './case/season'
-import { loadSuspectTags, type SuspectTag } from './CaseBoardViews'
+import { loadSuspectTags, SuspectStamp, type SuspectTag } from './CaseBoardViews'
 import { sound } from './audio'
 
 type PocketClue = {
@@ -211,7 +211,7 @@ export function FieldNotes({
                 photo: s.photo,
                 statement: s.statement(case1),
                 evidenceLink: s.evidenceLink(case1),
-                tag: tags[s.id],
+                tag: tags['q1-' + s.id] ?? tags[s.id],
               }))
             : []
 
@@ -367,15 +367,7 @@ export function FieldNotes({
                         <strong>{s.name}</strong>
                         <span>{s.role}</span>
                       </div>
-                      {s.tag && (
-                        <span className={'suspect-stamp stamp-' + s.tag}>
-                          {s.tag === 'prime'
-                            ? 'PRIME'
-                            : s.tag === 'watch'
-                              ? 'WATCH'
-                              : 'CLEARED'}
-                        </span>
-                      )}
+                      {s.tag && <SuspectStamp tag={s.tag} compact />}
                     </div>
                     <p className="pocketbook-suspect-notes">
                       <span>

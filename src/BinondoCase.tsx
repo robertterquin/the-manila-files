@@ -83,6 +83,7 @@ import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
 import {
   loadSuspectTags,
   saveSuspectTags,
+  SuspectStamp,
   suspectTagMeta,
   type EvidenceFilter,
   type SuspectTag,
@@ -1070,11 +1071,7 @@ export function BinondoCase({
                       <h3>{s.name}</h3>
                       <span className="label">{s.role}</span>
                     </div>
-                    {tag && (
-                      <span className={'suspect-stamp stamp-' + tag} aria-hidden="true">
-                        {suspectTagMeta.find(([k]) => k === tag)?.[1]}
-                      </span>
-                    )}
+                    {tag && <SuspectStamp tag={tag} />}
                   </div>
                   <p className="suspect-reason">{s.motiveOrReason}</p>
                   <dl className="suspect-facts">

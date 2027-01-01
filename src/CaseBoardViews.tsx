@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pin, PinOff } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Eye, Pin, PinOff } from 'lucide-react'
 import { evidenceJournal, suspects } from './case/cast'
 import { openLead, reopenForReview, togglePin, type FileState } from './case/investigation'
 import { QuiapoTimeline } from './CaseTimeline'
@@ -31,6 +31,29 @@ export const suspectTagMeta: readonly [SuspectTag, string][] = [
   ['watch', 'Watching'],
   ['cleared', 'Cleared'],
 ]
+
+export function SuspectStamp({
+  tag,
+  compact = false,
+}: {
+  tag: SuspectTag
+  compact?: boolean
+}) {
+  const Icon = tag === 'prime' ? AlertTriangle : tag === 'watch' ? Eye : CheckCircle2
+  const text = compact
+    ? tag === 'prime'
+      ? 'PRIME'
+      : tag === 'watch'
+        ? 'WATCH'
+        : 'CLEARED'
+    : (suspectTagMeta.find(([k]) => k === tag)?.[1] ?? tag)
+  return (
+    <span className={'suspect-stamp stamp-' + tag}>
+      <Icon size={11} aria-hidden="true" />
+      <span>{text}</span>
+    </span>
+  )
+}
 
 export function EvidenceJournalView({
   file,
@@ -167,11 +190,7 @@ export function SuspectsBoardView({ file }: { file: FileState }) {
                 <h3>{s.name}</h3>
                 <span className="label">{s.role}</span>
               </div>
-              {tag && (
-                <span className={'suspect-stamp stamp-' + tag} aria-hidden="true">
-                  {suspectTagMeta.find(([k]) => k === tag)?.[1]}
-                </span>
-              )}
+              {tag && <SuspectStamp tag={tag} />}
             </div>
             <p className="suspect-reason">{s.motiveOrReason}</p>
             <dl className="suspect-facts">
