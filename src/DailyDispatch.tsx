@@ -1,0 +1,524 @@
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  Copy,
+  Eye,
+  Flame,
+  Lightbulb,
+  Medal,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Trophy,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
+import type { SettingsState } from './App'
+import { sound } from './audio'
+import {
+  dailyDispatch,
+  formatDispatchCard,
+  loadDailyHistory,
+  recordDailyResult,
+  todayKey,
+  type DailyDispatchSpec,
+  type DailyHistory,
+  type DailyRecord,
+} from './case/daily'
+import {
+  advanceIntramurosRound,
+  emptyIntramurosRound,
+  hintIntramurosRound,
+  intramurosBonus,
+  intramurosTotal,
+  pickIntramurosRound,
+  type IntramurosRound,
+} from './case/intramuros'
+import { height, width } from './case/terminal'
+import { PanControls } from './PanControls'
+import { AnimatedPoints } from './ResultsTally'
+import { SceneAtmosphere } from './SceneAtmosphere'
+import { useSearchViewport } from './useSearchViewport'
+
+function formatTime(ms: number) {
+  const s = Math.floor(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+export function DailyDispatch({
+  prefs,
+  paused = false,
+  dateKey,
+  onExit,
+}: {
+  prefs: SettingsState
+  paused?: boolean
+  dateKey?: string
+  onExit: () => void
+}) {
+  const resolvedKey = dateKey ?? todayKey()
+  const [dispatch] = useState<DailyDispatchSpec>(() => dailyDispatch(resolvedKey))
+  const [history, setHistory] = useState<DailyHistory>(() => loadDailyHistory())
+  const [round, setRound] = useState<IntramurosRound>(() => emptyIntramurosRound(dispatch.queue))
+  const [completed, setCompleted] = useState<DailyRecord | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [mark, setMark] = useState<{ x: number; y: number; ok: boolean; key: number } | null>(null)
+  const [ring, setRing] = useState<{ x: number; y: number; id: number } | null>(null)
+  const [clue, setClue] = useState<string | null>(null)
+  const [missShake, setMissShake] = useState(0)
+  const [comboCallout, setComboCallout] = useState<{
+    x: number
+    y: number
+    text: string
+    key: number
+  } | null>(null)
+
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
+  const image = useRef<HTMLImageElement>(null)
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(
+    null,
+  )
+  const touchEndGuard = useRef(0)
+
+  const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
+    useSearchViewport({
+      viewport,
+      image,
+      ready,
+      paused: paused || !!completed,
+      still: prefs.still,
+    })
+
+  const visibleCount = wideTray ? 6 : 4
+  const shown = round.queue.slice(0, visibleCount)
+  const frozen = round.elapsed < round.frozenUntil
+  const streakLeft =
+    round.streak > 0 && round.lastFind !== null
+      ? Math.max(0, 1 - (round.elapsed - round.lastFind) / 4000)
+      : 0
+
+  useEffect(() => {
+    const img = image.current
+    if (img && img.complete && img.naturalWidth > 0) setReady(true)
+  }, [dispatch.scene.photo])
+
+  useEffect(() => {
+    if (paused || !ready || completed) return
+    let last = performance.now()
+    const id = window.setInterval(() => {
+      const now = performance.now()
+      const dt = Math.min(250, now - last)
+      last = now
+      setRound((cur) => (cur.queue.length ? advanceIntramurosRound(cur, dt) : cur))
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [paused, ready, completed])
+
+  function applyPick(targetId: string | null, px?: { x: number; y: number }) {
+    if (paused || !ready || completed || frozen) return
+    const next = pickIntramurosRound(round, targetId, visibleCount)
+    if (next === round) return
+    if (targetId === null) {
+      sound('miss', prefs.sound, prefs.sfxVolume)
+      setMissShake((n) => n + 1)
+      if (px) setMark({ x: px.x, y: px.y, ok: false, key: Date.now() })
+      setRound(next)
+      return
+    }
+    const center = dispatch.scene.centerOf(targetId)
+    const gained = next.points - round.points
+    sound('find', prefs.sound, prefs.sfxVolume, next.streak)
+    setMark({ x: center.x, y: center.y, ok: true, key: Date.now() })
+    setComboCallout({
+      x: center.x,
+      y: center.y,
+      text: next.streak > 1 ? `+${gained.toLocaleString('en-US')} · ${next.streak}×` : `+${gained}`,
+      key: Date.now(),
+    })
+    setRing(null)
+    if (clue === targetId) setClue(null)
+    setRound(next)
+
+    if (next.queue.length === 0) {
+      const total = intramurosTotal(next)
+      const saved = recordDailyResult(dispatch, total, next.elapsed, next.misses, next.hintsSpent)
+      setHistory(saved.history)
+      setCompleted(saved.record)
+      sound('star', prefs.sound, prefs.sfxVolume)
+    }
+  }
+
+  function triggerHint() {
+    if (paused || !ready || completed || !round.hints || !shown.length || frozen) return
+    const targetId = shown[0]
+    const next = hintIntramurosRound(round)
+    if (next === round) return
+    const pt = dispatch.scene.centerOf(targetId)
+    sound('paper', prefs.sound, prefs.sfxVolume)
+    setRound(next)
+    setRing({ x: pt.x, y: pt.y, id: Date.now() })
+    focusAt(pt.x, pt.y)
+  }
+
+  function onDown(e: PointerEvent) {
+    if (!viewport || !e.isPrimary) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      left: viewport.scrollLeft,
+      top: viewport.scrollTop,
+      moved: false,
+    }
+  }
+
+  function onMove(e: PointerEvent) {
+    const d = drag.current
+    if (d && viewport && e.isPrimary) {
+      const dx = e.clientX - d.x
+      const dy = e.clientY - d.y
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) d.moved = true
+      if (d.moved && !prefs.tapControls) {
+        viewport.scrollLeft = d.left - dx
+        viewport.scrollTop = d.top - dy
+      }
+    }
+    if (loupeOn && image.current) {
+      const rect = image.current.getBoundingClientRect()
+      const u = (e.clientX - rect.left) / rect.width
+      const v = (e.clientY - rect.top) / rect.height
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+        setLoupePos({ x: e.clientX - rect.left, y: e.clientY - rect.top, u, v })
+      } else {
+        setLoupePos(null)
+      }
+    }
+  }
+
+  function onUp(e: PointerEvent) {
+    const d = drag.current
+    drag.current = null
+    if (!d || d.moved || !image.current) return
+    if (e.pointerType === 'touch') {
+      touchEndGuard.current = Date.now()
+    } else if (Date.now() - touchEndGuard.current < 350) {
+      return
+    }
+    const rect = image.current.getBoundingClientRect()
+    const hit = dispatch.scene.hitTest(shown, rect, e.clientX, e.clientY)
+    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+    applyPick(hit, { x: u, y: v })
+  }
+
+  async function handleCopy() {
+    if (!completed) return
+    const text = formatDispatchCard(dispatch, completed, history.streak)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      /* Clipboard fallback still confirms text preview is visible on screen. */
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2600)
+  }
+
+  function replayToday() {
+    setRound(emptyIntramurosRound(dispatch.queue))
+    setCompleted(null)
+    setMark(null)
+    setRing(null)
+    setClue(null)
+    setComboCallout(null)
+    setCopied(false)
+  }
+
+  if (completed) {
+    const tally = intramurosBonus(round)
+    const total = intramurosTotal(round)
+    const cardText = formatDispatchCard(dispatch, completed, history.streak)
+    return (
+      <section className="case-view daily-view">
+        <img className="case-backdrop" src={dispatch.scene.photo} alt="" aria-hidden="true" />
+        <header className="row bar">
+          <button className="quiet" onClick={onExit}>
+            <ArrowLeft /> Main menu
+          </button>
+          <span className="daily-streak-pill">
+            <Flame size={15} /> Streak {history.streak}
+          </span>
+        </header>
+        <article className="desk compact daily-results">
+          <div className="body">
+            <div className="label">
+              Daily Dispatch #{dispatch.dispatchNumber} · {dispatch.dateKey}
+            </div>
+            <h2>Dispatch complete</h2>
+            <div className={'daily-medal medal-' + completed.medal}>
+              <Medal size={20} />
+              <strong>{completed.medal.toUpperCase()} MEDAL</strong>
+              <span>
+                {dispatch.scene.name} · {dispatch.scene.district}
+              </span>
+            </div>
+            <AnimatedPoints value={total} instant={prefs.still} />
+            <p className="!my-2 text-sm">
+              Objects {round.points.toLocaleString('en-US')} · Speed {tally.speed} · Accuracy{' '}
+              {tally.accuracy} · Hints {tally.unused}
+            </p>
+            <div className="daily-stats-row">
+              <span>
+                <Flame size={14} /> Current streak: <b>{history.streak}</b>
+              </span>
+              <span>
+                <Trophy size={14} /> Best streak: <b>{history.bestStreak}</b>
+              </span>
+              <span>
+                <Sparkles size={14} /> Today’s best: <b>{completed.score.toLocaleString('en-US')}</b>
+              </span>
+            </div>
+            <pre className="dispatch-preview" aria-label="Daily dispatch summary card">
+              {cardText}
+            </pre>
+            <button type="button" className="primary" onClick={() => void handleCopy()}>
+              {copied ? <Check size={17} /> : <Copy size={17} />}
+              {copied ? 'Copied dispatch card' : 'Copy dispatch card'}
+            </button>
+            <button type="button" className="choice row" onClick={replayToday}>
+              <span>Replay today’s dispatch</span>
+              <RefreshCw size={16} />
+            </button>
+            <button type="button" className="quiet" onClick={onExit}>
+              Return to main menu
+            </button>
+          </div>
+        </article>
+      </section>
+    )
+  }
+
+  return (
+    <section className="playground daily-playground" aria-label="Daily Manila Dispatch search">
+      <header className="row bar">
+        <div className="flex items-center gap-3">
+          <button className="quiet" onClick={onExit} aria-label="Exit daily dispatch">
+            <ArrowLeft /> Menu
+          </button>
+          <div>
+            <div className="label">
+              Daily Dispatch #{dispatch.dispatchNumber} · {dispatch.scene.district}
+            </div>
+            <h2>{dispatch.scene.name}</h2>
+          </div>
+        </div>
+        <div className="stats flex items-center">
+          <span className="count">
+            <Eye size={18} />
+            {round.found.length} / 9
+          </span>
+          <span>
+            <Clock size={18} />
+            {formatTime(round.elapsed)}
+          </span>
+          <span className="streak-hud">
+            <strong>{round.points.toLocaleString('en-US')}</strong>
+            {round.streak > 1 && (
+              <b className="combo-badge" aria-label={`${round.streak}x streak`}>
+                {round.streak}×
+              </b>
+            )}
+            {streakLeft > 0 && (
+              <i className="streak-meter" aria-hidden="true">
+                <i style={{ width: `${Math.round(streakLeft * 100)}%` }} />
+              </i>
+            )}
+          </span>
+          <button
+            type="button"
+            className={'icon' + (loupeOn ? ' active-loupe' : '')}
+            aria-label={loupeOn ? 'Disable magnifying loupe' : 'Enable magnifying loupe'}
+            aria-pressed={loupeOn}
+            title="Magnifying Loupe (L)"
+            onClick={() => {
+              setLoupeOn((v) => !v)
+              setLoupePos(null)
+            }}
+          >
+            <Search size={18} />
+          </button>
+          <button
+            type="button"
+            className="hint"
+            disabled={!round.hints || frozen}
+            onClick={triggerHint}
+            aria-label={`Use hint (${round.hints} left)`}
+          >
+            <Lightbulb size={18} />
+            {round.hints}
+          </button>
+        </div>
+      </header>
+
+      <div className="field">
+        <div
+          ref={setViewport}
+          className={'viewport' + (missShake ? ' shake-' + (missShake % 2) : '')}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={() => {
+            drag.current = null
+          }}
+        >
+          <div className="canvas">
+            <div
+              className="frame"
+              style={{
+                width: `max(${zoom * 100}cqw, calc(${zoom * 100}cqh * ${width} / ${height}))`,
+                aspectRatio: `${width} / ${height}`,
+              }}
+            >
+              <img
+                ref={image}
+                src={dispatch.scene.photo}
+                alt={`${dispatch.scene.name} in ${dispatch.scene.district}`}
+                draggable={false}
+                onLoad={() => {
+                  setReady(true)
+                  setLoadFailed(false)
+                }}
+                onError={() => setLoadFailed(true)}
+              />
+              <SceneAtmosphere
+                scene={dispatch.scene.scene}
+                active={ready && !prefs.still && !paused}
+                imageRef={image}
+              />
+              {mark && (
+                <i
+                  key={mark.key}
+                  className={'mark ' + (mark.ok ? 'ok' : 'miss')}
+                  style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              {comboCallout && !prefs.still && (
+                <span
+                  key={comboCallout.key}
+                  className="combo-float"
+                  style={{ left: `${comboCallout.x * 100}%`, top: `${comboCallout.y * 100}%` }}
+                  aria-hidden="true"
+                >
+                  {comboCallout.text}
+                </span>
+              )}
+              {ring && (
+                <i
+                  key={ring.id}
+                  className="hint-ring"
+                  style={{ left: `${ring.x * 100}%`, top: `${ring.y * 100}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              {shown.map((id) => {
+                const pt = dispatch.scene.centerOf(id)
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="sr-target"
+                    style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
+                    aria-label={`Inspect ${dispatch.scene.labelOf(id, prefs.local)}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      applyPick(id)
+                    }}
+                  />
+                )
+              })}
+              {loupeOn && loupePos && (
+                <div
+                  className="loupe"
+                  aria-hidden="true"
+                  style={
+                    {
+                      left: `${loupePos.x}px`,
+                      top: `${loupePos.y}px`,
+                      backgroundImage: `url(${dispatch.scene.photo})`,
+                      backgroundPosition: `${loupePos.u * 100}% ${loupePos.v * 100}%`,
+                    } as CSSProperties
+                  }
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {!ready && (
+          <div className="loading-veil" role="status">
+            {loadFailed ? 'Could not load dispatch scene.' : 'Loading scene…'}
+          </div>
+        )}
+        {frozen && (
+          <div className="freeze-banner" role="status">
+            Too many misses — steady your aim…
+          </div>
+        )}
+
+        <div className="zoom" role="group" aria-label="Zoom controls">
+          <button
+            type="button"
+            aria-label="Zoom in"
+            disabled={zoom >= 3}
+            onClick={() => resize(zoom + 0.5)}
+          >
+            <ZoomIn />
+          </button>
+          <button
+            type="button"
+            className="zoom-readout"
+            aria-label="Toggle 1x and 2x zoom"
+            onClick={() => resize(zoom > 1.25 ? 1 : 2)}
+          >
+            {zoom.toFixed(1)}×
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            disabled={zoom <= 1}
+            onClick={() => resize(zoom - 0.5)}
+          >
+            <ZoomOut />
+          </button>
+        </div>
+
+        {viewport && <PanControls viewport={viewport} />}
+      </div>
+
+      <footer className="tray" aria-label="Daily dispatch target list">
+        <div className="objects">
+          {shown.map((id) => {
+            const en = dispatch.scene.labelOf(id, false)
+            const tl = dispatch.scene.labelOf(id, true)
+            const active = clue === id
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setClue((cur) => (cur === id ? null : id))}
+              >
+                <span>{prefs.local ? tl : en}</span>
+                {active && <small>{prefs.local ? en : tl}</small>}
+              </button>
+            )
+          })}
+        </div>
+      </footer>
+    </section>
+  )
+}
