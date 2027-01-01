@@ -24,7 +24,6 @@ type FanSpec = {
   hubX: number // percentage 0..100 inside the ellipse box
   hubY: number
   bladeTint: string
-  wireColor: string
 }
 
 // Visually calibrated 3D perspective ellipses & hub axes on the 1672x941 photographs.
@@ -37,8 +36,7 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: -3,
     hubX: 39,
     hubY: 53,
-    bladeTint: 'rgba(30, 66, 84, 0.34)',
-    wireColor: '#253033',
+    bladeTint: 'rgba(30, 66, 84, 0.28)',
   },
   counter: {
     cx: 720,
@@ -48,8 +46,7 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: 14,
     hubX: 64,
     hubY: 56,
-    bladeTint: 'rgba(20, 22, 23, 0.36)',
-    wireColor: '#1b1e20',
+    bladeTint: 'rgba(20, 22, 23, 0.3)',
   },
   shelf: {
     cx: 1290,
@@ -59,8 +56,7 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: -4,
     hubX: 36,
     hubY: 51,
-    bladeTint: 'rgba(116, 134, 146, 0.28)',
-    wireColor: '#cfc9be',
+    bladeTint: 'rgba(116, 134, 146, 0.24)',
   },
   office: {
     cx: 1524,
@@ -70,19 +66,17 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: 4,
     hubX: 41,
     hubY: 55,
-    bladeTint: 'rgba(54, 51, 42, 0.32)',
-    wireColor: '#2d2b25',
+    bladeTint: 'rgba(54, 51, 42, 0.26)',
   },
   storefront: {
-    cx: 1392,
+    cx: 1384,
     cy: 458,
-    w: 114,
-    h: 158,
+    w: 106,
+    h: 152,
     tilt: -3,
-    hubX: 28,
+    hubX: 33,
     hubY: 51,
-    bladeTint: 'rgba(36, 76, 106, 0.38)',
-    wireColor: '#8d948f',
+    bladeTint: 'rgba(28, 68, 98, 0.28)',
   },
   teahouse: {
     cx: 1128,
@@ -92,8 +86,7 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: 0,
     hubX: 44,
     hubY: 53,
-    bladeTint: 'rgba(24, 72, 102, 0.36)',
-    wireColor: '#293e49',
+    bladeTint: 'rgba(24, 72, 102, 0.3)',
   },
   annex: {
     cx: 1332,
@@ -103,8 +96,7 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: -4,
     hubX: 27,
     hubY: 51,
-    bladeTint: 'rgba(182, 174, 148, 0.28)',
-    wireColor: '#d4ceb9',
+    bladeTint: 'rgba(182, 174, 148, 0.22)',
   },
   counting: {
     cx: 1254,
@@ -114,12 +106,9 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     tilt: -22,
     hubX: 35,
     hubY: 61,
-    bladeTint: 'rgba(66, 102, 112, 0.34)',
-    wireColor: '#a6afaa',
+    bladeTint: 'rgba(66, 102, 112, 0.28)',
   },
 }
-
-const spokeAngles = Array.from({ length: 24 }, (_, i) => (i * Math.PI * 2) / 24)
 
 type RectSpec = { x: number; y: number; w: number; h: number }
 type GlowSpec = { cx: number; cy: number; w: number; h: number; color: string }
@@ -216,44 +205,6 @@ function PerspectiveFan({ spec }: { spec: FanSpec }) {
       <span className="fan-rotor-wrap">
         <span className="fan-rotor" />
       </span>
-      <svg className="fan-grille" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {spokeAngles.map((a, idx) => {
-          const x2 = 50 + Math.cos(a) * 50
-          const y2 = 50 + Math.sin(a) * 50
-          return (
-            <line
-              key={idx}
-              x1={spec.hubX}
-              y1={spec.hubY}
-              x2={x2}
-              y2={y2}
-              stroke={spec.wireColor}
-              strokeWidth="0.85"
-              strokeOpacity="0.48"
-            />
-          )
-        })}
-        <ellipse
-          cx="50"
-          cy="50"
-          rx="32"
-          ry="32"
-          fill="none"
-          stroke={spec.wireColor}
-          strokeWidth="0.9"
-          strokeOpacity="0.42"
-        />
-        <ellipse
-          cx="50"
-          cy="50"
-          rx="46"
-          ry="46"
-          fill="none"
-          stroke={spec.wireColor}
-          strokeWidth="1.1"
-          strokeOpacity="0.45"
-        />
-      </svg>
     </span>
   )
 }
