@@ -4,18 +4,21 @@ import { sound } from './audio'
 import type { BinondoState } from './case/binondo'
 import type { IntramurosState } from './case/intramuros'
 import type { FileState } from './case/investigation'
+import type { TondoState } from './case/tondo'
 import { resolveSyndicateWeb, type SyndicateNodeId } from './case/syndicate'
 
 export function SyndicateBoard({
   file,
   case2,
   case3,
+  case4 = null,
 }: {
   file: FileState | null
   case2: BinondoState | null
   case3: IntramurosState | null
+  case4?: TondoState | null
 }) {
-  const web = resolveSyndicateWeb(file, case2, case3)
+  const web = resolveSyndicateWeb(file, case2, case3, case4)
   const firstOpen = web.nodes.find((n) => n.unlocked)?.id ?? web.nodes[0].id
   const [selectedId, setSelectedId] = useState<SyndicateNodeId>(firstOpen)
   const selected = web.nodes.find((n) => n.id === selectedId) ?? web.nodes[0]

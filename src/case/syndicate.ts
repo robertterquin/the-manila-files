@@ -1,6 +1,7 @@
 import { binondoSolved, type BinondoState } from './binondo'
 import { intramurosSolved, type IntramurosState } from './intramuros'
 import { isSolved, type FileState } from './investigation'
+import { tondoSolved, type TondoState } from './tondo'
 
 export type SyndicateNodeId =
   | 'j184'
@@ -36,6 +37,7 @@ export function resolveSyndicateWeb(
   file: FileState | null,
   case2: BinondoState | null,
   case3: IntramurosState | null,
+  case4: TondoState | null = null,
 ) {
   const c1Charges = !!(file && (isSolved(file, 'charges') || file.closed))
   const c1Closed = !!(file && (file.closed || file.stage === 'ending'))
@@ -43,6 +45,8 @@ export function resolveSyndicateWeb(
   const c2Closed = !!(case2 && (case2.closed || case2.stage === 'ending'))
   const c3Registry = !!(case3 && (intramurosSolved(case3, 'registry') || case3.closed))
   const c3Closed = !!(case3 && (case3.closed || case3.stage === 'ending'))
+  const c4Manifest = !!(case4 && (tondoSolved(case4, 'manifest') || case4.closed))
+  const c4Closed = !!(case4 && (case4.closed || case4.stage === 'ending'))
 
   const nodes: SyndicateNode[] = [
     {
@@ -117,17 +121,20 @@ export function resolveSyndicateWeb(
     },
     {
       id: 'pier14',
-      caseTag: 'Case 04 · Finale Lead',
-      title: 'Pier 14 · Tondo Manifest',
+      caseTag: c4Closed ? 'Case 04 · Season 01 Closed' : 'Case 04 · Tondo Finale',
+      title: c4Manifest ? 'Atty. Clarissa Del Rosario · Pier 14' : 'Pier 14 · Tondo Manifest',
       lockedTitle: 'Classified Waterfront Lead',
-      photo: './art/intramurosend.webp',
+      photo: c4Manifest ? './art/clarissa.webp' : './art/intramurosend.webp',
       x: 84,
       y: 74,
-      unlocked: c3Closed,
-      evidenceCode: 'PIER 14 · TONDO',
-      detail:
-        'Folded behind Navarro’s chambers ledger is a waterfront customs release for surplus chassis and forged plates moving through Pier 14, Tondo — the Season 01 Finale target.',
-      lockedDetail: 'Close Case 03 (Intramuros) to uncover the final Season 01 destination.',
+      unlocked: c3Closed || c4Manifest,
+      evidenceCode: c4Closed ? 'SEASON 01 DISMANTLED' : c4Manifest ? 'M-414-R · RFID P-01' : 'PIER 14 · TONDO',
+      detail: c4Closed
+        ? 'Brokerage head Atty. Clarissa Del Rosario (C.D.R.) orchestrated the entire Season 01 pipeline—concealing ₱320,000 in forged-plate chassis tied to J-184, B-409, and F-412 before entering Berth 4 via RFID P-01 at 2:13 AM (+7 min). Syndicate dismantled.'
+        : c4Manifest
+          ? 'Dual manifests M-414 vs. M-414-R expose Atty. Clarissa Del Rosario (C.D.R.) swapping ₱480,000 in forged-plate chassis for ₱160,000 scrap iron at Pier 14, Tondo.'
+          : 'Folded behind Navarro’s chambers ledger is a waterfront customs release for surplus chassis and forged plates moving through Pier 14, Tondo — the Season 01 Finale target.',
+      lockedDetail: 'Close Case 03 (Intramuros) or reconcile Pier 14 manifests in Case 04 (Tondo) to expose the mastermind.',
     },
   ]
 

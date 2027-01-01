@@ -33,6 +33,19 @@ import {
   type IntramurosScene,
   type IntramurosState,
 } from './case/intramuros'
+import {
+  tondoBonusMeta,
+  tondoCommendations,
+  tondoMaxMasteryStars,
+} from './case/tondoBonus'
+import {
+  tondoBonusScoreFor,
+  tondoEarnedStars,
+  tondoSceneNames,
+  tondoScoreFor,
+  type TondoScene,
+  type TondoState,
+} from './case/tondo'
 import { careerRankProgress } from './case/career'
 import { detectivePortraits } from './case/cast'
 import { bonusScoreFor, earnedStars, scoreFor, stars, type FileState } from './case/investigation'
@@ -87,12 +100,29 @@ const intramurosNineStages: readonly (
   { kind: 'bonus', num: '09', id: 'timeAttack' },
 ]
 
-type ProfileTab = 'quiapo' | 'binondo' | 'intramuros' | 'syndicate' | 'archive'
+const tondoNineStages: readonly (
+  | { kind: 'scene'; num: string; id: TondoScene }
+  | { kind: 'bonus'; num: string; id: BonusId }
+)[] = [
+  { kind: 'scene', num: '01', id: 'piergate' },
+  { kind: 'scene', num: '02', id: 'warehouse' },
+  { kind: 'bonus', num: '03', id: 'differences' },
+  { kind: 'scene', num: '04', id: 'carenderia' },
+  { kind: 'scene', num: '05', id: 'dockyard' },
+  { kind: 'bonus', num: '06', id: 'reconstruction' },
+  { kind: 'scene', num: '07', id: 'brokerage' },
+  { kind: 'scene', num: '08', id: 'berth' },
+  { kind: 'bonus', num: '09', id: 'timeAttack' },
+]
+
+type ProfileTab = 'quiapo' | 'binondo' | 'intramuros' | 'tondo' | 'syndicate' | 'archive'
 
 export function ProfileView({
   file,
   case2 = null,
   case3 = null,
+  case4 = null,
+  initialTab = 'quiapo',
   persistent,
   onOpenAccount,
   onLaunchReplay,
@@ -100,17 +130,20 @@ export function ProfileView({
   file: FileState
   case2?: BinondoState | null
   case3?: IntramurosState | null
+  case4?: TondoState | null
+  initialTab?: ProfileTab
   persistent: boolean
   onOpenAccount?: () => void
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
 }) {
-  const [tab, setTab] = useState<ProfileTab>('quiapo')
+  const [tab, setTab] = useState<ProfileTab>(initialTab)
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
   const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
   const case3Mastery = case3 ? intramurosEarnedStars(case3) : 0
+  const case4Mastery = case4 ? tondoEarnedStars(case4) : 0
   const unspent = stars(file)
-  const careerStars = seasonMasteryStars(file, case2, case3)
+  const careerStars = seasonMasteryStars(file, case2, case3, case4)
   const rank = careerRankProgress(careerStars)
 
   return (
@@ -171,7 +204,7 @@ export function ProfileView({
         <span className="label">Season 01 career total</span>
         <span>
           {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02: {case2Mastery}
-          /45 · Case 03: {case3Mastery}/45)
+          /45 · Case 03: {case3Mastery}/45 · Case 04: {case4Mastery}/45)
         </span>
       </div>
 
@@ -181,6 +214,7 @@ export function ProfileView({
             ['quiapo', 'Case 01 · Quiapo'],
             ['binondo', 'Case 02 · Binondo'],
             ['intramuros', 'Case 03 · Intramuros'],
+            ['tondo', 'Case 04 · Tondo'],
             ['syndicate', 'Syndicate Web'],
             ['archive', 'Case Archive'],
           ] as const
@@ -405,10 +439,89 @@ export function ProfileView({
         </>
       )}
 
-      {tab === 'syndicate' && <SyndicateBoard file={file} case2={case2} case3={case3} />}
+      {tab === 'tondo' && (
+        <>
+          <section className="commendations" aria-label="Case 04 mastery commendations">
+            <div className="label">
+              Case 04 · Tondo commendations ({case4Mastery} / {tondoMaxMasteryStars} ★)
+            </div>
+            <div className="commend-grid">
+              {tondoCommendations.map((c) => {
+                const unlocked = case4Mastery >= c.stars
+                return (
+                  <article key={c.stars} className={'commend-card' + (unlocked ? ' unlocked' : '')}>
+                    <header className="row">
+                      <Award size={18} />
+                      <strong>{c.subtitle}</strong>
+                      {unlocked ? <Check size={16} /> : <Lock size={15} />}
+                    </header>
+                    <h4>{c.title}</h4>
+                    <p>{c.citation}</p>
+                    {!unlocked && (
+                      <small className="fine">
+                        {c.stars - case4Mastery} more mastery{' '}
+                        {c.stars - case4Mastery === 1 ? 'star' : 'stars'} needed
+                      </small>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="stage-scores" aria-label="Case 04 best scores across nine stages">
+            <div className="label">Case 04 · Nine-stage record</div>
+            <ul className="score-list">
+              {tondoNineStages.map((entry) => {
+                const title =
+                  entry.kind === 'scene'
+                    ? tondoSceneNames[entry.id]
+                    : tondoBonusMeta[entry.id].title
+                const total = !case4
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? tondoScoreFor(case4, entry.id)
+                    : tondoBonusScoreFor(case4, entry.id)
+                const best = !case4
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? (case4.sceneBest[entry.id] ?? 0)
+                    : (case4.bonusBest?.[entry.id] ?? 0)
+                const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
+                return (
+                  <li key={entry.num}>
+                    <span className="score-num">{entry.num}</span>
+                    <span className="score-name">
+                      <strong>{title}</strong>
+                      <small>
+                        Best {best.toLocaleString('en-US')} · Total {total.toLocaleString('en-US')}
+                      </small>
+                    </span>
+                    <span className="mini-stars" aria-label={earned + ' of 5 stars'}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} size={13} className={earned >= n ? 'lit' : ''} />
+                      ))}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {tab === 'syndicate' && (
+        <SyndicateBoard file={file} case2={case2} case3={case3} case4={case4} />
+      )}
 
       {tab === 'archive' && (
-        <CaseArchive file={file} case2={case2} case3={case3} onLaunchReplay={onLaunchReplay} />
+        <CaseArchive
+          file={file}
+          case2={case2}
+          case3={case3}
+          case4={case4}
+          onLaunchReplay={onLaunchReplay}
+        />
       )}
 
       {onOpenAccount && (

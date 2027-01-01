@@ -17,6 +17,14 @@ import {
   type IntramurosState,
 } from './case/intramuros'
 import {
+  tondoPhotos,
+  tondoSceneNames,
+  tondoScenes,
+  tondoScoreFor,
+  type TondoScene,
+  type TondoState,
+} from './case/tondo'
+import {
   challengeIds,
   challengeKey,
   challengeMeta,
@@ -27,12 +35,12 @@ import { scoreFor, type FileState } from './case/investigation'
 import type { CaseId } from './case/season'
 import { photos, sceneNames, scenes, type Scene } from './case/terminal'
 
-type ArchiveFilter = 'all' | 'quiapo' | 'binondo' | 'intramuros'
+type ArchiveFilter = 'all' | 'quiapo' | 'binondo' | 'intramuros' | 'tondo'
 
 type SceneEntry = {
   caseId: CaseId
   caseLabel: string
-  scene: Scene | BinondoScene | IntramurosScene
+  scene: Scene | BinondoScene | IntramurosScene | TondoScene
   name: string
   photo: string
   cleared: boolean
@@ -42,11 +50,13 @@ export function CaseArchive({
   file,
   case2,
   case3,
+  case4,
   onLaunchReplay,
 }: {
   file: FileState
   case2?: BinondoState | null
   case3?: IntramurosState | null
+  case4?: TondoState | null
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
 }) {
   const [filter, setFilter] = useState<ArchiveFilter>('all')
@@ -78,6 +88,14 @@ export function CaseArchive({
       photo: intramurosPhotos[scene],
       cleared: case3 ? intramurosScoreFor(case3, scene) > 0 : false,
     })),
+    ...tondoScenes.map((scene) => ({
+      caseId: 'tondo' as const,
+      caseLabel: 'Case 04 · Tondo',
+      scene,
+      name: tondoSceneNames[scene],
+      photo: tondoPhotos[scene],
+      cleared: case4 ? tondoScoreFor(case4, scene) > 0 : false,
+    })),
   ]
 
   const shown = filter === 'all' ? entries : entries.filter((e) => e.caseId === filter)
@@ -94,10 +112,11 @@ export function CaseArchive({
         <div className="filter-bar" role="group" aria-label="Filter archive by case">
           {(
             [
-              ['all', 'All (18)'],
+              ['all', 'All (24)'],
               ['quiapo', 'Case 01'],
               ['binondo', 'Case 02'],
               ['intramuros', 'Case 03'],
+              ['tondo', 'Case 04'],
             ] as const
           ).map(([id, label]) => (
             <button
