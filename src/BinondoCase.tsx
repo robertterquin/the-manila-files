@@ -80,6 +80,7 @@ import { BinondoLab } from './BinondoLab'
 import { BinondoTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
 import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
+import { AuditWorkbench } from './AuditWorkbench'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -194,6 +195,7 @@ export function BinondoCase({
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
+  const [auditLinked, setAuditLinked] = useState<Record<string, boolean>>({})
   const hub = () => write({ ...f, stage: 'hub' })
   const { milestone, dismissMilestone } = useMilestoneBanner(
     'binondo',
@@ -422,21 +424,105 @@ export function BinondoCase({
 
   if (f.stage === 'action' && f.action) {
     const a = binondoActions[f.action]
+    const findingBlock = (
+      <>
+        <LiaHintToggle
+          key={f.action}
+          plainGoal={binondoActionGuides[f.action].plainGoal}
+          hint={binondoActionGuides[f.action].hint}
+        />
+        <p>{a.question}</p>
+        {f.action === 'alleySync' ? (
+          <button
+            className="primary"
+            onClick={() => {
+              if (!binondoAligned(offset)) {
+                setWrong(true)
+                return
+              }
+              write(solveBinondoAction(f, 'minus6'))
+            }}
+          >
+            Verify clock alignment <ArrowRight size={16} />
+          </button>
+        ) : (
+          a.options.map(([id, label]) => (
+            <button
+              key={id}
+              className="choice row"
+              onClick={() => {
+                const next = solveBinondoAction(f, id)
+                setWrong(next === f)
+                if (next !== f) write(next)
+              }}
+            >
+              {label}
+              <ArrowRight size={16} />
+            </button>
+          ))
+        )}
+        <p className="fine" role={f.action === 'alleySync' ? undefined : 'status'} aria-live="polite">
+          {wrong ? a.feedback : 'Retries and reviews are free.'}
+        </p>
+      </>
+    )
+    const isTwoStep = f.action === 'audit' || f.action === 'books'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
           <div className="label">Case 02 / Evidence review</div>
           <h2>{a.title}</h2>
           {f.action === 'audit' && (
-            <>
-              <InvoiceAuditEvidence />
-              <VictorInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="audit"
+              step1Label="Compare J-184 invoices"
+              step2Label="Question Victor & answer"
+              linked={!!auditLinked.audit}
+              linkedSummary="One released brake set was billed twice under J-184 (Q-09 and B-14)."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <InvoiceAuditEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, audit: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <VictorInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
+          )}
+          {f.action === 'books' && (
+            <AuditWorkbench
+              key="books"
+              step1Label="Compare twin ledgers"
+              step2Label="Question staff & answer"
+              linked={!!auditLinked.books}
+              linkedSummary="₱9,600 verified delivery inflated to ₱28,000 fleet payout (₱18,400 skim)."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <TwinLedgerEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, books: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <AnnexInterviews
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'stub' && <TornStubEvidence tapControls={prefs.tapControls} />}
           {f.action === 'sally' && (
@@ -458,17 +544,6 @@ export function BinondoCase({
               />
             </>
           )}
-          {f.action === 'books' && (
-            <>
-              <TwinLedgerEvidence />
-              <AnnexInterviews
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
-          )}
           {f.action === 'alleySync' && (
             <>
               <BinondoCamera mode="alleySync" offset={offset} onOffset={setOffset} />
@@ -483,44 +558,7 @@ export function BinondoCase({
               )}
             </>
           )}
-          <LiaHintToggle
-            key={f.action}
-            plainGoal={binondoActionGuides[f.action].plainGoal}
-            hint={binondoActionGuides[f.action].hint}
-          />
-          <p>{a.question}</p>
-          {f.action === 'alleySync' ? (
-            <button
-              className="primary"
-              onClick={() => {
-                if (!binondoAligned(offset)) {
-                  setWrong(true)
-                  return
-                }
-                write(solveBinondoAction(f, 'minus6'))
-              }}
-            >
-              Verify clock alignment <ArrowRight size={16} />
-            </button>
-          ) : (
-            a.options.map(([id, label]) => (
-              <button
-                key={id}
-                className="choice row"
-                onClick={() => {
-                  const next = solveBinondoAction(f, id)
-                  setWrong(next === f)
-                  if (next !== f) write(next)
-                }}
-              >
-                {label}
-                <ArrowRight size={16} />
-              </button>
-            ))
-          )}
-          <p className="fine" role={f.action === 'alleySync' ? undefined : 'status'} aria-live="polite">
-            {wrong ? a.feedback : 'Retries and reviews are free.'}
-          </p>
+          {!isTwoStep && findingBlock}
           <button className="quiet" onClick={hub}>
             Return to case board
           </button>
