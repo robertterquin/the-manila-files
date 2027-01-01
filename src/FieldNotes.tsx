@@ -4,8 +4,30 @@ import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
 import { intramurosSolved, type IntramurosState } from './case/intramuros'
 import { tondoSolved, type TondoState } from './case/tondo'
+import { evidenceJournal, suspects } from './case/cast'
+import { binondoJournal, binondoSuspects } from './case/binondoCast'
+import { intramurosJournal, intramurosSuspects } from './case/intramurosCast'
+import { tondoJournal, tondoSuspects } from './case/tondoCast'
 import type { CaseId } from './case/season'
+import { loadSuspectTags, type SuspectTag } from './CaseBoardViews'
 import { sound } from './audio'
+
+type PocketClue = {
+  id: string
+  speaker: string
+  kind: 'observation' | 'inference' | 'record'
+  text: string
+}
+
+type PocketSuspect = {
+  id: string
+  name: string
+  role: string
+  photo: string
+  statement: string
+  evidenceLink: string
+  tag?: SuspectTag
+}
 
 const quickClues: Record<CaseId, readonly string[]> = {
   quiapo: [
@@ -122,7 +144,68 @@ export function FieldNotes({
             ]
           : []
 
-  const completedCount = milestones.filter(([, done]) => done).length
+  const tags = loadSuspectTags()
+  const pocketClues: PocketClue[] =
+    caseId === 'tondo' && case4
+      ? tondoJournal
+          .filter((e) => e.unlocked(case4))
+          .map(({ id, speaker, kind, text }) => ({ id, speaker, kind, text }))
+      : caseId === 'intramuros' && case3
+        ? intramurosJournal
+            .filter((e) => e.unlocked(case3))
+            .map(({ id, speaker, kind, text }) => ({ id, speaker, kind, text }))
+        : caseId === 'binondo' && case2
+          ? binondoJournal
+              .filter((e) => e.unlocked(case2))
+              .map(({ id, speaker, kind, text }) => ({ id, speaker, kind, text }))
+          : case1
+            ? evidenceJournal
+                .filter((e) => e.unlocked(case1))
+                .map(({ id, speaker, kind, text }) => ({ id, speaker, kind, text }))
+            : []
+
+  const pocketSuspects: PocketSuspect[] =
+    caseId === 'tondo' && case4
+      ? tondoSuspects.map((s) => ({
+          id: s.id,
+          name: s.name,
+          role: s.role,
+          photo: s.photo,
+          statement: s.statement(case4),
+          evidenceLink: s.evidenceLink(case4),
+          tag: tags['c4-' + s.id],
+        }))
+      : caseId === 'intramuros' && case3
+        ? intramurosSuspects.map((s) => ({
+            id: s.id,
+            name: s.name,
+            role: s.role,
+            photo: s.photo,
+            statement: s.statement(case3),
+            evidenceLink: s.evidenceLink(case3),
+            tag: tags['c3-' + s.id],
+          }))
+        : caseId === 'binondo' && case2
+          ? binondoSuspects.map((s) => ({
+              id: s.id,
+              name: s.name,
+              role: s.role,
+              photo: s.photo,
+              statement: s.statement(case2),
+              evidenceLink: s.evidenceLink(case2),
+              tag: tags['c2-' + s.id],
+            }))
+          : case1
+            ? suspects.map((s) => ({
+                id: s.id,
+                name: s.name,
+                role: s.role,
+                photo: s.photo,
+                statement: s.statement(case1),
+                evidenceLink: s.evidenceLink(case1),
+                tag: tags[s.id],
+              }))
+            : []
 
   return (
     <div className="notes-sheet">
@@ -151,9 +234,7 @@ export function FieldNotes({
           >
             <BookOpen size={14} />
             <span>Clues &amp; Suspects</span>
-            <small className="pocketbook-pill">
-              {completedCount}/{milestones.length}
-            </small>
+            <small className="pocketbook-pill">{pocketClues.length}</small>
           </button>
         </div>
         <p className="pocketbook-hint">
@@ -232,9 +313,68 @@ export function FieldNotes({
           aria-labelledby="pb-tab-reference"
           className="pocketbook-pane"
         >
-          <p className="pocketbook-empty">
-            {completedCount} of {milestones.length} case leads verified so far.
-          </p>
+          <section className="pocketbook-section" aria-label="Verified clues">
+            <div className="pocketbook-section-head">
+              <span className="label">Verified clues</span>
+              <span className="pocketbook-count">{pocketClues.length} logged</span>
+            </div>
+            {pocketClues.length === 0 ? (
+              <p className="pocketbook-empty">
+                No clues verified yet. Search scenes and examine evidence to fill this pocketbook.
+              </p>
+            ) : (
+              <ul className="pocketbook-clues">
+                {pocketClues.map((entry) => (
+                  <li key={entry.id} className="pocketbook-clue">
+                    <div className="pocketbook-clue-head">
+                      <strong>{entry.speaker}</strong>
+                      <span className={'pocketbook-kind kind-' + entry.kind}>{entry.kind}</span>
+                    </div>
+                    <p>{entry.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {pocketSuspects.length > 0 && (
+            <section className="pocketbook-section" aria-label="Suspect dossier">
+              <div className="pocketbook-section-head">
+                <span className="label">Suspects in this case</span>
+                <span className="pocketbook-count">{pocketSuspects.length} profiles</span>
+              </div>
+              <div className="pocketbook-suspects">
+                {pocketSuspects.map((s) => (
+                  <article key={s.id} className="pocketbook-suspect">
+                    <div className="pocketbook-suspect-top">
+                      <img src={s.photo} alt={s.name} loading="lazy" />
+                      <div className="pocketbook-suspect-id">
+                        <strong>{s.name}</strong>
+                        <span>{s.role}</span>
+                      </div>
+                      {s.tag && (
+                        <span className={'suspect-stamp stamp-' + s.tag}>
+                          {s.tag === 'prime'
+                            ? 'PRIME'
+                            : s.tag === 'watch'
+                              ? 'WATCH'
+                              : 'CLEARED'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="pocketbook-suspect-notes">
+                      <span>
+                        <b>Statement:</b> {s.statement}
+                      </span>
+                      <span>
+                        <b>Evidence:</b> {s.evidenceLink}
+                      </span>
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>
