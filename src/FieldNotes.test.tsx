@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
+import { startIntramuros, type IntramurosState } from './case/intramuros'
 import { start, type FileState } from './case/investigation'
 import { FieldNotes } from './FieldNotes'
 
@@ -86,6 +87,28 @@ describe('FieldNotes', () => {
     expect(host.querySelectorAll('.notes-milestones li.done')).toHaveLength(2)
     expect(host.querySelector<HTMLTextAreaElement>('textarea.notes-pad')?.value).toBe(
       '• Check Marco key #3',
+    )
+  })
+
+  test('renders Case 03 Intramuros checklist and persists Intramuros quick clues', async () => {
+    const case3: IntramurosState = {
+      ...startIntramuros('Santos', dummyQueue),
+      solved: ['seal', 'vaultSync'],
+    }
+
+    await act(async () => {
+      root.render(<FieldNotes caseId="intramuros" case1={null} case2={null} case3={case3} />)
+    })
+
+    expect(host.textContent).toContain('Case 03 · Intramuros checklist')
+    expect(host.querySelectorAll('.notes-milestones li.done')).toHaveLength(2)
+
+    const chips = Array.from(host.querySelectorAll<HTMLButtonElement>('.notes-quick .present-chip'))
+    await act(async () => {
+      chips[0].click()
+    })
+    expect(store.get('manila-field-notes-intramuros')).toBe(
+      '• Franchise F-412 · Unauthorized die #09',
     )
   })
 })

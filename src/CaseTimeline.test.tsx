@@ -3,8 +3,9 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
+import { startIntramuros, type IntramurosState } from './case/intramuros'
 import { start, type FileState } from './case/investigation'
-import { BinondoTimeline, QuiapoTimeline } from './CaseTimeline'
+import { BinondoTimeline, IntramurosTimeline, QuiapoTimeline } from './CaseTimeline'
 
 const dummyQueue = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
 
@@ -113,5 +114,37 @@ describe('CaseTimeline', () => {
       host.querySelector<HTMLButtonElement>('.timeline-jump')!.click()
     })
     expect(onOpenAction).toHaveBeenCalledWith('alleySync')
+  })
+
+  test('IntramurosTimeline tracks verification count and jumps to synced vault CCTV', async () => {
+    const onOpenAction = vi.fn()
+    const fresh = startIntramuros('Cruz', dummyQueue)
+
+    await act(async () => {
+      root.render(<IntramurosTimeline file={fresh} onOpenAction={onOpenAction} />)
+    })
+    expect(host.querySelector('.timeline-progress')?.textContent).toBe('0 / 5 verified')
+
+    const solved: IntramurosState = {
+      ...fresh,
+      paid: ['rosa', 'strip', 'courtyardCam', 'vaultSync'],
+      solved: ['rosa', 'strip', 'courtyardCam', 'vaultSync'],
+    }
+    await act(async () => {
+      root.render(<IntramurosTimeline file={solved} onOpenAction={onOpenAction} />)
+    })
+    expect(host.querySelector('.timeline-progress')?.textContent).toBe('5 / 5 verified')
+
+    const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    await act(async () => {
+      tabs[3].click()
+    })
+    expect(host.querySelector('.timeline-detail')?.textContent).toContain(
+      '1:38 AM · Keycard V-02 entry',
+    )
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.timeline-jump')!.click()
+    })
+    expect(onOpenAction).toHaveBeenCalledWith('vaultSync')
   })
 })
