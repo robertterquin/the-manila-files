@@ -61,6 +61,7 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
   await press('Open case 01')
   await press('Search the terminal')
   await search(true)
+  await press(/Open full case board/)
 
   // Field tip stays dismissed on subsequent scenes.
   await card('Driver’s cab').getByRole('button', { name: 'Search scene', exact: true }).click()

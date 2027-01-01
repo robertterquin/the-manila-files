@@ -39,7 +39,7 @@ test('Phase 15: Home 3-step guide, Start Here cue, one-click Next Lead flow, Ask
   await clearNine()
 
   await expect(page.locator('.story-strip')).toBeVisible()
-  await expect(page.locator('.next-lead-hero')).toBeVisible()
+  await expect(page.locator('.story-focus-card')).toBeVisible()
   await press('Continue: Check dispatch log')
 
   // Test Ask Det. Lia hint on Dispatch Log screen.
@@ -50,11 +50,11 @@ test('Phase 15: Home 3-step guide, Start Here cue, one-click Next Lead flow, Ask
   await press('Compare with the log')
   await press('Continue investigation')
 
-  // Next Lead Hero now automatically points to searching Nestor's cab!
+  // Story Focus card now automatically points to searching Nestor's cab!
   await press('Continue: Search driver’s cab')
   await clearNine()
 
-  // Next Lead Hero now points directly to matching the pink receipt!
+  // Story Focus card now points directly to matching the pink receipt!
   await press('Continue: Check pink receipt')
   await press('Stuck? Ask Det. Lia for a hint')
   await expect(page.locator('.lia-hint-card')).toContainText('013764')
@@ -63,6 +63,6 @@ test('Phase 15: Home 3-step guide, Start Here cue, one-click Next Lead flow, Ask
 
   // Chapter 1 is now marked done on StoryProgressStrip and Chapter 2 becomes active!
   await expect(page.locator('.story-step.is-done')).toHaveCount(1)
-  await expect(page.locator('.next-lead-cta')).toHaveText(/Continue: Search pares stall/)
+  await expect(page.locator('.story-focus-cta')).toHaveText(/Continue: Search pares stall/)
   expect(errors).toEqual([])
 })

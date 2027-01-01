@@ -35,6 +35,7 @@ test('complete every chapter, review evidence without a second payment, and subm
   await expect(page.getByRole('switch', { name: /Reduced gore/ })).toBeVisible()
   await press('Search the terminal')
   await search()
+  await press(/Open full case board/)
   await expect(card('Pares counter').getByRole('button', { name: 'Locked' })).toBeDisabled()
   await location('Driver’s cab')
   await press(/Match the receipt/)

@@ -50,10 +50,13 @@ import {
   quiapoStorySteps,
 } from './case/guided'
 import {
+  FullBoardBar,
   GuidedFindings,
   LiaHintToggle,
   NextLeadHero,
+  StoryFocusCard,
   StoryProgressStrip,
+  useBoardMode,
 } from './GuidedBoard'
 import { mastery } from './case/search'
 import { photos, sceneNames, scenes } from './case/terminal'
@@ -146,6 +149,7 @@ export function InvestigationDesk({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const [tab, setTab] = useState<HubTab>('scenes')
+  const [boardMode, setBoardMode] = useBoardMode()
   const hub = () => write({ ...f, stage: 'hub' })
 
   if (f.stage === 'action' && f.action) {
@@ -452,45 +456,61 @@ export function InvestigationDesk({
             </div>
             <h2>Investigation board</h2>
           </div>
-          <nav className="case-tabs" role="tablist" aria-label="Case file sections">
-            {(
-              [
-                ['scenes', 'Case file', FolderOpen],
-                ['evidence', 'Evidence', FileText],
-                ['lab', 'Lab', FlaskConical],
-                ['suspects', 'Suspects', Users],
-              ] as const
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                className={'case-tab' + (tab === id ? ' active' : '')}
-                onClick={() => {
-                  setTab(id)
-                  if (id === 'lab' && labUnlocked && !f.labReviewed) write(markLabReviewed(f))
-                }}
-              >
-                <Icon size={16} />
-                <span>{label}</span>
-                {id === 'lab' && labUnlocked && !f.labReviewed && <i className="tab-dot" />}
-              </button>
-            ))}
-          </nav>
+          {boardMode === 'full' && (
+            <nav className="case-tabs" role="tablist" aria-label="Case file sections">
+              {(
+                [
+                  ['scenes', 'Case file', FolderOpen],
+                  ['evidence', 'Evidence', FileText],
+                  ['lab', 'Lab', FlaskConical],
+                  ['suspects', 'Suspects', Users],
+                ] as const
+              ).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  className={'case-tab' + (tab === id ? ' active' : '')}
+                  onClick={() => {
+                    setTab(id)
+                    if (id === 'lab' && labUnlocked && !f.labReviewed) write(markLabReviewed(f))
+                  }}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                  {id === 'lab' && labUnlocked && !f.labReviewed && <i className="tab-dot" />}
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
 
-        {tab === 'scenes' && (
-          <div key="scenes" className="tab-panel">
+        {boardMode === 'story' ? (
+          <div key="story" className="tab-panel">
             <StoryProgressStrip steps={quiapoStorySteps(f)} />
-            <NextLeadHero
+            <StoryFocusCard
               lead={{
-                badge: nextLead.badge,
-                summary: nextLead.summary,
-                cta: nextLead.cta,
+                ...nextLead,
                 onAction: runNextLead,
               }}
+              onOpenFullBoard={() => setBoardMode('full')}
             />
+          </div>
+        ) : (
+          <>
+            <FullBoardBar onReturnStory={() => setBoardMode('story')} />
+            {tab === 'scenes' && (
+              <div key="scenes" className="tab-panel">
+                <StoryProgressStrip steps={quiapoStorySteps(f)} />
+                <NextLeadHero
+                  lead={{
+                    badge: nextLead.badge,
+                    summary: nextLead.summary,
+                    cta: nextLead.cta,
+                    onAction: runNextLead,
+                  }}
+                />
             <div className="chapter-grid">
               {scenes.map((scene, i) => {
                 const locked = !available(f, scene),
@@ -673,6 +693,8 @@ export function InvestigationDesk({
           <div key="suspects" className="tab-panel">
             <SuspectsBoardView file={f} />
           </div>
+        )}
+          </>
         )}
       </div>
     </article>

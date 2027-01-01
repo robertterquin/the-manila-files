@@ -98,6 +98,8 @@ test('Phase 16 layout: zero overflow, aligned District/Suspect/Profile baselines
   await page.goto('/')
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'Investigation board' })).toBeVisible()
+  await expect(page.locator('.story-focus-card')).toBeVisible()
+  await page.getByRole('button', { name: /Open full case board/ }).click()
 
   // Locked bonus cards remain compact (do not stretch to match unlocked 300px+ cards).
   const bonusHeights = await page.evaluate(() => {

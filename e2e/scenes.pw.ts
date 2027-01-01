@@ -82,6 +82,7 @@ test('pointer and touch taps accurately locate targets across scenes 2 through 6
       .press('Enter')
   }
   await press('Investigation board')
+  await press(/Open full case board/)
 
   // Scene 2: Driver's cab (including zoom-in hit accuracy).
   await openLocation('cab', true)
