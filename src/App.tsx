@@ -11,7 +11,6 @@ import {
   FileSearch,
   FolderOpen,
   Keyboard,
-  Lock,
   MapPin,
   Maximize,
   Minimize,
@@ -38,6 +37,7 @@ import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
 import { ShortcutSheet } from './ShortcutSheet'
+import { DistrictMap } from './DistrictMap'
 import { abandonSearch, start, useCase, stars, visit } from './case/investigation'
 import {
   abandonBinondoSearch,
@@ -69,7 +69,7 @@ import {
   saveCloudSession,
   type CloudSession,
 } from './case/cloud'
-import { detectivePortraits, districts, portraitIds, type PortraitId } from './case/cast'
+import { detectivePortraits, portraitIds, type PortraitId } from './case/cast'
 import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from './audio'
 
 type Panel =
@@ -889,70 +889,8 @@ export function App() {
         </Sheet>
       )}
       {panel === 'files' && (
-        <Sheet title="Manila districts &amp; cases" close={dismiss}>
-          <div className="district-list" aria-label="Manila city map">
-            {districts.map((d) =>
-              d.status === 'active' ? (
-                <button
-                  key={d.id}
-                  className="folder"
-                  onClick={() => openCase(d.id as CaseId)}
-                >
-                  <img
-                    src={
-                      d.id === 'intramuros'
-                        ? './art/records.webp'
-                        : d.id === 'binondo'
-                          ? './art/storefront.webp'
-                          : './art/terminal.webp'
-                    }
-                    alt=""
-                  />
-                  <span>
-                    <small>{d.caseCode}</small>
-                    <strong>
-                      {d.id === 'intramuros'
-                        ? 'Intramuros · Selyo ng Lungsod'
-                        : d.id === 'binondo'
-                          ? 'Binondo · Kambal na Tala'
-                          : 'Quiapo · Huling Biyahe'}
-                    </strong>
-                    <em>
-                      {d.id === 'intramuros'
-                        ? case3?.closed || case3?.stage === 'ending'
-                          ? 'Case closed'
-                          : case3
-                            ? 'In progress'
-                            : 'Open case 03'
-                        : d.id === 'binondo'
-                          ? case2?.closed || case2?.stage === 'ending'
-                            ? 'Case closed'
-                            : case2
-                              ? 'In progress'
-                              : 'Open case 02'
-                          : file?.closed || file?.stage === 'ending'
-                            ? 'Case closed'
-                            : file?.stage === 'report'
-                              ? 'Interview complete'
-                              : file
-                                ? 'In progress'
-                                : 'Open case'}
-                    </em>
-                  </span>
-                  <ChevronRight />
-                </button>
-              ) : (
-                <div key={d.id} className="district-locked" aria-disabled="true">
-                  <div>
-                    <small className="label">{d.caseCode}</small>
-                    <strong>{d.name}</strong>
-                    <p>{d.summary}</p>
-                  </div>
-                  <Lock size={16} />
-                </div>
-              ),
-            )}
-          </div>
+        <Sheet title="Manila districts &amp; cases" wide close={dismiss}>
+          <DistrictMap file={file} case2={case2} case3={case3} onOpenCase={openCase} />
           {(file || case2 || case3) && (
             <button className="quiet" onClick={() => setPanel('reset')}>
               <RotateCcw /> Restart investigation
