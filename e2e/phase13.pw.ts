@@ -50,6 +50,7 @@ test('Phase 13: Daily Manila Dispatch, interactive District Map, Syndicate Web, 
   await clearNine()
   await expect(page.getByRole('heading', { name: 'Scene searched' })).toBeVisible()
   await press('Investigation board')
+  await press(/Open full case board/)
 
   // Enter Back printshop, open Pause, test Case 03 Leave to case board (abandon-search guard).
   await page
