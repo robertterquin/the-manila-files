@@ -568,6 +568,16 @@ export function BinondoSearch({
             <Minus />
           </button>
           <button
+            type="button"
+            className={'zoom-readout' + (zoom > 1 ? ' is-zoomed' : '')}
+            disabled={!ready}
+            aria-label={zoom > 1 ? 'Reset zoom to 1x' : 'Quick zoom to 2x'}
+            title={zoom > 1 ? 'Reset zoom to 1.0×' : 'Quick zoom to 2.0×'}
+            onClick={() => resize(zoom > 1 ? 1 : 2)}
+          >
+            {zoom.toFixed(1)}×
+          </button>
+          <button
             disabled={!ready || zoom >= 3}
             aria-label="Zoom in"
             onClick={() => resize(zoom + 0.5)}

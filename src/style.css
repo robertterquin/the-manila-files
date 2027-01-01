@@ -864,6 +864,19 @@ blockquote em {
   width: 44px;
   height: 44px;
   background: #091115ca;
+  backdrop-filter: blur(8px);
+}
+.zoom button.zoom-readout {
+  width: auto;
+  min-width: 48px;
+  padding: 0 9px;
+  font: 700 12px var(--mono);
+  color: #dce4e8;
+}
+.zoom button.zoom-readout.is-zoomed {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #141c20e0;
 }
 .pan {
   display: flex;
@@ -892,12 +905,24 @@ blockquote em {
   align-items: center;
   gap: 15px;
   background: #091115f5;
-  border: 1px solid #ffffff40;
-  border-radius: 5px;
-  box-shadow: 0 6px 30px #0008;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffcb3866;
+  border-radius: 6px;
+  box-shadow: 0 10px 32px #000a;
   padding: 8px 18px 8px 8px;
   pointer-events: none;
   white-space: nowrap;
+  animation: detail-pop 0.2s var(--ease-out) both;
+}
+@keyframes detail-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 .detail svg {
   height: 78px;
@@ -2745,8 +2770,19 @@ blockquote em {
   background: #ffcb3830;
   border: 2px solid var(--gold);
   color: var(--gold);
-  box-shadow: 0 0 12px #000a;
+  box-shadow: 0 0 14px #ffcb3866;
   pointer-events: none;
+  animation: diff-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes diff-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 .diff-chips {
   display: grid;
@@ -2815,8 +2851,9 @@ blockquote em {
 }
 .recon-slot.placed {
   border-style: solid;
-  border-color: #ffffff20;
+  border-color: #ffcb3855;
   opacity: 1;
+  animation: tile-snap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .recon-slot.hinted,
 .recon-piece.hinted {
@@ -2826,10 +2863,27 @@ blockquote em {
 .recon-piece {
   border-style: solid;
   border-color: #ffffff35;
+  transition:
+    transform 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+.recon-piece:hover {
+  transform: translateY(-2px);
+  border-color: #ffcb3888;
 }
 .recon-piece.selected {
   border: 2px solid var(--gold);
-  box-shadow: 0 0 0 2px #ffcb3840;
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 20px #0008, 0 0 0 2px #ffcb3855;
+}
+@keyframes tile-snap {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 .tile-crop {
   position: relative;
