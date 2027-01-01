@@ -16,7 +16,7 @@ import {
 import { sound } from './audio'
 import { SceneAtmosphere } from './SceneAtmosphere'
 import { PanControls } from './PanControls'
-import { useFieldTip } from './useFieldTip'
+import { useFieldTip, usePreviewCue } from './useFieldTip'
 import { useSearchViewport } from './useSearchViewport'
 
 const keyEvidenceIds = new Set<Target>([
@@ -82,6 +82,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [shaking, setShaking] = useState(false)
   const [clueToast, setClueToast] = useState<string | null>(null)
   const { tipDismissed, dismissTip } = useFieldTip()
+  const { previewSeen, markPreviewSeen } = usePreviewCue()
   const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
     useSearchViewport({
       viewport,
@@ -464,6 +465,11 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             }}
           />
         </div>
+        {ready && !paused && !locked && !label && !previewSeen && r.found.length < 2 && (
+          <div className="tray-preview-cue" aria-hidden="true">
+            Tip: Tap any item name below for a free close-up photo
+          </div>
+        )}
         <span className="count">
           <ScanSearch />
           {r.found.length} / {r.found.length + r.queue.length}
@@ -472,9 +478,18 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           {active.map((id) => (
             <button
               key={id}
-              onPointerDown={() => setLabel(id)}
-              onFocus={() => setLabel(id)}
-              onClick={() => setLabel(id)}
+              onPointerDown={() => {
+                setLabel(id)
+                markPreviewSeen()
+              }}
+              onFocus={() => {
+                setLabel(id)
+                markPreviewSeen()
+              }}
+              onClick={() => {
+                setLabel(id)
+                markPreviewSeen()
+              }}
               onBlur={() => setLabel(null)}
             >
               {targets[id][prefs.local ? 1 : 0]}
@@ -482,11 +497,18 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           ))}
         </div>
         <button
-          className="hint"
+          className={'hint' + (!r.hints ? ' is-recharging' : '')}
           disabled={!ready || !r.hints || !!hinted || locked}
           onClick={reveal}
           aria-label={'Hint, ' + r.hints + ' remaining'}
         >
+          {!r.hints && (
+            <span
+              className="hint-recharge"
+              aria-hidden="true"
+              style={{ width: `${((r.elapsed % 30000) / 30000) * 100}%` }}
+            />
+          )}
           <Lightbulb />
           <span>{r.hints ? 'Hint' : 30 - (seconds % 30) + 's'}</span>
           <sup>{r.hints}</sup>

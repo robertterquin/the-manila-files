@@ -192,3 +192,56 @@
   }
 }
 
+/* Phase 18: One-time free photo-preview micro-cue and Hint cooldown recharge sweep. */
+.tray-preview-cue {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid #ffcb3866;
+  background: #0c1419eb;
+  color: #f6f4eb;
+  font: 600 12px/1.3 var(--font);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px #0009;
+  pointer-events: none;
+  z-index: 3;
+}
+.hint {
+  position: relative;
+  overflow: hidden;
+}
+.hint > svg,
+.hint > span:not(.hint-recharge),
+.hint > sup {
+  position: relative;
+  z-index: 1;
+}
+.hint.is-recharging {
+  background: #17232c;
+  color: #d6e0e5;
+  border: 1px solid #ffcb3850;
+  opacity: 1;
+}
+.hint-recharge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #ffcb3830 0%, #ffcb3859 100%);
+  pointer-events: none;
+  transition: width 0.14s linear;
+}
+.still .hint-recharge {
+  transition: none;
+}
+@media (max-height: 460px) {
+  .tray-preview-cue {
+    display: none;
+  }
+}
+
