@@ -39,6 +39,7 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
   await expect(page.getByRole('heading', { name: 'Last Pier' })).toBeVisible()
   await press('Search Pier 14 gatehouse')
   await search()
+  await press(/Open full case board/)
 
   // Chapter 1: Customs Bay 7 + Torn seal tag C-414 alignment + Mang Cardo & Waybill W-714 audit.
   await location('Customs Bay 7')
