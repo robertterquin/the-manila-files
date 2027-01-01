@@ -209,3 +209,200 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* Phase 18: 2-tab Case Pocketbook (Scratchpad + Live Clues & Suspects). */
+.pocketbook-bar {
+  display: grid;
+  gap: 8px;
+}
+.pocketbook-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #080f15;
+}
+.pocketbook-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b4c0c7;
+  font: 700 13px/1.2 var(--font);
+  cursor: pointer;
+  transition:
+    background 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out);
+}
+.pocketbook-tab:hover {
+  color: var(--ink);
+  background: #ffffff0c;
+}
+.pocketbook-tab.active {
+  border-color: #ffcb3880;
+  background: #ffcb381f;
+  color: var(--gold);
+}
+.pocketbook-pill {
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: #ffffff14;
+  color: inherit;
+  font: 700 11px/1.1 var(--mono);
+}
+.pocketbook-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.pocketbook-pane {
+  display: grid;
+  gap: 16px;
+}
+.pocketbook-section {
+  display: grid;
+  gap: 10px;
+}
+.pocketbook-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pocketbook-count {
+  font: 700 11px/1.2 var(--mono);
+  color: var(--muted);
+}
+.pocketbook-clues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pocketbook-clue {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #0b1319;
+}
+.pocketbook-clue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pocketbook-clue-head strong {
+  font-size: 13px;
+  color: #f6f4eb;
+}
+.pocketbook-kind {
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #ffffff22;
+  background: #13202a;
+  color: #d1dce2;
+  font: 700 10px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pocketbook-kind.kind-record {
+  border-color: #6ab7ff55;
+  color: #9dd0ff;
+}
+.pocketbook-kind.kind-inference {
+  border-color: #ffcb3866;
+  color: var(--gold);
+}
+.pocketbook-clue p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #cbd5db;
+}
+.pocketbook-suspects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pocketbook-suspect {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #0b1319;
+  align-content: start;
+}
+.pocketbook-suspect-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pocketbook-suspect-top img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ffffff2e;
+  flex-shrink: 0;
+}
+.pocketbook-suspect-id {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.pocketbook-suspect-id strong {
+  font-size: 13.5px;
+  color: #f6f4eb;
+  line-height: 1.2;
+}
+.pocketbook-suspect-id span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pocketbook-suspect-notes {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5db;
+}
+.pocketbook-suspect-notes b {
+  color: #f0eee4;
+  font-weight: 700;
+}
+.pocketbook-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px dashed #ffffff28;
+  background: #0a1117;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .pocketbook-suspects {
+    grid-template-columns: 1fr;
+  }
+  .pocketbook-tab {
+    font-size: 12px;
+    padding: 8px 6px;
+    gap: 5px;
+  }
+}

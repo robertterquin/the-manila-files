@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Plus, Trash2 } from 'lucide-react'
+import { BookOpen, Check, NotebookPen, Plus, Trash2 } from 'lucide-react'
 import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
 import { intramurosSolved, type IntramurosState } from './case/intramuros'
@@ -54,6 +54,8 @@ function saveNote(caseId: CaseId, value: string) {
   }
 }
 
+type PocketbookTab = 'scratchpad' | 'reference'
+
 export function FieldNotes({
   caseId,
   case1,
@@ -67,6 +69,7 @@ export function FieldNotes({
   case3?: IntramurosState | null
   case4?: TondoState | null
 }) {
+  const [tab, setTab] = useState<PocketbookTab>('scratchpad')
   const [text, setText] = useState(() => loadNote(caseId))
 
   const update = (next: string) => {
@@ -119,64 +122,121 @@ export function FieldNotes({
             ]
           : []
 
+  const completedCount = milestones.filter(([, done]) => done).length
+
   return (
     <div className="notes-sheet">
-      <div className="notes-milestones">
-        <div className="label">
-          {caseId === 'tondo'
-            ? 'Case 04 · Tondo checklist'
-            : caseId === 'intramuros'
-              ? 'Case 03 · Intramuros checklist'
-              : caseId === 'binondo'
-                ? 'Case 02 · Binondo checklist'
-                : 'Case 01 · Quiapo checklist'}
+      <div className="pocketbook-bar">
+        <div className="pocketbook-tabs" role="tablist" aria-label="Case pocketbook sections">
+          <button
+            type="button"
+            role="tab"
+            id="pb-tab-scratchpad"
+            aria-selected={tab === 'scratchpad'}
+            aria-controls="pb-panel-scratchpad"
+            className={'pocketbook-tab' + (tab === 'scratchpad' ? ' active' : '')}
+            onClick={() => setTab('scratchpad')}
+          >
+            <NotebookPen size={14} />
+            <span>Scratchpad</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="pb-tab-reference"
+            aria-selected={tab === 'reference'}
+            aria-controls="pb-panel-reference"
+            className={'pocketbook-tab' + (tab === 'reference' ? ' active' : '')}
+            onClick={() => setTab('reference')}
+          >
+            <BookOpen size={14} />
+            <span>Clues &amp; Suspects</span>
+            <small className="pocketbook-pill">
+              {completedCount}/{milestones.length}
+            </small>
+          </button>
         </div>
-        <ul>
-          {milestones.map(([label, done]) => (
-            <li key={label} className={done ? 'done' : undefined}>
-              <span className="note-box">{done && <Check size={12} />}</span>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
+        <p className="pocketbook-hint">
+          Check your notes, verified clues, and suspects anytime without leaving this screen.
+        </p>
       </div>
-      <div className="notes-quick">
-        <div className="label">Tap to jot a quick clue</div>
-        <div className="present-chips">
-          {quickClues[caseId].map((clue) => (
-            <button
-              key={clue}
-              type="button"
-              className="present-chip"
-              onClick={() => appendClue(clue)}
-            >
-              <Plus size={12} /> {clue}
-            </button>
-          ))}
+
+      {tab === 'scratchpad' ? (
+        <div
+          id="pb-panel-scratchpad"
+          role="tabpanel"
+          aria-labelledby="pb-tab-scratchpad"
+          className="pocketbook-pane"
+        >
+          <div className="notes-milestones">
+            <div className="label">
+              {caseId === 'tondo'
+                ? 'Case 04 · Tondo checklist'
+                : caseId === 'intramuros'
+                  ? 'Case 03 · Intramuros checklist'
+                  : caseId === 'binondo'
+                    ? 'Case 02 · Binondo checklist'
+                    : 'Case 01 · Quiapo checklist'}
+            </div>
+            <ul>
+              {milestones.map(([label, done]) => (
+                <li key={label} className={done ? 'done' : undefined}>
+                  <span className="note-box">{done && <Check size={12} />}</span>
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="notes-quick">
+            <div className="label">Tap to jot a quick clue</div>
+            <div className="present-chips">
+              {quickClues[caseId].map((clue) => (
+                <button
+                  key={clue}
+                  type="button"
+                  className="present-chip"
+                  onClick={() => appendClue(clue)}
+                >
+                  <Plus size={12} /> {clue}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="notes-pad-label">
+            <span className="row">
+              <span className="label">Personal detective notes</span>
+              {text && (
+                <button
+                  type="button"
+                  className="notes-clear"
+                  onClick={() => update('')}
+                  aria-label="Clear personal notes"
+                >
+                  <Trash2 size={13} /> Clear
+                </button>
+              )}
+            </span>
+            <textarea
+              className="notes-pad"
+              rows={5}
+              placeholder="Jot timelines, contradictions, or suspect motives here — saved locally on this device…"
+              value={text}
+              onChange={(e) => update(e.target.value)}
+            />
+          </label>
         </div>
-      </div>
-      <label className="notes-pad-label">
-        <span className="row">
-          <span className="label">Personal detective notes</span>
-          {text && (
-            <button
-              type="button"
-              className="notes-clear"
-              onClick={() => update('')}
-              aria-label="Clear personal notes"
-            >
-              <Trash2 size={13} /> Clear
-            </button>
-          )}
-        </span>
-        <textarea
-          className="notes-pad"
-          rows={5}
-          placeholder="Jot timelines, contradictions, or suspect motives here — saved locally on this device…"
-          value={text}
-          onChange={(e) => update(e.target.value)}
-        />
-      </label>
+      ) : (
+        <div
+          id="pb-panel-reference"
+          role="tabpanel"
+          aria-labelledby="pb-tab-reference"
+          className="pocketbook-pane"
+        >
+          <p className="pocketbook-empty">
+            {completedCount} of {milestones.length} case leads verified so far.
+          </p>
+        </div>
+      )}
     </div>
   )
 }

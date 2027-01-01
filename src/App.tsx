@@ -896,7 +896,7 @@ export function App() {
         </>
       ) : null}
       {panel === 'notes' && (
-        <Sheet title="Detective’s field notes" close={() => setPanel(null)}>
+        <Sheet title="Detective’s field notes" wide close={() => setPanel(null)}>
           <FieldNotes caseId={activeCase} case1={file} case2={case2} case3={case3} case4={case4} />
           <button className="primary mt-4" onClick={() => setPanel(null)}>
             Close notebook
