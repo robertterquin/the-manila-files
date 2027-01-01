@@ -2,6 +2,8 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { bonusIds, bonusMeta, terminalDifferences } from './bonus'
+import { binondoBonusMeta, storefrontDifferences } from './binondoBonus'
+import { binondoScenes } from './binondo'
 import { cameraPhotos } from './camera'
 import { evidenceJournal, labReport, suspects } from './cast'
 import { actionIds, actionScene } from './investigation'
@@ -60,7 +62,7 @@ test('all 108 scene props, 6 differences, cast records and prerequisites are val
   for (const cam of Object.values(cameraPhotos)) {
     expect(existsSync(join('public', cam.replace(/^\.\//, '')))).toBe(true)
   }
-  for (const spot of terminalDifferences) {
+  for (const spot of [...terminalDifferences, ...storefrontDifferences]) {
     const [l, t, r, b] = spot.box
     expect(l >= 0 && t >= 0 && r > l && b > t && r <= width && b <= height).toBe(true)
   }
@@ -79,5 +81,9 @@ test('all 108 scene props, 6 differences, cast records and prerequisites are val
     expect(reqs).toHaveLength(2)
     expect(reqs[0]).not.toBe(reqs[1])
     for (const req of reqs) expect(scenes.includes(req)).toBe(true)
+    const bReqs = binondoBonusMeta[id].requires
+    expect(bReqs).toHaveLength(2)
+    expect(bReqs[0]).not.toBe(bReqs[1])
+    for (const req of bReqs) expect(binondoScenes.includes(req)).toBe(true)
   }
 })

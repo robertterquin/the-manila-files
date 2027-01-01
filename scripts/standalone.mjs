@@ -53,6 +53,7 @@ if (
     'garagecam',
     'ending',
     'storefront',
+    'storefrontdiff',
     'stockroom',
     'teahouse',
     'alley',
