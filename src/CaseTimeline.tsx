@@ -7,6 +7,11 @@ import {
   type FileState,
 } from './case/investigation'
 import { binondoSolved, type BinondoActionId, type BinondoState } from './case/binondo'
+import {
+  intramurosSolved,
+  type IntramurosActionId,
+  type IntramurosState,
+} from './case/intramuros'
 
 type TimelineItem = {
   id: string
@@ -230,6 +235,79 @@ export function BinondoTimeline({
   return (
     <TimelineStrip
       label="22 Jan 2025 · Binondo reconstruction"
+      title="Midnight Timeline"
+      items={items}
+    />
+  )
+}
+
+export function IntramurosTimeline({
+  file,
+  onOpenAction,
+}: {
+  file: IntramurosState
+  onOpenAction: (action: IntramurosActionId) => void
+}) {
+  const items: TimelineItem[] = [
+    {
+      id: 'i-0110',
+      time: '1:10 AM',
+      title: 'Barako & pandesal',
+      summary:
+        'Mang Arturo buys barako coffee from Aling Rosa (ticket K-214) while waiting for a second-floor licensing official.',
+      unlocked: intramurosSolved(file, 'rosa'),
+      canJump: file.paid.includes('rosa'),
+      jumpLabel: 'Open Rosa interview',
+      onJump: () => onOpenAction('rosa'),
+    },
+    {
+      id: 'i-0122',
+      time: '1:22 AM',
+      title: 'Printshop drop-off',
+      summary:
+        'Tomas Reyes wheels blank permit cartons past the stone archway while proof strip P-908 traces die #09 to initials R.N.',
+      unlocked: intramurosSolved(file, 'courtyardCam') || intramurosSolved(file, 'strip'),
+      canJump: file.paid.includes('courtyardCam') || file.paid.includes('strip'),
+      jumpLabel: file.paid.includes('courtyardCam') ? 'Open courtyard CCTV' : 'Open strip P-908',
+      onJump: () => onOpenAction(file.paid.includes('courtyardCam') ? 'courtyardCam' : 'strip'),
+    },
+    {
+      id: 'i-0129',
+      time: '1:29 AM',
+      title: 'Tomas exits courtyard',
+      summary:
+        'Tomas Reyes rides his scooter out of the courtyard gate, clearing him nine minutes before keycard V-02 unlocks the vault.',
+      unlocked: intramurosSolved(file, 'courtyardCam'),
+      canJump: file.paid.includes('courtyardCam'),
+      jumpLabel: 'Inspect 1:29 frame',
+      onJump: () => onOpenAction('courtyardCam'),
+    },
+    {
+      id: 'i-0138',
+      time: '1:38 AM',
+      title: 'Keycard V-02 entry',
+      summary:
+        'After +5 min vault clock alignment, Atty. Rafael Navarro taps executive override keycard V-02 on the basement vault door.',
+      unlocked: intramurosSolved(file, 'vaultSync'),
+      canJump: file.paid.includes('vaultSync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('vaultSync'),
+    },
+    {
+      id: 'i-0146',
+      time: '1:46 AM',
+      title: 'Ombudsman folder removed',
+      summary:
+        'Atty. Rafael Navarro exits the vault corridor gripping the Ombudsman audit folder inside Dr. Soriano’s 1:35–1:50 AM window (ML-25-0126).',
+      unlocked: intramurosSolved(file, 'vaultSync'),
+      canJump: file.paid.includes('vaultSync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('vaultSync'),
+    },
+  ]
+  return (
+    <TimelineStrip
+      label="26 Jan 2025 · Intramuros reconstruction"
       title="Midnight Timeline"
       items={items}
     />
