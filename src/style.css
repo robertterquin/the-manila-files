@@ -1138,7 +1138,7 @@ blockquote em {
     font-size: 13px;
     min-height: 44px;
   }
-  .objects button:nth-child(2) {
+  .objects button:nth-child(2n) {
     border-right: 1px solid var(--line);
   }
   .zoom {

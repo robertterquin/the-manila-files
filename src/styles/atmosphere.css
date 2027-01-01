@@ -185,13 +185,26 @@
 }
 
 
-/* Phase 4: Desktop 6-label tray layout and key evidence result banner. */
+/* Phase 4 + 16: Balanced 6-label tray layout across tablet (3x2) and desktop (6x1). */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .objects.wide {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 2px;
+  }
+  .objects.wide button:nth-child(3n) {
+    border-right: 1px solid var(--line);
+  }
+}
 @media (min-width: 1024px) {
   .objects.wide {
     grid-template-columns: repeat(6, 1fr);
   }
   .objects.wide button {
     font-size: clamp(13px, 1.15vw, 17px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
 }
 .found-clue {

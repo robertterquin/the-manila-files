@@ -489,7 +489,7 @@ export function DailyDispatch({
           <Eye size={18} />
           {round.found.length}/9
         </span>
-        <div className="objects">
+        <div className={'objects' + (wideTray ? ' wide' : '')} aria-live="polite">
           {shown.map((id) => {
             const en = dispatch.scene.labelOf(id, false)
             const tl = dispatch.scene.labelOf(id, true)
