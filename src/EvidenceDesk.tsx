@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChargeEvidence, ReceiptEvidence } from './PaperEvidence'
+import { AuditWorkbench } from './AuditWorkbench'
 import { TessInterview } from './TessInterview'
 import { MigsInterview } from './MigsInterview'
 import { GarageInterviews } from './GarageInterviews'
@@ -148,12 +149,56 @@ export function InvestigationDesk({
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
+  const [chargesLinked, setChargesLinked] = useState(false)
   const [tab, setTab] = useState<HubTab>('scenes')
   const [boardMode, setBoardMode] = useBoardMode()
   const hub = () => write({ ...f, stage: 'hub' })
 
   if (f.stage === 'action' && f.action) {
     const a = actions[f.action]
+    const findingBlock = (
+      <>
+        <LiaHintToggle
+          key={f.action}
+          plainGoal={quiapoActionGuides[f.action].plainGoal}
+          hint={quiapoActionGuides[f.action].hint}
+        />
+        <p>{a.question}</p>
+        {f.action === 'sync' ? (
+          <button
+            className="primary"
+            onClick={() => {
+              if (!aligned(offset)) {
+                setWrong(true)
+                return
+              }
+              write(solveAction(f, 'minus4'))
+            }}
+          >
+            Verify clock alignment <ArrowRight size={16} />
+          </button>
+        ) : (
+          a.options.map(([id, label]) => (
+            <button
+              key={id}
+              className="choice row"
+              onClick={() => {
+                const next = solveAction(f, id)
+                setWrong(next === f)
+                if (next !== f) write(next)
+              }}
+            >
+              {label}
+              <ArrowRight size={16} />
+            </button>
+          ))
+        )}
+        <p className="fine" role={f.action === 'sync' ? undefined : 'status'} aria-live="polite">
+          {wrong ? a.feedback : 'Retries and reviews are free.'}
+        </p>
+      </>
+    )
+    const isTwoStep = f.action === 'charges'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
@@ -161,10 +206,20 @@ export function InvestigationDesk({
           <h2>{a.title}</h2>
           {f.action === 'receipt' && <ReceiptEvidence tapControls={tapControls} />}
           {f.action === 'charges' && (
-            <>
-              <ChargeEvidence />
-              <GarageInterviews file={f} write={write} translation={translation} still={still} />
-            </>
+            <AuditWorkbench
+              key="charges"
+              step1Label="Compare repair records"
+              step2Label="Question staff & answer"
+              linked={chargesLinked}
+              linkedSummary="Single ₱1,200 brake job J-184 was double-billed as ₱2,400 under Cora’s signature."
+              exhibits={(goStep2) => (
+                <ChargeEvidence onLinkedChange={setChargesLinked} onContinue={goStep2} />
+              )}
+              interview={
+                <GarageInterviews file={f} write={write} translation={translation} still={still} />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'tess' && (
             <TessInterview file={f} write={write} translation={translation} still={still} />
@@ -192,44 +247,7 @@ export function InvestigationDesk({
               )}
             </>
           )}
-          <LiaHintToggle
-            key={f.action}
-            plainGoal={quiapoActionGuides[f.action].plainGoal}
-            hint={quiapoActionGuides[f.action].hint}
-          />
-          <p>{a.question}</p>
-          {f.action === 'sync' ? (
-            <button
-              className="primary"
-              onClick={() => {
-                if (!aligned(offset)) {
-                  setWrong(true)
-                  return
-                }
-                write(solveAction(f, 'minus4'))
-              }}
-            >
-              Verify clock alignment <ArrowRight size={16} />
-            </button>
-          ) : (
-            a.options.map(([id, label]) => (
-              <button
-                key={id}
-                className="choice row"
-                onClick={() => {
-                  const next = solveAction(f, id)
-                  setWrong(next === f)
-                  if (next !== f) write(next)
-                }}
-              >
-                {label}
-                <ArrowRight size={16} />
-              </button>
-            ))
-          )}
-          <p className="fine" role={f.action === 'sync' ? undefined : 'status'} aria-live="polite">
-            {wrong ? a.feedback : 'Retries and reviews are free.'}
-          </p>
+          {!isTwoStep && findingBlock}
           <button className="quiet" onClick={hub}>
             Return to case board
           </button>

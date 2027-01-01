@@ -125,6 +125,7 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
   await repairRegion.getByRole('button', { name: '₱1,200.00', exact: true }).first().click()
   await repairRegion.getByRole('button', { name: '₱2,400.00', exact: true }).last().click()
   await expect(page.getByText(/Contradiction linked · Single ₱1,200 job card/)).toBeVisible()
+  await press(/Next: Question staff/)
   await press('One job was charged twice in the signed reconciliation')
 
   // Interactive Midnight Timeline & Evidence Filter Chips inside Evidence tab.

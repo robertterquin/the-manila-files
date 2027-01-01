@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
 import { sound } from './audio'
 
 type Receipt = { source: string; serial: string }
@@ -202,7 +202,15 @@ export function ReceiptEvidence({ tapControls = false }: { tapControls?: boolean
   )
 }
 
-export function ChargeEvidence() {
+export function ChargeEvidence({
+  onLinkedChange,
+  onContinue,
+  continueLabel = 'Next: Question staff',
+}: {
+  onLinkedChange?: (linked: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
+} = {}) {
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
@@ -211,169 +219,199 @@ export function ChargeEvidence() {
   const linked =
     (picked.includes('job') || picked.includes('copy')) &&
     (picked.includes('ledger') || picked.includes('recon'))
+
+  useEffect(() => {
+    onLinkedChange?.(linked)
+  }, [linked, onLinkedChange])
+
   return (
-    <section className="paper-layout charges-layout" aria-label="Repair records">
-      <figure className="paper-exhibit">
-        <figcaption>Original job card</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Garage service record</strong>
-            <span>Job J-184 · TVN 642</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Work</dt>
-              <dd>Brake service</dd>
-            </div>
-            <div>
-              <dt>Approved</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('job') ? ' selected' : '') +
-                    (linked && picked.includes('job') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('job')}
-                  onClick={() => togglePick('job')}
-                >
-                  ₱1,200.00
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Authorized by</dt>
-              <dd>Ben (initials)</dd>
-            </div>
-          </dl>
+    <section className="audit-desk-stack" aria-label="Repair records">
+      <div className={'link-banner audit-top-prompt' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <div className="audit-top-prompt-copy">
+          <Link2 size={15} />
+          <span>
+            {linked
+              ? 'Contradiction linked · Single ₱1,200 job card posted twice as ₱2,400 under Cora’s signature.'
+              : 'Step 1: Tap a ₱1,200.00 approved job figure and a ₱2,400.00 posted total below to flag the double charge.'}
+          </span>
         </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Driver deduction ledger</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Driver deductions</strong>
-            <span>Account: Nestor Reyes</span>
-          </header>
-          <table>
-            <thead>
-              <tr>
-                <th>Job</th>
-                <th>Deduction</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>J-184</td>
-                <td>₱1,200.00</td>
-              </tr>
-              <tr>
-                <td>J-184</td>
-                <td>₱1,200.00</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <th>Total</th>
-                <td>
+        {linked && onContinue && (
+          <button type="button" className="audit-next-cta" onClick={onContinue}>
+            {continueLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="audit-pair-grid">
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Original job card</span>
+                <h4>Garage service record</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">Job J-184</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Work</dt>
+                <dd>Brake service</dd>
+              </div>
+              <div>
+                <dt>Approved</dt>
+                <dd>
                   <button
                     type="button"
                     className={
                       'exhibit-field' +
-                      (picked.includes('ledger') ? ' selected' : '') +
-                      (linked && picked.includes('ledger') ? ' linked' : '')
+                      (picked.includes('job') ? ' selected' : '') +
+                      (linked && picked.includes('job') ? ' linked' : '')
                     }
-                    aria-pressed={picked.includes('ledger')}
-                    onClick={() => togglePick('ledger')}
+                    aria-pressed={picked.includes('job')}
+                    onClick={() => togglePick('job')}
+                  >
+                    ₱1,200.00
+                  </button>
+                </dd>
+              </div>
+              <div>
+                <dt>Authorized by</dt>
+                <dd>Ben (initials)</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Job J-184 · Plate TVN 642</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Driver deduction ledger</span>
+                <h4>Driver deductions</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">Double-billed</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Deduction</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>J-184</td>
+                  <td>₱1,200.00</td>
+                </tr>
+                <tr>
+                  <td>J-184</td>
+                  <td>₱1,200.00</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th>Total</th>
+                  <td>
+                    <button
+                      type="button"
+                      className={
+                        'exhibit-field' +
+                        (picked.includes('ledger') ? ' selected' : '') +
+                        (linked && picked.includes('ledger') ? ' linked is-flagged' : '')
+                      }
+                      aria-pressed={picked.includes('ledger')}
+                      onClick={() => togglePick('ledger')}
+                    >
+                      ₱2,400.00
+                    </button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="paper-source-foot">Account: Nestor Reyes</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Retained copy</span>
+                <h4>Garage service record</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">Driver copy</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Work</dt>
+                <dd>Brake service</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>
+                  <button
+                    type="button"
+                    className={
+                      'exhibit-field' +
+                      (picked.includes('copy') ? ' selected' : '') +
+                      (linked && picked.includes('copy') ? ' linked' : '')
+                    }
+                    aria-pressed={picked.includes('copy')}
+                    onClick={() => togglePick('copy')}
+                  >
+                    ₱1,200.00
+                  </button>
+                </dd>
+              </div>
+              <div>
+                <dt>Plate</dt>
+                <dd>TVN 642</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Nestor’s retained copy · Office file</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Signed reconciliation</span>
+                <h4>Posting authorization</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">Signed: Cora</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Approved total</dt>
+                <dd>
+                  <button
+                    type="button"
+                    className={
+                      'exhibit-field' +
+                      (picked.includes('recon') ? ' selected' : '') +
+                      (linked && picked.includes('recon') ? ' linked is-flagged' : '')
+                    }
+                    aria-pressed={picked.includes('recon')}
+                    onClick={() => togglePick('recon')}
                   >
                     ₱2,400.00
                   </button>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Nestor’s retained copy (office file)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Garage service record</strong>
-            <span>Driver copy · J-184</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Work</dt>
-              <dd>Brake service</dd>
-            </div>
-            <div>
-              <dt>Amount</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('copy') ? ' selected' : '') +
-                    (linked && picked.includes('copy') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('copy')}
-                  onClick={() => togglePick('copy')}
-                >
-                  ₱1,200.00
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Plate</dt>
-              <dd>TVN 642</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Signed reconciliation</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Posting authorization</strong>
-            <span>Job J-184 · Driver deductions</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Approved total</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('recon') ? ' selected' : '') +
-                    (linked && picked.includes('recon') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('recon')}
-                  onClick={() => togglePick('recon')}
-                >
-                  ₱2,400.00
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Signed by</dt>
-              <dd>Cora</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>Approved for posting</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
-        <Link2 size={15} />
-        <span>
-          {linked
-            ? 'Contradiction linked · Single ₱1,200 job card posted twice as ₱2,400 under Cora’s signature.'
-            : 'Tap a ₱1,200 figure and a ₱2,400 total across the documents to flag the double charge.'}
-        </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Signed by</dt>
+                <dd>Cora</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>Approved for posting</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Job J-184 · Driver deductions</p>
+          </div>
+        </figure>
       </div>
     </section>
   )

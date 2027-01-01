@@ -92,14 +92,15 @@ test('complete every chapter, review evidence without a second payment, and subm
   await expect(page.getByText(/Dr\. Ana Soriano’s report unlocked/)).toBeVisible()
   await press('Verify clock alignment')
   await press(/Reconcile the repair charges/)
+  await expect(
+    page.getByRole('region', { name: 'Repair records' }).getByText('₱2,400.00', { exact: true }),
+  ).toHaveCount(2)
+  await page.getByRole('tab', { name: /Question staff & answer/ }).click()
   await press('Ask Ben about job J-184')
   await expect(page.getByText(/single brake service/)).toBeVisible()
   await page.getByRole('tab', { name: /Luz Ramos/ }).click()
   await press('Ask who signed the payroll posting')
   await expect(page.getByText(/Cora is the cashier/)).toBeVisible()
-  await expect(
-    page.getByRole('region', { name: 'Repair records' }).getByText('₱2,400.00', { exact: true }),
-  ).toHaveCount(2)
   await press('One job was charged twice in the signed reconciliation')
   await expect(page.locator('.stars')).toHaveText('0')
   await page.getByRole('tab', { name: 'Lab' }).click()
