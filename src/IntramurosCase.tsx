@@ -181,12 +181,14 @@ export function IntramurosCase({
   write,
   prefs,
   togglePref,
+  onOpenCase4,
   paused = false,
 }: {
   file: IntramurosState
   write: (f: IntramurosState) => void
   prefs: SettingsState
   togglePref?: (k: BooleanSetting) => void
+  onOpenCase4?: () => void
   paused?: boolean
 }) {
   const [tab, setTab] = useState<HubTab>('scenes')
@@ -683,6 +685,15 @@ export function IntramurosCase({
                   and forged fleet plates routed through <strong>Pier 14, Tondo</strong>—the final
                   link behind Quiapo, Binondo, and Intramuros.
                 </p>
+                {onOpenCase4 && (
+                  <button
+                    type="button"
+                    className="primary mt-3"
+                    onClick={onOpenCase4}
+                  >
+                    Continue to Case 04: Tondo <ArrowRight size={16} />
+                  </button>
+                )}
               </div>
             )}
           </section>
