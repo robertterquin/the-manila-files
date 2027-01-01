@@ -357,7 +357,7 @@ export function RosaInterview({
           activeId={presented?.id ?? null}
           onPresent={(item) => setPresented(item)}
         />
-        <details className="transcript-box" aria-label="Rosa transcript notes">
+        <details className="transcript-box" role="region" aria-label="Rosa transcript notes">
           <summary className="label">
             Transcript notes ({file.rosaHeard.length + 1}) · Optional
           </summary>

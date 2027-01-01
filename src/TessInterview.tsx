@@ -192,7 +192,7 @@ export function TessInterview({
           activeId={presented?.id ?? null}
           onPresent={(item) => setPresented(item)}
         />
-        <details className="transcript-box" aria-label="Transcript notes">
+        <details className="transcript-box" role="region" aria-label="Transcript notes">
           <summary className="label">
             Transcript notes ({asked.length + 1}) · Optional
           </summary>

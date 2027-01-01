@@ -361,7 +361,7 @@ export function CecilInterview({
           activeId={presented?.id ?? null}
           onPresent={(item) => setPresented(item)}
         />
-        <details className="transcript-box" aria-label="Cecil transcript notes">
+        <details className="transcript-box" role="region" aria-label="Cecil transcript notes">
           <summary className="label">
             Transcript notes ({file.cecilHeard.length + 1}) · Optional
           </summary>

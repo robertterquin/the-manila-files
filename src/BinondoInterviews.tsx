@@ -351,7 +351,7 @@ export function SallyInterview({
           activeId={presented?.id ?? null}
           onPresent={(item) => setPresented(item)}
         />
-        <details className="transcript-box" aria-label="Sally transcript notes">
+        <details className="transcript-box" role="region" aria-label="Sally transcript notes">
           <summary className="label">
             Transcript notes ({file.sallyHeard.length + 1}) · Optional
           </summary>
