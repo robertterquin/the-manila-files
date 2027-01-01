@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { startBinondo, type BinondoState } from './case/binondo'
+import { start, type FileState } from './case/investigation'
+import { ProfileView } from './ProfileView'
+
+const dummyQueue = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+
+describe('ProfileView', () => {
+  let host: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  })
+
+  test('displays detective badge, mastery star totals, commendation thresholds, and account action', async () => {
+    const onOpenAccount = vi.fn()
+    const case1: FileState = {
+      ...start('Mendoza', 'det-2'),
+      score: 275000,
+      best: 275000,
+      sceneScores: {
+        cab: 275000,
+        counter: 275000,
+        shelf: 275000,
+        garage: 275000,
+        office: 275000,
+      },
+      sceneBest: {
+        cab: 275000,
+        counter: 275000,
+        shelf: 275000,
+        garage: 275000,
+        office: 275000,
+      },
+    }
+    const case2: BinondoState = {
+      ...startBinondo('Mendoza', dummyQueue, 'det-2'),
+      sceneScores: {
+        storefront: 275000,
+        stockroom: 100000,
+      },
+    }
+
+    await act(async () => {
+      root.render(
+        <ProfileView
+          file={case1}
+          case2={case2}
+          persistent={true}
+          onOpenAccount={onOpenAccount}
+        />,
+      )
+    })
+
+    expect(host.textContent).toContain('Det. Mendoza')
+    expect(host.textContent).toContain('Local guest save')
+    expect(host.textContent).toContain('30 / 45')
+    expect(host.textContent).toContain('38 / 75 ★ (Case 01: 30/45 · Case 02: 8/30)')
+
+    // 15★ and 30★ commendations unlocked; 45★ locked with 15 stars remaining
+    const unlocked = host.querySelectorAll('.commend-card.unlocked')
+    expect(unlocked).toHaveLength(2)
+    expect(host.textContent).toContain('15 more mastery stars needed')
+
+    const accountBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Manage save backups'),
+    )!
+    await act(async () => {
+      accountBtn.click()
+    })
+    expect(onOpenAccount).toHaveBeenCalledTimes(1)
+  })
+
+  test('unlocks all three commendations at 45 Case 01 mastery stars and marks session saves', async () => {
+    const maxed: FileState = {
+      ...start('Santos'),
+      score: 275000,
+      sceneScores: {
+        cab: 275000,
+        counter: 275000,
+        shelf: 275000,
+        garage: 275000,
+        office: 275000,
+      },
+      bonusScores: {
+        differences: 275000,
+        reconstruction: 275000,
+        timeAttack: 275000,
+      },
+    }
+
+    await act(async () => {
+      root.render(<ProfileView file={maxed} persistent={false} />)
+    })
+
+    expect(host.textContent).toContain('Session save')
+    expect(host.textContent).toContain('45 / 45')
+    expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
+    expect(host.textContent).not.toContain('more mastery')
+  })
+})
