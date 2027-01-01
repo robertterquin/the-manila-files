@@ -278,6 +278,11 @@ export function visitIntramuros(
   return { ...f, scene, stage: 'search', round: emptyIntramurosRound(queue) }
 }
 
+export function abandonIntramurosSearch(f: IntramurosState): IntramurosState {
+  if (f.stage !== 'search' || intramurosScoreFor(f, 'records') <= 0) return f
+  return { ...f, stage: 'hub', round: emptyIntramurosRound([]) }
+}
+
 export function openIntramurosAction(
   f: IntramurosState,
   action: IntramurosActionId,
