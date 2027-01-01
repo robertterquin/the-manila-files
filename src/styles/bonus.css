@@ -1,0 +1,302 @@
+/* Phase 4: Bonus modes — Stage 03 Spot the Differences. */
+.desk.bonus-desk {
+  display: block;
+  width: min(94vw, 1140px);
+}
+.bonus-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.bonus-top h2 {
+  margin-bottom: 0;
+}
+.bonus-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: #0b1217;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.bonus-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bonus-controls .quiet {
+  margin-top: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.diff-grid.single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+  margin: 0 auto;
+}
+.diff-frame {
+  margin: 0;
+  background: #0c1419;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.diff-frame figcaption {
+  padding: 8px 12px;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cbd3d6;
+  border-bottom: 1px solid var(--line);
+}
+.diff-stage {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  cursor: crosshair;
+}
+.diff-stage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+.diff-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffcb3830;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 14px #ffcb3866;
+  pointer-events: none;
+  animation: diff-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes diff-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.diff-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 14px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.diff-chips li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #9aa7ad;
+  background: #0b1217;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+}
+.diff-chips li.found {
+  color: #f6f4eb;
+  border-style: solid;
+  border-color: var(--gold);
+}
+.diff-chips li.found svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+@media (max-width: 780px) {
+  .diff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Phase 4: Stage 06 Photo Reconstruction. */
+.recon-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+.recon-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  background: #0a1015;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.recon-slot,
+.recon-piece {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  padding: 0;
+  overflow: hidden;
+  background: #121b22;
+  border: 1px dashed #ffffff35;
+  border-radius: 3px;
+}
+.recon-slot.ready:hover {
+  border-color: var(--gold);
+  background: #ffcb3814;
+}
+.recon-slot.placed {
+  border-style: solid;
+  border-color: #ffcb3855;
+  opacity: 1;
+  animation: tile-snap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.recon-slot.hinted,
+.recon-piece.hinted {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 16px #ffcb3844;
+}
+.recon-piece {
+  border-style: solid;
+  border-color: #ffffff35;
+  transition:
+    transform 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+.recon-piece:hover {
+  transform: translateY(-2px);
+  border-color: #ffcb3888;
+}
+.recon-piece.selected {
+  border: 2px solid var(--gold);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 20px #0008, 0 0 0 2px #ffcb3855;
+}
+@keyframes tile-snap {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.tile-crop {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.tile-crop img {
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  max-width: none;
+  display: block;
+  user-select: none;
+}
+.slot-num {
+  font: 700 12px var(--mono);
+  color: #8f9ea6;
+}
+.slot-check {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #091116d0;
+  color: var(--gold);
+}
+.recon-tray {
+  padding: 12px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.recon-pieces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 820px) {
+  .recon-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Phase 4: Stage 09 Time Attack and Relaxed mode. */
+.mode-cards {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.mode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mode-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+.mode-info small {
+  color: #b8c3ca;
+  font-weight: 500;
+  font-size: 12px;
+}
+.ta-stage {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #080d11;
+}
+.ta-tray {
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+.ta-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+.ta-pill {
+  padding: 6px 12px;
+  background: #142028;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
