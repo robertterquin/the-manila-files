@@ -34,6 +34,8 @@ import { BinondoSearch } from './BinondoSearch'
 import { BinondoCase } from './BinondoCase'
 import { IntramurosSearch } from './IntramurosSearch'
 import { IntramurosCase } from './IntramurosCase'
+import { TondoSearch } from './TondoSearch'
+import { TondoCase } from './TondoCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
@@ -62,6 +64,16 @@ import {
   type IntramurosScene,
 } from './case/intramuros'
 import { intramurosRoundQueue, intramurosSceneFirst } from './case/intramurosScenes'
+import {
+  abandonTondoSearch,
+  startTondo,
+  tondoScoreFor,
+  tondoStars,
+  useCase4,
+  visitTondo,
+  type TondoScene,
+} from './case/tondo'
+import { tondoRoundQueue, tondoSceneFirst } from './case/tondoScenes'
 import { careerRank } from './case/career'
 import { seasonMasteryStars, type CaseId } from './case/season'
 import type { Scene } from './case/terminal'
@@ -181,8 +193,10 @@ export function App() {
   const { file, write, persistent } = useCase()
   const { file: case2, write: writeCase2 } = useCase2()
   const { file: case3, write: writeCase3 } = useCase3()
+  const { file: case4, write: writeCase4 } = useCase4()
   const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
   const [pendingCase, setPendingCase] = useState<CaseId>('quiapo')
+  const [profileInitialTab, setProfileInitialTab] = useState<'quiapo' | 'syndicate'>('quiapo')
   const [home, setHome] = useState(true)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
@@ -195,11 +209,13 @@ export function App() {
   const homeRef = useRef<HTMLElement>(null)
   const inCase =
     !home &&
-    (activeCase === 'intramuros'
-      ? case3 !== null
-      : activeCase === 'binondo'
-        ? case2 !== null
-        : file !== null)
+    (activeCase === 'tondo'
+      ? case4 !== null
+      : activeCase === 'intramuros'
+        ? case3 !== null
+        : activeCase === 'binondo'
+          ? case2 !== null
+          : file !== null)
   useEffect(() => {
     const callback = parseAuthCallbackHash(window.location.hash)
     if (!callback) return
@@ -217,11 +233,13 @@ export function App() {
   }, [])
   const searching =
     inCase &&
-    (activeCase === 'intramuros'
-      ? case3?.stage === 'search'
-      : activeCase === 'binondo'
-        ? case2?.stage === 'search'
-        : file?.stage === 'search')
+    (activeCase === 'tondo'
+      ? case4?.stage === 'search'
+      : activeCase === 'intramuros'
+        ? case3?.stage === 'search'
+        : activeCase === 'binondo'
+          ? case2?.stage === 'search'
+          : file?.stage === 'search')
   function openPanel(next: Panel) {
     if (next && !panel) pushGuard('panel:' + next)
     setPanel(next)
@@ -255,7 +273,7 @@ export function App() {
     }
     if (id === 'binondo') {
       if (!case2) {
-        const donor = file ?? case3
+        const donor = file ?? case3 ?? case4
         if (donor) {
           writeCase2(startBinondo(donor.name, binondoSceneFirst('storefront'), donor.portrait))
           pushGuard('case')
@@ -271,10 +289,28 @@ export function App() {
       setPanel(null)
       return
     }
-    if (!case3) {
-      const donor = file ?? case2
+    if (id === 'intramuros') {
+      if (!case3) {
+        const donor = file ?? case2 ?? case4
+        if (donor) {
+          writeCase3(startIntramuros(donor.name, intramurosSceneFirst('records'), donor.portrait))
+          pushGuard('case')
+          setHome(false)
+          setPanel(null)
+          return
+        }
+        openPanel('profile')
+        return
+      }
+      pushGuard('case')
+      setHome(false)
+      setPanel(null)
+      return
+    }
+    if (!case4) {
+      const donor = file ?? case2 ?? case3
       if (donor) {
-        writeCase3(startIntramuros(donor.name, intramurosSceneFirst('records'), donor.portrait))
+        writeCase4(startTondo(donor.name, tondoSceneFirst('piergate'), donor.portrait))
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -329,6 +365,18 @@ export function App() {
         setHome(false)
         setPanel(null)
       }
+      return
+    }
+    if (caseId === 'tondo' && case4) {
+      const s = scene as TondoScene
+      const next = visitTondo({ ...case4, stage: 'hub' }, s, tondoRoundQueue(s, true))
+      if (next.stage === 'search') {
+        writeCase4(next)
+        setActiveCase('tondo')
+        pushGuard('case')
+        setHome(false)
+        setPanel(null)
+      }
     }
   }
   const dismiss = () =>
@@ -372,6 +420,19 @@ export function App() {
         return
       }
       if (!inCase) return
+      if (activeCase === 'tondo' && case4) {
+        if (case4.stage === 'search') {
+          pushGuard('search-guard')
+          setPanel(tondoScoreFor(case4, 'piergate') > 0 ? 'abandon' : 'pause')
+          return
+        }
+        if (['action', 'bonus', 'accuse', 'ending'].includes(case4.stage)) {
+          writeCase4({ ...case4, stage: 'hub' })
+          return
+        }
+        setHome(true)
+        return
+      }
       if (activeCase === 'intramuros' && case3) {
         if (case3.stage === 'search') {
           pushGuard('search-guard')
@@ -426,7 +487,7 @@ export function App() {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
     }
-  }, [activeCase, case2, case3, dailyOpen, file, inCase, panel, searching, write, writeCase2, writeCase3])
+  }, [activeCase, case2, case3, case4, dailyOpen, file, inCase, panel, searching, write, writeCase2, writeCase3, writeCase4])
   const toggleFull = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -444,13 +505,15 @@ export function App() {
       ? sceneAmbience('search', todayDispatch.scene.scene)
       : !inCase
         ? 'silent'
-        : activeCase === 'intramuros' && case3
-          ? sceneAmbience(case3.stage, case3.scene, case3.bonusStage)
-          : activeCase === 'binondo' && case2
-            ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
-            : file
-              ? sceneAmbience(file.stage, file.scene, file.bonusStage)
-              : 'silent'
+        : activeCase === 'tondo' && case4
+          ? sceneAmbience(case4.stage, case4.scene, case4.bonusStage)
+          : activeCase === 'intramuros' && case3
+            ? sceneAmbience(case3.stage, case3.scene, case3.bonusStage)
+            : activeCase === 'binondo' && case2
+              ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
+              : file
+                ? sceneAmbience(file.stage, file.scene, file.bonusStage)
+                : 'silent'
   useEffect(() => {
     syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
     return () => stopAmbience()
@@ -618,7 +681,7 @@ export function App() {
                 <>
                   Det. {file.name} ·{' '}
                   <span className="rank-pill-foot">
-                    {careerRank(seasonMasteryStars(file, case2, case3)).title}
+                    {careerRank(seasonMasteryStars(file, case2, case3, case4)).title}
                   </span>
                 </>
               ) : (
@@ -628,6 +691,77 @@ export function App() {
             </span>
           </footer>
         </section>
+      ) : activeCase === 'tondo' && case4 ? (
+        <>
+          {searching ? (
+            <TondoSearch
+              file={case4}
+              write={writeCase4}
+              prefs={prefs}
+              paused={!!panel}
+              pause={() => openPanel('pause')}
+            />
+          ) : (
+            <section key={'c4-' + case4.stage} className="case-view case-tondo">
+              <img
+                className="case-backdrop"
+                src={case4.stage === 'ending' ? './art/tondoend.webp' : './art/piergate.webp'}
+                alt=""
+                aria-hidden="true"
+              />
+              <header className="row bar">
+                <button className="quiet" onClick={toHome}>
+                  <ArrowLeft /> Main menu
+                </button>
+                <div className="flex gap-3 items-center">
+                  <button
+                    className="icon"
+                    aria-label="Field notes"
+                    title="Detective’s Field Notes"
+                    onClick={() => openPanel('notes')}
+                  >
+                    <NotebookPen />
+                  </button>
+                  {file && (
+                    <button
+                      className="icon"
+                      aria-label="Profile and medals"
+                      title="Profile and medals"
+                      onClick={() => {
+                        setProfileInitialTab('quiapo')
+                        openPanel('medals')
+                      }}
+                    >
+                      <Award />
+                    </button>
+                  )}
+                  <span className="stars">
+                    <Star />
+                    {tondoStars(case4)}
+                  </span>
+                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
+                    <Pause />
+                  </button>
+                </div>
+              </header>
+              <TondoCase
+                file={case4}
+                write={writeCase4}
+                prefs={prefs}
+                togglePref={toggle}
+                onOpenSyndicate={
+                  file
+                    ? () => {
+                        setProfileInitialTab('syndicate')
+                        openPanel('medals')
+                      }
+                    : undefined
+                }
+                paused={!!panel}
+              />
+            </section>
+          )}
+        </>
       ) : activeCase === 'intramuros' && case3 ? (
         <>
           {searching ? (
@@ -683,6 +817,7 @@ export function App() {
                 write={writeCase3}
                 prefs={prefs}
                 togglePref={toggle}
+                onOpenCase4={() => openCase('tondo')}
                 paused={!!panel}
               />
             </section>
@@ -829,7 +964,10 @@ export function App() {
             onSubmit={(e) => {
               e.preventDefault()
               const name = String(new FormData(e.currentTarget).get('name') || '')
-              if (pendingCase === 'intramuros') {
+              if (pendingCase === 'tondo') {
+                writeCase4(startTondo(name, tondoSceneFirst('piergate'), draftPortrait))
+                setActiveCase('tondo')
+              } else if (pendingCase === 'intramuros') {
                 writeCase3(
                   startIntramuros(name, intramurosSceneFirst('records'), draftPortrait),
                 )
@@ -887,11 +1025,13 @@ export function App() {
                 : 'Storage is unavailable. Progress will last until you reload.'}
             </p>
             <button className="primary">
-              {pendingCase === 'intramuros'
-                ? 'Open case 03'
-                : pendingCase === 'binondo'
-                  ? 'Open case 02'
-                  : 'Open case 01'}{' '}
+              {pendingCase === 'tondo'
+                ? 'Open case 04'
+                : pendingCase === 'intramuros'
+                  ? 'Open case 03'
+                  : pendingCase === 'binondo'
+                    ? 'Open case 02'
+                    : 'Open case 01'}{' '}
               <ArrowRight />
             </button>
           </form>
@@ -899,23 +1039,41 @@ export function App() {
       )}
       {panel === 'notes' && (
         <Sheet title="Detective’s field notes" close={() => setPanel(null)}>
-          <FieldNotes caseId={activeCase} case1={file} case2={case2} case3={case3} />
+          <FieldNotes caseId={activeCase} case1={file} case2={case2} case3={case3} case4={case4} />
           <button className="primary mt-4" onClick={() => setPanel(null)}>
             Close notebook
           </button>
         </Sheet>
       )}
       {panel === 'medals' && file && (
-        <Sheet title="Detective record &amp; medals" wide close={() => setPanel(null)}>
+        <Sheet
+          title="Detective record &amp; medals"
+          wide
+          close={() => {
+            setProfileInitialTab('quiapo')
+            setPanel(null)
+          }}
+        >
           <ProfileView
             file={file}
             case2={case2}
             case3={case3}
+            case4={case4}
+            initialTab={profileInitialTab}
             persistent={persistent}
-            onOpenAccount={() => setPanel('account')}
+            onOpenAccount={() => {
+              setProfileInitialTab('quiapo')
+              setPanel('account')
+            }}
             onLaunchReplay={launchArchiveReplay}
           />
-          <button className="primary mt-4" onClick={() => setPanel(null)}>
+          <button
+            className="primary mt-4"
+            onClick={() => {
+              setProfileInitialTab('quiapo')
+              setPanel(null)
+            }}
+          >
             Done
           </button>
         </Sheet>
@@ -930,8 +1088,14 @@ export function App() {
       )}
       {panel === 'files' && (
         <Sheet title="Manila districts &amp; cases" wide close={dismiss}>
-          <DistrictMap file={file} case2={case2} case3={case3} onOpenCase={openCase} />
-          {(file || case2 || case3) && (
+          <DistrictMap
+            file={file}
+            case2={case2}
+            case3={case3}
+            case4={case4}
+            onOpenCase={openCase}
+          />
+          {(file || case2 || case3 || case4) && (
             <button className="quiet" onClick={() => setPanel('reset')}>
               <RotateCcw /> Restart investigation
             </button>
@@ -949,6 +1113,7 @@ export function App() {
               write(null)
               writeCase2(null)
               writeCase3(null)
+              writeCase4(null)
               setActiveCase('quiapo')
               setPendingCase('quiapo')
               setPanel('profile')
@@ -961,7 +1126,7 @@ export function App() {
           </button>
         </Sheet>
       )}
-      {panel === 'abandon' && (file || case2 || case3) && (
+      {panel === 'abandon' && (file || case2 || case3 || case4) && (
         <Sheet title="Leave current search?" close={() => setPanel('pause')}>
           <p>
             Leaving mid-round ends this search attempt and returns to the investigation board
@@ -970,7 +1135,9 @@ export function App() {
           <button
             className="primary"
             onClick={() => {
-              if (activeCase === 'intramuros' && case3) {
+              if (activeCase === 'tondo' && case4) {
+                writeCase4(abandonTondoSearch(case4))
+              } else if (activeCase === 'intramuros' && case3) {
                 writeCase3(abandonIntramurosSearch(case3))
               } else if (activeCase === 'binondo' && case2) {
                 writeCase2(abandonBinondoSearch(case2))
@@ -1082,11 +1249,13 @@ export function App() {
       {panel === 'pause' && (
         <Sheet title="Paused" close={dismiss}>
           <p>
-            {activeCase === 'intramuros'
-              ? 'Case 03 · Selyo ng Lungsod'
-              : activeCase === 'binondo'
-                ? 'Case 02 · Kambal na Tala'
-                : 'Case 01 · Huling Biyahe'}
+            {activeCase === 'tondo'
+              ? 'Case 04 · Huling Pantalan'
+              : activeCase === 'intramuros'
+                ? 'Case 03 · Selyo ng Lungsod'
+                : activeCase === 'binondo'
+                  ? 'Case 02 · Kambal na Tala'
+                  : 'Case 01 · Huling Biyahe'}
           </p>
           <button className="primary" onClick={dismiss}>
             <Play />
@@ -1097,7 +1266,8 @@ export function App() {
               (activeCase === 'binondo' && case2 && binondoScoreFor(case2, 'storefront') > 0) ||
               (activeCase === 'intramuros' &&
                 case3 &&
-                intramurosScoreFor(case3, 'records') > 0)) && (
+                intramurosScoreFor(case3, 'records') > 0) ||
+              (activeCase === 'tondo' && case4 && tondoScoreFor(case4, 'piergate') > 0)) && (
               <button className="quiet" onClick={() => setPanel('abandon')}>
                 <FolderOpen />
                 Leave to case board
