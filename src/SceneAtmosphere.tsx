@@ -20,6 +20,12 @@ export type AtmosphereScene =
   | 'courtyard'
   | 'chambers'
   | 'vault'
+  | 'piergate'
+  | 'warehouse'
+  | 'carenderia'
+  | 'dockyard'
+  | 'brokerage'
+  | 'berth'
 
 type FanSpec = {
   cx: number
@@ -193,6 +199,71 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     bladeRgb: [42, 96, 128],
     speed: 21,
   },
+  piergate: {
+    cx: 1466,
+    cy: 558,
+    w: 224,
+    h: 256,
+    tilt: -6,
+    hubX: 0.36,
+    hubY: 0.51,
+    hubR: 0.21,
+    cage: 'light',
+    bladeRgb: [30, 92, 128],
+    speed: 22,
+  },
+  warehouse: {
+    cx: 1200,
+    cy: 434,
+    w: 150,
+    h: 152,
+    tilt: 0,
+    hubX: 0.49,
+    hubY: 0.5,
+    hubR: 0.16,
+    cage: 'light',
+    bladeRgb: [76, 74, 66],
+    speed: 21,
+  },
+  carenderia: {
+    cx: 1248,
+    cy: 190,
+    w: 134,
+    h: 142,
+    tilt: -14,
+    hubX: 0.36,
+    hubY: 0.51,
+    hubR: 0.18,
+    cage: 'light',
+    bladeRgb: [46, 108, 142],
+    speed: 23,
+  },
+  brokerage: {
+    cx: 1460,
+    cy: 124,
+    w: 180,
+    h: 184,
+    tilt: -10,
+    hubX: 0.42,
+    hubY: 0.52,
+    hubR: 0.18,
+    cage: 'dark',
+    bladeRgb: [86, 80, 68],
+    speed: 20,
+  },
+  berth: {
+    cx: 1362,
+    cy: 370,
+    w: 164,
+    h: 168,
+    tilt: 0,
+    hubX: 0.51,
+    hubY: 0.5,
+    hubR: 0.18,
+    cage: 'light',
+    bladeRgb: [118, 126, 126],
+    speed: 22,
+  },
 }
 
 type RectSpec = { x: number; y: number; w: number; h: number }
@@ -204,13 +275,15 @@ const crtScreens: Partial<Record<AtmosphereScene, RectSpec>> = {
   office: { x: 1056, y: 292, w: 282, h: 182 },
   counting: { x: 264, y: 214, w: 124, h: 122 },
   vault: { x: 224, y: 604, w: 186, h: 142 },
+  berth: { x: 180, y: 540, w: 144, h: 154 },
 }
 
-// Rising steam regions above hot broth trays, bamboo steamer, and kapehan thermos.
+// Rising steam regions above hot broth trays, bamboo steamer, kapehan thermos, and pier carenderia pots.
 const steamSpecs: Partial<Record<AtmosphereScene, RectSpec>> = {
   counter: { x: 800, y: 300, w: 320, h: 215 },
   teahouse: { x: 302, y: 320, w: 150, h: 145 },
   kapehan: { x: 650, y: 360, w: 120, h: 135 },
+  carenderia: { x: 740, y: 230, w: 180, h: 180 },
 }
 
 // Subtle warm ambient lamp and lantern breathing pools.
@@ -221,6 +294,9 @@ const lampGlows: Partial<Record<AtmosphereScene, GlowSpec>> = {
   records: { cx: 612, cy: 486, w: 210, h: 170, color: 'rgba(130, 235, 140, 0.16)' },
   kapehan: { cx: 268, cy: 118, w: 180, h: 180, color: 'rgba(255, 118, 66, 0.22)' },
   chambers: { cx: 662, cy: 448, w: 220, h: 175, color: 'rgba(130, 235, 140, 0.16)' },
+  carenderia: { cx: 414, cy: 184, w: 185, h: 185, color: 'rgba(255, 206, 110, 0.24)' },
+  dockyard: { cx: 184, cy: 656, w: 170, h: 160, color: 'rgba(255, 192, 92, 0.24)' },
+  brokerage: { cx: 812, cy: 422, w: 220, h: 175, color: 'rgba(116, 240, 134, 0.19)' },
 }
 
 function reducedMotion() {
