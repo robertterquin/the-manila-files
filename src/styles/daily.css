@@ -1,0 +1,162 @@
+/* Phase 13: Daily Manila Dispatch challenge card, medals & floating combo callouts */
+.daily-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid #ffcb3866;
+  background: #ffcb381a;
+  color: var(--gold);
+  font: 700 12px var(--mono);
+}
+
+.daily-medal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 10px 0 12px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #0c141a;
+}
+
+.daily-medal strong {
+  font: 800 13px var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.daily-medal span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #c2ccd1;
+}
+
+.daily-medal.medal-gold {
+  border-color: #ffcb38aa;
+  background: linear-gradient(90deg, #ffcb3824, #0c141a);
+  color: var(--gold);
+}
+
+.daily-medal.medal-silver {
+  border-color: #b8c8d4aa;
+  background: linear-gradient(90deg, #b8c8d420, #0c141a);
+  color: #d8e5ee;
+}
+
+.daily-medal.medal-bronze {
+  border-color: #cd8954aa;
+  background: linear-gradient(90deg, #cd895420, #0c141a);
+  color: #e6ae82;
+}
+
+.daily-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: #0b1218;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 12px;
+  color: #c6d0d5;
+}
+
+.daily-stats-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.daily-stats-row svg {
+  color: var(--gold);
+}
+
+.daily-stats-row b {
+  color: #f6f4eb;
+}
+
+.dispatch-preview {
+  margin: 0 0 14px;
+  padding: 12px;
+  background: #070d12;
+  border: 1px dashed #3d4d57;
+  border-radius: 5px;
+  color: #dce4e8;
+  font: 600 11px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.daily-menu-btn {
+  margin-top: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 4px;
+  border: 1px solid #ffcb3855;
+  background: #0c161ee0;
+  color: #f6f4eb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.daily-menu-btn:hover {
+  border-color: var(--gold);
+  background: #172531f2;
+  color: var(--gold);
+}
+
+.daily-menu-btn small {
+  font: 700 10px var(--mono);
+  color: var(--gold);
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #ffcb381c;
+  border: 1px solid #ffcb3844;
+}
+
+.combo-float {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #0b131ae6;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 800 12px var(--mono);
+  pointer-events: none;
+  z-index: 6;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px #000a;
+  animation: combo-rise 0.9s var(--ease-out) forwards;
+}
+
+@keyframes combo-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -55%) scale(0.86);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -185%) scale(0.96);
+  }
+}
+
+.still .combo-float {
+  display: none;
+}

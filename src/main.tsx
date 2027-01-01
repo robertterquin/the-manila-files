@@ -16,6 +16,7 @@ import './styles/career.css'
 import './styles/shortcuts.css'
 import './styles/district-map.css'
 import './styles/syndicate.css'
+import './styles/daily.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
