@@ -652,7 +652,11 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={'c4-' + case4.stage} className="case-view case-tondo">
+            <section
+              key={'c4-' + case4.stage}
+              className="case-view case-tondo"
+              data-district="tondo"
+            >
               <img
                 className="case-backdrop"
                 src={case4.stage === 'ending' ? './art/tondoend.webp' : './art/piergate.webp'}
@@ -723,7 +727,11 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={'c3-' + case3.stage} className="case-view case-intramuros">
+            <section
+              key={'c3-' + case3.stage}
+              className="case-view case-intramuros"
+              data-district="intramuros"
+            >
               <img
                 className="case-backdrop"
                 src={case3.stage === 'ending' ? './art/intramurosend.webp' : './art/records.webp'}
@@ -784,7 +792,11 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={'c2-' + case2.stage} className="case-view case-binondo">
+            <section
+              key={'c2-' + case2.stage}
+              className="case-view case-binondo"
+              data-district="binondo"
+            >
               <img
                 className="case-backdrop"
                 src={case2.stage === 'ending' ? './art/binondoend.webp' : './art/storefront.webp'}
@@ -845,7 +857,7 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={file.stage} className="case-view">
+            <section key={file.stage} className="case-view case-quiapo" data-district="quiapo">
               <img
                 className="case-backdrop"
                 src={file.stage === 'ending' ? './art/ending.webp' : './art/quiapo.webp'}

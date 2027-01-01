@@ -218,7 +218,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const streakLeft =
     r.streak > 1 && r.lastFind !== null ? Math.max(0, Math.min(1, 1 - (r.elapsed - r.lastFind) / 4000)) : 0
   return (
-    <section className="playground">
+    <section className="playground" data-district="quiapo">
       <header className="row bar">
         <div>
           <small className="label">

@@ -8,6 +8,12 @@
   color: #f6f4eb;
   background: #090e12;
   --gold: #ffcb38;
+  --district: #ffcb38;
+  --district-soft: #ffcb3822;
+  --district-border: #ffcb3866;
+  --district-ink: #16140c;
+  --district-bar: linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%);
+  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(255, 203, 56, 0.13) 0%, transparent 70%);
   --line: #ffffff26;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -105,6 +111,60 @@ h3 {
 .case-view.case-tondo .case-backdrop {
   opacity: 0.36;
   filter: blur(11px) hue-rotate(-6deg) saturate(1.08) contrast(1.06);
+}
+[data-district='quiapo'] {
+  --district: #ffcb38;
+  --district-soft: #ffcb3822;
+  --district-border: #ffcb3866;
+  --district-ink: #16140c;
+  --district-bar: linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%);
+  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(255, 203, 56, 0.13) 0%, transparent 70%);
+}
+[data-district='binondo'] {
+  --district: #ff9c54;
+  --district-soft: #ff8c4224;
+  --district-border: #ff9c5470;
+  --district-ink: #1a1008;
+  --district-bar: linear-gradient(90deg, #d95b38 0%, #ffb266 100%);
+  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(236, 98, 56, 0.16) 0%, transparent 70%);
+}
+[data-district='intramuros'] {
+  --district: #e2c179;
+  --district-soft: #e2c17924;
+  --district-border: #e2c17970;
+  --district-ink: #19150b;
+  --district-bar: linear-gradient(90deg, #b89146 0%, #f0d89b 100%);
+  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(216, 179, 106, 0.15) 0%, transparent 70%);
+}
+[data-district='tondo'] {
+  --district: #6bd7e2;
+  --district-soft: #56c8d424;
+  --district-border: #6bd7e270;
+  --district-ink: #07191d;
+  --district-bar: linear-gradient(90deg, #2e9aa8 0%, #8be8f2 100%);
+  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(74, 198, 214, 0.16) 0%, transparent 70%);
+}
+.case-view::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--district-wash);
+  pointer-events: none;
+}
+.case-view .bar,
+.playground .bar {
+  border-bottom-color: var(--district-border);
+}
+.case-view .label,
+.playground .label {
+  color: var(--district);
+}
+.case-view blockquote {
+  border-left-color: var(--district);
+}
+.case-view blockquote b {
+  color: var(--district);
 }
 .noir-rain-canvas {
   position: absolute;

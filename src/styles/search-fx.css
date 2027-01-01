@@ -178,8 +178,8 @@
 .tray-progress-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%);
-  box-shadow: 0 0 10px #ffcb3877;
+  background: var(--district-bar, linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%));
+  box-shadow: 0 0 10px var(--district-border, #ffcb3877);
   transition: width 0.28s var(--ease-out);
 }
 .still .tray-progress-fill {

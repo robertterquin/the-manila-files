@@ -228,7 +228,7 @@ export function BinondoSearch({
     r.streak > 1 && r.lastFind !== null ? Math.max(0, Math.min(1, 1 - (r.elapsed - r.lastFind) / 4000)) : 0
 
   return (
-    <section className="playground">
+    <section className="playground" data-district="binondo">
       <header className="row bar">
         <div>
           <small className="label">

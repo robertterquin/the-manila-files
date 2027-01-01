@@ -227,7 +227,7 @@ export function IntramurosSearch({
       : 0
 
   return (
-    <section className="playground">
+    <section className="playground" data-district="intramuros">
       <header className="row bar">
         <div>
           <small className="label">
