@@ -357,8 +357,10 @@ export function RosaInterview({
           activeId={presented?.id ?? null}
           onPresent={(item) => setPresented(item)}
         />
-        <section className="transcript-box" aria-label="Rosa transcript notes">
-          <div className="label">Transcript · Observation vs. Inference</div>
+        <details className="transcript-box" aria-label="Rosa transcript notes">
+          <summary className="label">
+            Transcript notes ({file.rosaHeard.length + 1}) · Optional
+          </summary>
           <ul>
             <li>
               <span className="kind-badge kind-record">record</span>
@@ -374,7 +376,7 @@ export function RosaInterview({
               )
             })}
           </ul>
-        </section>
+        </details>
       </div>
     </section>
   )
