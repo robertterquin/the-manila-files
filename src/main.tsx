@@ -14,6 +14,7 @@ import './styles/timeline-hud.css'
 import './styles/notes.css'
 import './styles/career.css'
 import './styles/shortcuts.css'
+import './styles/district-map.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
