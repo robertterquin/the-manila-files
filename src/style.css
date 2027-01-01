@@ -3,6 +3,7 @@
 @tailwind utilities;
 :root {
   --font: 'Manrope Variable', sans-serif;
+  --serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   font-family: var(--font);
   color: #f6f4eb;
   background: #090e12;
