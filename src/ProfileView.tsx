@@ -20,6 +20,19 @@ import {
   type BinondoScene,
   type BinondoState,
 } from './case/binondo'
+import {
+  intramurosBonusMeta,
+  intramurosCommendations,
+  intramurosMaxMasteryStars,
+} from './case/intramurosBonus'
+import {
+  intramurosBonusScoreFor,
+  intramurosEarnedStars,
+  intramurosSceneNames,
+  intramurosScoreFor,
+  type IntramurosScene,
+  type IntramurosState,
+} from './case/intramuros'
 import { careerRankProgress } from './case/career'
 import { detectivePortraits } from './case/cast'
 import { bonusScoreFor, earnedStars, scoreFor, stars, type FileState } from './case/investigation'
@@ -58,17 +71,34 @@ const binondoNineStages: readonly (
   { kind: 'bonus', num: '09', id: 'timeAttack' },
 ]
 
-type ProfileTab = 'quiapo' | 'binondo' | 'archive'
+const intramurosNineStages: readonly (
+  | { kind: 'scene'; num: string; id: IntramurosScene }
+  | { kind: 'bonus'; num: string; id: BonusId }
+)[] = [
+  { kind: 'scene', num: '01', id: 'records' },
+  { kind: 'scene', num: '02', id: 'press' },
+  { kind: 'bonus', num: '03', id: 'differences' },
+  { kind: 'scene', num: '04', id: 'kapehan' },
+  { kind: 'scene', num: '05', id: 'courtyard' },
+  { kind: 'bonus', num: '06', id: 'reconstruction' },
+  { kind: 'scene', num: '07', id: 'chambers' },
+  { kind: 'scene', num: '08', id: 'vault' },
+  { kind: 'bonus', num: '09', id: 'timeAttack' },
+]
+
+type ProfileTab = 'quiapo' | 'binondo' | 'intramuros' | 'archive'
 
 export function ProfileView({
   file,
   case2 = null,
+  case3 = null,
   persistent,
   onOpenAccount,
   onLaunchReplay,
 }: {
   file: FileState
   case2?: BinondoState | null
+  case3?: IntramurosState | null
   persistent: boolean
   onOpenAccount?: () => void
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
@@ -77,8 +107,9 @@ export function ProfileView({
   const badge = detectivePortraits[file.portrait ?? 'det-1']
   const totalMastery = earnedStars(file)
   const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
+  const case3Mastery = case3 ? intramurosEarnedStars(case3) : 0
   const unspent = stars(file)
-  const careerStars = seasonMasteryStars(file, case2)
+  const careerStars = seasonMasteryStars(file, case2, case3)
   const rank = careerRankProgress(careerStars)
 
   return (
@@ -139,7 +170,7 @@ export function ProfileView({
         <span className="label">Season 01 career total</span>
         <span>
           {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02: {case2Mastery}
-          /45)
+          /45 · Case 03: {case3Mastery}/45)
         </span>
       </div>
 
@@ -148,6 +179,7 @@ export function ProfileView({
           [
             ['quiapo', 'Case 01 · Quiapo'],
             ['binondo', 'Case 02 · Binondo'],
+            ['intramuros', 'Case 03 · Intramuros'],
             ['archive', 'Case Archive'],
           ] as const
         ).map(([id, label]) => (
@@ -300,8 +332,79 @@ export function ProfileView({
         </>
       )}
 
+      {tab === 'intramuros' && (
+        <>
+          <section className="commendations" aria-label="Case 03 mastery commendations">
+            <div className="label">
+              Case 03 · Intramuros commendations ({case3Mastery} / {intramurosMaxMasteryStars} ★)
+            </div>
+            <div className="commend-grid">
+              {intramurosCommendations.map((c) => {
+                const unlocked = case3Mastery >= c.stars
+                return (
+                  <article key={c.stars} className={'commend-card' + (unlocked ? ' unlocked' : '')}>
+                    <header className="row">
+                      <Award size={18} />
+                      <strong>{c.subtitle}</strong>
+                      {unlocked ? <Check size={16} /> : <Lock size={15} />}
+                    </header>
+                    <h4>{c.title}</h4>
+                    <p>{c.citation}</p>
+                    {!unlocked && (
+                      <small className="fine">
+                        {c.stars - case3Mastery} more mastery{' '}
+                        {c.stars - case3Mastery === 1 ? 'star' : 'stars'} needed
+                      </small>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="stage-scores" aria-label="Case 03 best scores across nine stages">
+            <div className="label">Case 03 · Nine-stage record</div>
+            <ul className="score-list">
+              {intramurosNineStages.map((entry) => {
+                const title =
+                  entry.kind === 'scene'
+                    ? intramurosSceneNames[entry.id]
+                    : intramurosBonusMeta[entry.id].title
+                const total = !case3
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? intramurosScoreFor(case3, entry.id)
+                    : intramurosBonusScoreFor(case3, entry.id)
+                const best = !case3
+                  ? 0
+                  : entry.kind === 'scene'
+                    ? (case3.sceneBest[entry.id] ?? 0)
+                    : (case3.bonusBest?.[entry.id] ?? 0)
+                const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
+                return (
+                  <li key={entry.num}>
+                    <span className="score-num">{entry.num}</span>
+                    <span className="score-name">
+                      <strong>{title}</strong>
+                      <small>
+                        Best {best.toLocaleString('en-US')} · Total {total.toLocaleString('en-US')}
+                      </small>
+                    </span>
+                    <span className="mini-stars" aria-label={earned + ' of 5 stars'}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} size={13} className={earned >= n ? 'lit' : ''} />
+                      ))}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+
       {tab === 'archive' && (
-        <CaseArchive file={file} case2={case2} onLaunchReplay={onLaunchReplay} />
+        <CaseArchive file={file} case2={case2} case3={case3} onLaunchReplay={onLaunchReplay} />
       )}
 
       {onOpenAccount && (

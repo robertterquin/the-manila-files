@@ -70,7 +70,7 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('Senior Detective')
     expect(host.textContent).toContain('12 ★ to Homicide Lead')
     expect(host.textContent).toContain('30 / 45')
-    expect(host.textContent).toContain('38 / 135 ★ (Case 01: 30/45 · Case 02: 8/45)')
+    expect(host.textContent).toContain('38 / 135 ★ (Case 01: 30/45 · Case 02: 8/45 · Case 03: 0/45)')
 
     // Switch to Case 02 tab and verify Binondo 9-stage record renders
     const case2Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
