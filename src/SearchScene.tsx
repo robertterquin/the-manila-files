@@ -1,16 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  Lightbulb,
-  Minus,
-  Pause,
-  Plus,
-  ScanSearch,
-  Search,
-  X,
-} from 'lucide-react'
+import { Clock3, Lightbulb, Minus, Pause, Plus, ScanSearch, Search, X } from 'lucide-react'
 import type { SettingsState } from './App'
 import { useCase, updateRound, type FileState } from './case/investigation'
 import { advance, pick, hint } from './case/search'
@@ -26,6 +15,9 @@ import {
 } from './case/terminal'
 import { sound } from './audio'
 import { SceneAtmosphere } from './SceneAtmosphere'
+import { PanControls } from './PanControls'
+import { useFieldTip } from './useFieldTip'
+import { useSearchViewport } from './useSearchViewport'
 
 const keyEvidenceIds = new Set<Target>([
   'plate',
@@ -76,100 +68,24 @@ function Detail({ id, local, photo }: { id: Target; local: boolean; photo: strin
   )
 }
 
-// Keep the indicator in sync with drags, keyboard focus, hints and device rotation.
-function PanControls({ viewport }: { viewport: HTMLDivElement }) {
-  const [view, setView] = useState({ left: 0, width: 0, total: 0 })
-  useEffect(() => {
-    function measure() {
-      setView({
-        left: viewport.scrollLeft,
-        width: viewport.clientWidth,
-        total: viewport.scrollWidth,
-      })
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(viewport)
-    observer.observe(viewport.firstElementChild!)
-    viewport.addEventListener('scroll', measure)
-    return () => {
-      observer.disconnect()
-      viewport.removeEventListener('scroll', measure)
-    }
-  }, [viewport])
-  if (view.total <= view.width + 1) return null
-  function pan(direction: number) {
-    viewport.scrollBy({ left: direction * view.width * 0.72, behavior: 'instant' })
-  }
-  return (
-    <div className="pan" role="group" aria-label="Pan across the scene">
-      <button aria-label="Pan left" disabled={view.left < 1} onClick={() => pan(-1)}>
-        <ChevronLeft />
-      </button>
-      <span className="pan-track" aria-hidden="true">
-        <i
-          style={{
-            width: (view.width / view.total) * 100 + '%',
-            left: (view.left / view.total) * 100 + '%',
-          }}
-        />
-      </span>
-      <button
-        aria-label="Pan right"
-        disabled={view.left + view.width >= view.total - 1}
-        onClick={() => pan(1)}
-      >
-        <ChevronRight />
-      </button>
-    </div>
-  )
-}
 export function SearchScene({ file, write, paused, pause, prefs }: Props) {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const image = useRef<HTMLImageElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number; moving: boolean } | null>(
     null,
   )
-  const pinch = useRef<{ dist: number; zoom: number } | null>(null)
   const finishTimer = useRef<number | null>(null)
-  const zoomRef = useRef(1)
-  const [zoom, setZoom] = useState(1)
-  zoomRef.current = zoom
   const [ready, setReady] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
   const [shaking, setShaking] = useState(false)
   const [clueToast, setClueToast] = useState<string | null>(null)
-  const [loupeOn, setLoupeOn] = useState(false)
-  const [loupePos, setLoupePos] = useState<{ x: number; y: number; u: number; v: number } | null>(
-    null,
-  )
-  const [tipDismissed, setTipDismissed] = useState(() => {
-    try {
-      return window.localStorage.getItem('manila-field-tip-dismissed') === '1'
-    } catch {
-      return false
-    }
-  })
-  function dismissTip() {
-    setTipDismissed(true)
-    try {
-      window.localStorage.setItem('manila-field-tip-dismissed', '1')
-    } catch {
-      /* Ignore storage restrictions. */
-    }
-  }
+  const { tipDismissed, dismissTip } = useFieldTip()
+  const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
+    useSearchViewport({ viewport, image, ready, paused, still: prefs.still })
   const [label, setLabel] = useState<Target | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
-  const [wideTray, setWideTray] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 1024,
-  )
-  useEffect(() => {
-    const onResize = () => setWideTray(window.innerWidth >= 1024)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
   const scene = file.scene ?? 'terminal'
   const photo = photos[scene]
   const r = file.round
@@ -224,16 +140,6 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     return () => clearTimeout(t)
   }, [shaking])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!paused && (e.key === 'l' || e.key === 'L')) {
-        setLoupeOn((v) => !v)
-        setLoupePos(null)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [paused])
-  useEffect(() => {
     if (!clueToast) return
     const t = setTimeout(() => setClueToast(null), 2400)
     return () => clearTimeout(t)
@@ -250,87 +156,6 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       return () => clearTimeout(t)
     }
   }, [hinted])
-  function focusAt(x: number, y: number) {
-    const v = viewport!,
-      img = image.current!
-    v.scrollTo({
-      left: img.parentElement!.offsetLeft + x * img.clientWidth - v.clientWidth / 2,
-      top: img.parentElement!.offsetTop + y * img.clientHeight - v.clientHeight / 2,
-      behavior: prefs.still ? 'instant' : 'smooth',
-    })
-  }
-  function resize(scale: number) {
-    const clamped = Math.max(1, Math.min(3, Math.round(scale * 4) / 4))
-    const v = viewport,
-      img = image.current
-    if (!v || !img) {
-      setZoom(clamped)
-      return
-    }
-    const x = (v.scrollLeft + v.clientWidth / 2 - img.parentElement!.offsetLeft) / img.clientWidth
-    const y = (v.scrollTop + v.clientHeight / 2 - img.parentElement!.offsetTop) / img.clientHeight
-    setZoom(clamped)
-    requestAnimationFrame(() => {
-      if (image.current) focusAt(x, y)
-    })
-  }
-  useEffect(() => {
-    if (!viewport || !ready || paused) return
-    const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey && !(Math.abs(e.deltaY) >= 24 && Math.abs(e.deltaX) === 0))
-        return
-      e.preventDefault()
-      const step = e.deltaY < 0 ? 0.25 : -0.25
-      const next = Math.max(1, Math.min(3, Math.round((zoomRef.current + step) * 4) / 4))
-      if (next === zoomRef.current) return
-      const img = image.current
-      if (!img) {
-        setZoom(next)
-        return
-      }
-      const rect = img.getBoundingClientRect()
-      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
-      setZoom(next)
-      requestAnimationFrame(() => {
-        if (!image.current) return
-        const el = image.current
-        viewport.scrollTo({
-          left: el.parentElement!.offsetLeft + x * el.clientWidth - viewport.clientWidth / 2,
-          top: el.parentElement!.offsetTop + y * el.clientHeight - viewport.clientHeight / 2,
-          behavior: 'instant',
-        })
-      })
-    }
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 2) {
-        const [a, b] = [e.touches[0], e.touches[1]]
-        pinch.current = { dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom: zoomRef.current }
-      }
-    }
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 2 && pinch.current && pinch.current.dist > 10) {
-        e.preventDefault()
-        const [a, b] = [e.touches[0], e.touches[1]]
-        const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
-        const next = Math.max(1, Math.min(3, Math.round((pinch.current.zoom * (dist / pinch.current.dist)) * 4) / 4))
-        setZoom(next)
-      }
-    }
-    const onTouchEnd = () => {
-      pinch.current = null
-    }
-    viewport.addEventListener('wheel', onWheel, { passive: false })
-    viewport.addEventListener('touchstart', onTouchStart, { passive: true })
-    viewport.addEventListener('touchmove', onTouchMove, { passive: false })
-    viewport.addEventListener('touchend', onTouchEnd)
-    return () => {
-      viewport.removeEventListener('wheel', onWheel)
-      viewport.removeEventListener('touchstart', onTouchStart)
-      viewport.removeEventListener('touchmove', onTouchMove)
-      viewport.removeEventListener('touchend', onTouchEnd)
-    }
-  }, [viewport, ready, paused])
   function reveal() {
     const next = hint(r)
     if (next === r || hinted) return
