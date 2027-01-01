@@ -10,6 +10,7 @@ import {
   Cloud,
   FileSearch,
   FolderOpen,
+  Keyboard,
   Lock,
   MapPin,
   Maximize,
@@ -34,6 +35,7 @@ import { BinondoCase } from './BinondoCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
+import { ShortcutSheet } from './ShortcutSheet'
 import { abandonSearch, start, useCase, stars, visit } from './case/investigation'
 import {
   binondoStars,
@@ -58,6 +60,7 @@ import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from '
 
 type Panel =
   | 'help'
+  | 'shortcuts'
   | 'settings'
   | 'pause'
   | 'profile'
@@ -271,11 +274,30 @@ export function App() {
       inCase && (panel === 'help' || panel === 'settings' || panel === 'medals') ? 'pause' : null,
     )
   useEffect(() => {
-    const escape = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (!panel && inCase && e.key === 'Escape') {
         e.preventDefault()
         pushGuard('panel:pause')
         setPanel('pause')
+        return
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null
+        const tag = target?.tagName
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target?.isContentEditable
+        )
+          return
+        e.preventDefault()
+        if (panel === 'shortcuts') {
+          setPanel(null)
+        } else if (!panel || panel === 'pause') {
+          pushGuard('panel:shortcuts')
+          setPanel('shortcuts')
+        }
       }
     }
     const back = () => {
@@ -316,11 +338,11 @@ export function App() {
       if (document.hidden && searching && !panel) setPanel('pause')
     }
     document.addEventListener('fullscreenchange', change)
-    document.addEventListener('keydown', escape)
+    document.addEventListener('keydown', onKeyDown)
     document.addEventListener('visibilitychange', hide)
     window.addEventListener('popstate', back)
     return () => {
-      document.removeEventListener('keydown', escape)
+      document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('fullscreenchange', change)
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
@@ -379,6 +401,14 @@ export function App() {
         onClick={() => toggle('sound')}
       >
         {prefs.sound ? <Volume2 /> : <VolumeX />}
+      </button>
+      <button
+        aria-label="Keyboard shortcuts"
+        title="Keyboard shortcuts (?)"
+        className="icon"
+        onClick={() => openPanel('shortcuts')}
+      >
+        <Keyboard />
       </button>
       <button
         aria-label="Settings"
@@ -812,6 +842,15 @@ export function App() {
           </button>
         </Sheet>
       )}
+      {panel === 'shortcuts' && (
+        <Sheet title="Keyboard shortcuts" wide close={() => setPanel(null)}>
+          <ShortcutSheet />
+          <button className="primary mt-4" onClick={() => setPanel(null)}>
+            <Check />
+            Got it
+          </button>
+        </Sheet>
+      )}
       {panel === 'help' && (
         <Sheet title="How to play" close={dismiss}>
           <h3>
@@ -911,6 +950,10 @@ export function App() {
           <button className="quiet" onClick={() => setPanel('settings')}>
             <Settings />
             Settings
+          </button>
+          <button className="quiet" onClick={() => setPanel('shortcuts')}>
+            <Keyboard />
+            Keyboard shortcuts (?)
           </button>
           <button className="quiet" onClick={() => setPanel('help')}>
             <CircleHelp />
