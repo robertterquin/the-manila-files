@@ -60,6 +60,16 @@ export function DistrictMap({
     tondo: !!(case4?.closed || case4?.stage === 'ending'),
   }
 
+  const recommendedCase: CaseId | null = !closedByCase.quiapo
+    ? 'quiapo'
+    : !closedByCase.binondo
+      ? 'binondo'
+      : !closedByCase.intramuros
+        ? 'intramuros'
+        : !closedByCase.tondo
+          ? 'tondo'
+          : null
+
   function statusLine(id: CaseId) {
     if (id === 'tondo') {
       return closedByCase.tondo ? 'Season 01 closed' : case4 ? 'In progress' : 'Open case 04'
@@ -204,6 +214,11 @@ export function DistrictMap({
         })}
       </div>
 
+      <p className="story-order-note">
+        <strong>Story order:</strong> Play <b>Case 01 → 02 → 03 → 04</b> in order to follow the
+        syndicate trail from Quiapo to Pier 14 (or jump into any district anytime).
+      </p>
+
       <div className="district-list" aria-label="Manila city map">
         {districts.map((d) =>
           d.status === 'active' ? (
@@ -216,7 +231,14 @@ export function DistrictMap({
             >
               <img src={casePhotos[d.id as CaseId]} alt="" />
               <span>
-                <small>{d.caseCode}</small>
+                <small>
+                  {d.caseCode}
+                  {recommendedCase === d.id && (
+                    <b className="folder-rec-badge">
+                      {d.id === 'quiapo' && !file ? 'Start here' : 'Play next'}
+                    </b>
+                  )}
+                </small>
                 <strong>{caseHeadings[d.id as CaseId]}</strong>
                 <em className="folder-meta">
                   <span>{statusLine(d.id as CaseId)}</span>
