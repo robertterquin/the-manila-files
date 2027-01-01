@@ -55,6 +55,7 @@ const rudyExhibits: readonly PresentOption[] = [
 import { BonusDifferences } from './BonusDifferences'
 import { BonusReconstruction } from './BonusReconstruction'
 import { BonusTimeAttack } from './BonusTimeAttack'
+import { LiaHintToggle } from './GuidedBoard'
 import type { BooleanSetting, SettingsState } from './App'
 
 type Props = {
@@ -230,6 +231,10 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
           <div className="plate" aria-label={'License plate ' + plate}>
             {plate}
           </div>
+          <LiaHintToggle
+            plainGoal="Match Nestor’s jeepney plate (TVN 642) against the handwritten terminal departure log."
+            hint="Look for exact plate TVN 642 in the list below — it logged a midnight departure at 12:08 AM."
+          />
           <div className="ledger">
             {departures.map((row, i) => (
               <button

@@ -9,7 +9,6 @@ import { EvidenceJournalView, SuspectsBoardView } from './CaseBoardViews'
 import { aligned } from './case/camera'
 import {
   ArrowRight,
-  BookOpen,
   Check,
   FileText,
   FlaskConical,
@@ -43,7 +42,19 @@ import {
   accuse,
 } from './case/investigation'
 import { bonusIds, bonusMastery, bonusMeta, maxMasteryStars } from './case/bonus'
-import { diagnoseAccusation, openCaseNote, suspects } from './case/cast'
+import { diagnoseAccusation, suspects } from './case/cast'
+import {
+  quiapoAccuseGroups,
+  quiapoActionGuides,
+  quiapoNextLead,
+  quiapoStorySteps,
+} from './case/guided'
+import {
+  GuidedFindings,
+  LiaHintToggle,
+  NextLeadHero,
+  StoryProgressStrip,
+} from './GuidedBoard'
 import { mastery } from './case/search'
 import { photos, sceneNames, scenes } from './case/terminal'
 
@@ -177,6 +188,11 @@ export function InvestigationDesk({
               )}
             </>
           )}
+          <LiaHintToggle
+            key={f.action}
+            plainGoal={quiapoActionGuides[f.action].plainGoal}
+            hint={quiapoActionGuides[f.action].hint}
+          />
           <p>{a.question}</p>
           {f.action === 'sync' ? (
             <button
@@ -250,33 +266,14 @@ export function InvestigationDesk({
               {suspect === s.id && <Check />}
             </button>
           ))}
-          <fieldset className="findings">
-            <legend>Supporting findings ({findings.length}/3 selected)</legend>
-            {(
-              [
-                ['fare', 'Migs left after the unauthorized fare'],
-                ['log', 'The dispatch log alone names the driver'],
-                ['identity', 'Both camera events align; passage review identifies the same person'],
-                ['repairs', 'Two separate repairs appear on the original job card'],
-                ['motive', 'The signed reconciliation charged one job twice'],
-                ['clock', 'The garage clock already agrees with the street clock'],
-              ] as const
-            ).map(([id, label]) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={findings.includes(id)}
-                  onChange={(e) => {
-                    setWrong(false)
-                    setFindings((old) =>
-                      e.target.checked ? [...old, id] : old.filter((v) => v !== id),
-                    )
-                  }}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <GuidedFindings
+            groups={quiapoAccuseGroups}
+            findings={findings}
+            onToggle={(id, checked) => {
+              setWrong(false)
+              setFindings((old) => (checked ? [...old, id] : old.filter((v) => v !== id)))
+            }}
+          />
           <button
             className="primary"
             disabled={!suspect}
@@ -433,8 +430,16 @@ export function InvestigationDesk({
     )
   }
 
-  const note = openCaseNote(f)
+  const nextLead = quiapoNextLead(f)
   const labUnlocked = isSolved(f, 'sync')
+
+  function runNextLead() {
+    if (nextLead.kind === 'lead') write(openLead(f))
+    else if (nextLead.kind === 'search' && nextLead.scene) write(visit(f, nextLead.scene))
+    else if (nextLead.kind === 'action' && nextLead.action) write(openAction(f, nextLead.action))
+    else if (nextLead.kind === 'accuse') write({ ...f, stage: 'accuse' })
+    else if (nextLead.kind === 'ending') write({ ...f, stage: 'ending' })
+  }
 
   return (
     <article className="desk case-board">
@@ -477,14 +482,15 @@ export function InvestigationDesk({
 
         {tab === 'scenes' && (
           <div key="scenes" className="tab-panel">
-            <div className="case-note">
-              <BookOpen size={18} />
-              <div>
-                <div className="label">Case note</div>
-                <strong>{note.question}</strong>
-                <span>{note.nextStep}</span>
-              </div>
-            </div>
+            <StoryProgressStrip steps={quiapoStorySteps(f)} />
+            <NextLeadHero
+              lead={{
+                badge: nextLead.badge,
+                summary: nextLead.summary,
+                cta: nextLead.cta,
+                onAction: runNextLead,
+              }}
+            />
             <div className="chapter-grid">
               {scenes.map((scene, i) => {
                 const locked = !available(f, scene),
