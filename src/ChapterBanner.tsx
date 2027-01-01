@@ -90,7 +90,7 @@ export function ChapterBanner({
   return (
     <aside
       className={'chapter-banner is-' + milestone.kind}
-      role="status"
+      role="region"
       aria-live="polite"
       aria-label={`${milestone.tag}: ${milestone.title}`}
       onClick={onDismiss}

@@ -12,14 +12,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   type FileState,
   ask,
+  canAccuse,
   compare,
+  isSolved,
   openAction,
   openLead,
   questions,
   replay,
+  rudyDone,
   scoreFor,
   visit,
 } from './case/investigation'
+import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
 import { quiapoNextLead } from './case/guided'
 import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
 import { bonus, mastery, total } from './case/search'
@@ -79,6 +83,44 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
     if (answer !== undefined) reply.current?.scrollIntoView?.({ block: 'nearest' })
   }, [answer])
   const { round: r } = f
+  const { milestone, dismissMilestone } = useMilestoneBanner(
+    'quiapo',
+    [
+      {
+        id: 'q-ch2',
+        unlocked: rudyDone(f) && isSolved(f, 'receipt'),
+        tag: 'Chapter 2 unlocked',
+        title: 'The Alibi',
+        subtitle: 'Follow the pink receipt across the street to Paresan ni Tess.',
+        kind: 'chapter',
+      },
+      {
+        id: 'q-ch3',
+        unlocked: isSolved(f, 'tess') && isSolved(f, 'street'),
+        tag: 'Chapter 3 unlocked',
+        title: 'The Repair Trail',
+        subtitle: 'Migs is cleared — inspect the garage repair bay and office records.',
+        kind: 'chapter',
+      },
+      {
+        id: 'q-lab',
+        unlocked: isSolved(f, 'sync'),
+        tag: 'Lab Report ML-25-0118',
+        title: 'Forensic Findings Ready',
+        subtitle: 'Dr. Ana Soriano’s medico-legal report and −4 min clock sync are complete.',
+        kind: 'lab',
+      },
+      {
+        id: 'q-accuse',
+        unlocked: canAccuse(f),
+        tag: 'Final Assessment Ready',
+        title: 'Name the Culprit',
+        subtitle: 'Every Quiapo lead is verified — submit your evidence-backed assessment.',
+        kind: 'finale',
+      },
+    ],
+    { soundOn: prefs.sound, sfxVolume: prefs.sfxVolume, still: prefs.still },
+  )
   useEffect(() => {
     if (f.stage === 'results' && r.queue.length === 0) {
       recordChallengeRun('quiapo', f.scene ?? 'terminal', r)
@@ -108,16 +150,19 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
   }
   if (['hub', 'action', 'accuse', 'ending'].includes(f.stage))
     return (
-      <InvestigationDesk
-        file={f}
-        write={write}
-        translation={prefs.translation}
-        reducedGore={prefs.reducedGore}
-        tapControls={prefs.tapControls}
-        still={prefs.still}
-        onOpenCase2={onOpenCase2}
-        paused={paused}
-      />
+      <>
+        <ChapterBanner milestone={milestone} onDismiss={dismissMilestone} />
+        <InvestigationDesk
+          file={f}
+          write={write}
+          translation={prefs.translation}
+          reducedGore={prefs.reducedGore}
+          tapControls={prefs.tapControls}
+          still={prefs.still}
+          onOpenCase2={onOpenCase2}
+          paused={paused}
+        />
+      </>
     )
   if (f.stage === 'brief')
     return (
