@@ -1,5 +1,14 @@
 import { bonusIds, type BonusId } from './bonus'
+import { decodeBinondo, type BinondoState } from './binondo'
+import type { ChallengeMap } from './career'
+import { decodeIntramuros, type IntramurosState } from './intramuros'
 import { decode, earnedStars, type ActionId, type FileState } from './investigation'
+import {
+  mergeBinondoSaves,
+  mergeChallenges,
+  mergeIntramurosSaves,
+  sanitizeChallenges,
+} from './multiMerge'
 import { scenes, type Scene } from './terminal'
 
 export const contentVersion = 'case01-v1'
@@ -8,21 +17,40 @@ const dbName = 'manila-files-db'
 const storeName = 'saves'
 const recordKey = 'pilot:v1'
 
+export type SeasonExtras = {
+  case2?: BinondoState | null
+  case3?: IntramurosState | null
+  challenges?: ChallengeMap
+}
+
 export type SaveEnvelope = {
   version: 1
   contentVersion: string
   revision: number
   updatedAt: string
   file: FileState
+  case2?: BinondoState
+  case3?: IntramurosState
+  challenges?: ChallengeMap
 }
 
-export function createEnvelope(file: FileState, prevRevision = 0): SaveEnvelope {
+export function createEnvelope(
+  file: FileState,
+  prevRevision = 0,
+  extras?: SeasonExtras,
+): SaveEnvelope {
+  const cleanChallenges = extras?.challenges ? sanitizeChallenges(extras.challenges) : undefined
   return {
     version: 1,
     contentVersion,
     revision: Math.max(1, prevRevision + 1),
     updatedAt: new Date().toISOString(),
     file,
+    ...(extras?.case2 ? { case2: extras.case2 } : {}),
+    ...(extras?.case3 ? { case3: extras.case3 } : {}),
+    ...(cleanChallenges && Object.keys(cleanChallenges).length
+      ? { challenges: cleanChallenges }
+      : {}),
   }
 }
 
@@ -44,7 +72,21 @@ export function parseEnvelope(raw: string | null): SaveEnvelope | null {
           ? parsed.updatedAt
           : new Date().toISOString()
       const cv = typeof parsed.contentVersion === 'string' ? parsed.contentVersion : contentVersion
-      return { version: 1, contentVersion: cv, revision: rev, updatedAt, file: validFile }
+      const validCase2 = parsed.case2 ? decodeBinondo(JSON.stringify(parsed.case2)) : null
+      const validCase3 = parsed.case3 ? decodeIntramuros(JSON.stringify(parsed.case3)) : null
+      const cleanChallenges = parsed.challenges ? sanitizeChallenges(parsed.challenges) : undefined
+      return {
+        version: 1,
+        contentVersion: cv,
+        revision: rev,
+        updatedAt,
+        file: validFile,
+        ...(validCase2 ? { case2: validCase2 } : {}),
+        ...(validCase3 ? { case3: validCase3 } : {}),
+        ...(cleanChallenges && Object.keys(cleanChallenges).length
+          ? { challenges: cleanChallenges }
+          : {}),
+      }
     }
     const bare = decode(raw)
     if (!bare) return null
@@ -69,7 +111,21 @@ export function savesDiffer(a: FileState, b: FileState): boolean {
 }
 
 export function detectConflict(local: SaveEnvelope, remote: SaveEnvelope): boolean {
-  return savesDiffer(local.file, remote.file)
+  if (savesDiffer(local.file, remote.file)) return true
+  if (JSON.stringify(local.case2 ?? null) !== JSON.stringify(remote.case2 ?? null)) return true
+  if (JSON.stringify(local.case3 ?? null) !== JSON.stringify(remote.case3 ?? null)) return true
+  if (JSON.stringify(local.challenges ?? {}) !== JSON.stringify(remote.challenges ?? {}))
+    return true
+  return false
+}
+
+export function mergeEnvelopes(local: SaveEnvelope, remote: SaveEnvelope): SaveEnvelope {
+  const maxRev = Math.max(local.revision, remote.revision)
+  return createEnvelope(mergeSaves(local.file, remote.file), maxRev, {
+    case2: mergeBinondoSaves(local.case2, remote.case2),
+    case3: mergeIntramurosSaves(local.case3, remote.case3),
+    challenges: mergeChallenges(local.challenges, remote.challenges),
+  })
 }
 
 function uniqueStrings<T extends string>(a?: readonly T[], b?: readonly T[]): T[] | undefined {
