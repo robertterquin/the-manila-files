@@ -456,6 +456,14 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
         )}
       </div>
       <footer className="tray">
+        <div className="tray-progress" aria-hidden="true">
+          <span
+            className="tray-progress-fill"
+            style={{
+              width: `${(r.found.length / Math.max(1, r.found.length + r.queue.length)) * 100}%`,
+            }}
+          />
+        </div>
         <span className="count">
           <ScanSearch />
           {r.found.length} / {r.found.length + r.queue.length}

@@ -161,3 +161,34 @@
   transform: translate(-50%, -50%);
 }
 
+/* Phase 18: Slim top-edge search progress bar across all 5 search modes. */
+.tray {
+  position: relative;
+}
+.tray-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #ffffff14;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tray-progress-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%);
+  box-shadow: 0 0 10px #ffcb3877;
+  transition: width 0.28s var(--ease-out);
+}
+.still .tray-progress-fill {
+  transition: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray-progress-fill {
+    transition: none;
+  }
+}
+

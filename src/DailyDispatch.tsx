@@ -485,6 +485,14 @@ export function DailyDispatch({
       </div>
 
       <footer className="tray" aria-label="Daily dispatch target list">
+        <div className="tray-progress" aria-hidden="true">
+          <span
+            className="tray-progress-fill"
+            style={{
+              width: `${(round.found.length / Math.max(1, round.found.length + round.queue.length)) * 100}%`,
+            }}
+          />
+        </div>
         <span className="count" aria-label={`${round.found.length} of 9 found`}>
           <Eye size={18} />
           {round.found.length}/9
