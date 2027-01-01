@@ -81,6 +81,7 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
   // Present Exhibit confrontation during Rudy interview.
   await press(/Check dispatch record/)
   await press(/TVN 642/)
+  await press(/Show an exhibit/)
   await press('Dispatch Log (12:08 AM)')
   await expect(page.getByText(/stepped out for coffee/)).toBeVisible()
   await press('Ask about the jeep')
@@ -92,6 +93,7 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
 
   // Present Exhibit confrontation during Tess interview.
   await press(/Interview Tess/)
+  await press(/Show an exhibit/)
   await press('Pink Slip 013764')
   await expect(page.getByText(/that’s my handwriting/i)).toBeVisible()
   await press('Ask about his order')

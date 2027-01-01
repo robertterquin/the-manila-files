@@ -1,4 +1,5 @@
-import { FileCheck } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, ChevronUp, FileCheck } from 'lucide-react'
 import { sound } from './audio'
 
 export type PresentOption = {
@@ -17,28 +18,45 @@ export function PresentShelf({
   activeId: string | null
   onPresent: (item: PresentOption) => void
 }) {
+  const [open, setOpen] = useState(Boolean(activeId))
+  const expanded = open || Boolean(activeId)
+
   return (
     <section className="present-shelf" aria-label="Present exhibit">
-      <div className="present-head">
-        <FileCheck size={14} />
-        <span>Present exhibit</span>
-      </div>
-      <div className="present-chips">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={'present-chip' + (activeId === item.id ? ' active' : '')}
-            aria-pressed={activeId === item.id}
-            onClick={() => {
-              sound('paper', true, 0.55)
-              onPresent(item)
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <button
+        type="button"
+        className="present-toggle"
+        aria-expanded={expanded}
+        onClick={() => {
+          sound('paper', true, 0.4)
+          setOpen((v) => !v)
+        }}
+      >
+        <span className="present-toggle-label">
+          <FileCheck size={14} />
+          <span>Show an exhibit</span>
+          <small>Optional · {items.length}</small>
+        </span>
+        {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+      </button>
+      {expanded && (
+        <div className="present-chips">
+          {items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={'present-chip' + (activeId === item.id ? ' active' : '')}
+              aria-pressed={activeId === item.id}
+              onClick={() => {
+                sound('paper', true, 0.55)
+                onPresent(item)
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

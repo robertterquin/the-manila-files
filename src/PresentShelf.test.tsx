@@ -36,7 +36,31 @@ describe('PresentShelf', () => {
     vi.unstubAllGlobals()
   })
 
-  test('renders exhibit chips, invokes onPresent, and marks active chip pressed', async () => {
+  test('stays collapsed by default when optional and expands to render exhibit chips on click', async () => {
+    const onPresent = vi.fn()
+    await act(async () => {
+      root.render(<PresentShelf items={sampleItems} activeId={null} onPresent={onPresent} />)
+    })
+
+    expect(host.querySelectorAll('button.present-chip')).toHaveLength(0)
+    const toggle = host.querySelector<HTMLButtonElement>('button.present-toggle')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    await act(async () => {
+      toggle.click()
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('button.present-chip'))
+    expect(buttons).toHaveLength(2)
+
+    await act(async () => {
+      buttons[1].click()
+    })
+    expect(onPresent).toHaveBeenCalledTimes(1)
+    expect(onPresent).toHaveBeenCalledWith(sampleItems[1])
+  })
+
+  test('renders exhibit chips immediately when an activeId is selected', async () => {
     const onPresent = vi.fn()
     await act(async () => {
       root.render(
@@ -50,11 +74,5 @@ describe('PresentShelf', () => {
     expect(buttons[0].classList.contains('active')).toBe(true)
     expect(buttons[1].getAttribute('aria-pressed')).toBe('false')
     expect(buttons[1].classList.contains('active')).toBe(false)
-
-    await act(async () => {
-      ;(buttons[1] as HTMLButtonElement).click()
-    })
-    expect(onPresent).toHaveBeenCalledTimes(1)
-    expect(onPresent).toHaveBeenCalledWith(sampleItems[1])
   })
 })
