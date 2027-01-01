@@ -335,6 +335,29 @@ export function IntramurosCase({
     const tally = intramurosBonus(r)
     const score = intramurosScoreFor(f, f.scene)
     const gained = mastery(score) - mastery(score - points)
+    const nextLead = intramurosNextLead(f)
+    const canJumpDirect =
+      (nextLead.kind === 'action' && nextLead.action) ||
+      (nextLead.kind === 'search' && nextLead.scene && nextLead.scene !== f.scene) ||
+      nextLead.kind === 'accuse'
+    const runNextFromResults = () => {
+      const fromHub: IntramurosState = { ...f, stage: 'hub' }
+      if (nextLead.kind === 'action' && nextLead.action) {
+        write(openIntramurosAction(fromHub, nextLead.action))
+      } else if (nextLead.kind === 'search' && nextLead.scene) {
+        write(
+          visitIntramuros(
+            fromHub,
+            nextLead.scene,
+            intramurosRoundQueue(nextLead.scene, intramurosScoreFor(f, nextLead.scene) > 0),
+          ),
+        )
+      } else if (nextLead.kind === 'accuse') {
+        write({ ...f, stage: 'accuse' })
+      } else {
+        hub()
+      }
+    }
     return (
       <article className="desk compact">
         <div className="body">
@@ -364,7 +387,12 @@ export function IntramurosCase({
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {intramurosSceneNames[f.scene]} evidence logged in Case 03.
           </p>
-          <button className="primary" onClick={hub}>
+          {canJumpDirect && (
+            <button className="primary" onClick={runNextFromResults}>
+              {nextLead.cta} <ArrowRight />
+            </button>
+          )}
+          <button className={canJumpDirect ? 'quiet' : 'primary'} onClick={hub}>
             Investigation board <ArrowRight />
           </button>
           <button

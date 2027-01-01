@@ -13,11 +13,14 @@ import {
   type FileState,
   ask,
   compare,
+  openAction,
   openLead,
   questions,
   replay,
   scoreFor,
+  visit,
 } from './case/investigation'
+import { quiapoNextLead } from './case/guided'
 import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
 import { bonus, mastery, total } from './case/search'
 import { departures, plate, sceneNames, type Scene } from './case/terminal'
@@ -167,7 +170,25 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
         </div>
       </article>
     )
-  if (f.stage === 'results')
+  if (f.stage === 'results') {
+    const nextLead = quiapoNextLead(f)
+    const canJumpDirect =
+      !terminal &&
+      ((nextLead.kind === 'action' && nextLead.action) ||
+        (nextLead.kind === 'search' && nextLead.scene && nextLead.scene !== f.scene) ||
+        nextLead.kind === 'accuse')
+    const runNextFromResults = () => {
+      const fromHub: FileState = { ...f, stage: 'hub' }
+      if (nextLead.kind === 'action' && nextLead.action) {
+        write(openAction(fromHub, nextLead.action))
+      } else if (nextLead.kind === 'search' && nextLead.scene) {
+        write(visit(fromHub, nextLead.scene))
+      } else if (nextLead.kind === 'accuse') {
+        write({ ...f, stage: 'accuse' })
+      } else {
+        board()
+      }
+    }
     return (
       <article className="desk compact">
         <div className="body">
@@ -212,7 +233,12 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
               <ArrowRight />
             </button>
           )}
-          <button className={terminal ? 'quiet' : 'primary'} onClick={board}>
+          {canJumpDirect && (
+            <button className="primary" onClick={runNextFromResults}>
+              {nextLead.cta} <ArrowRight />
+            </button>
+          )}
+          <button className={terminal || canJumpDirect ? 'quiet' : 'primary'} onClick={board}>
             Investigation board <ArrowRight />
           </button>
           <button className="quiet" onClick={playAgain}>
@@ -221,6 +247,7 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
         </div>
       </article>
     )
+  }
   if (f.stage === 'log')
     return (
       <article className="desk compact">

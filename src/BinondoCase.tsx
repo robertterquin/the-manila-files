@@ -311,6 +311,23 @@ export function BinondoCase({
     const tally = binondoBonus(r)
     const score = binondoScoreFor(f, f.scene)
     const gained = mastery(score) - mastery(score - points)
+    const nextLead = binondoNextLead(f)
+    const canJumpDirect =
+      (nextLead.kind === 'action' && nextLead.action) ||
+      (nextLead.kind === 'search' && nextLead.scene && nextLead.scene !== f.scene) ||
+      nextLead.kind === 'accuse'
+    const runNextFromResults = () => {
+      const fromHub: BinondoState = { ...f, stage: 'hub' }
+      if (nextLead.kind === 'action' && nextLead.action) {
+        write(openBinondoAction(fromHub, nextLead.action))
+      } else if (nextLead.kind === 'search' && nextLead.scene) {
+        write(visitBinondo(fromHub, nextLead.scene, binondoRoundQueue(nextLead.scene, binondoScoreFor(f, nextLead.scene) > 0)))
+      } else if (nextLead.kind === 'accuse') {
+        write({ ...f, stage: 'accuse' })
+      } else {
+        hub()
+      }
+    }
     return (
       <article className="desk compact">
         <div className="body">
@@ -340,7 +357,12 @@ export function BinondoCase({
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {binondoSceneNames[f.scene]} evidence logged in Case 02.
           </p>
-          <button className="primary" onClick={hub}>
+          {canJumpDirect && (
+            <button className="primary" onClick={runNextFromResults}>
+              {nextLead.cta} <ArrowRight />
+            </button>
+          )}
+          <button className={canJumpDirect ? 'quiet' : 'primary'} onClick={hub}>
             Investigation board <ArrowRight />
           </button>
           <button

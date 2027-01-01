@@ -343,6 +343,29 @@ export function TondoCase({
     const tally = tondoBonus(r)
     const score = tondoScoreFor(f, f.scene)
     const gained = mastery(score) - mastery(score - points)
+    const nextLead = tondoNextLead(f)
+    const canJumpDirect =
+      (nextLead.kind === 'action' && nextLead.action) ||
+      (nextLead.kind === 'search' && nextLead.scene && nextLead.scene !== f.scene) ||
+      nextLead.kind === 'accuse'
+    const runNextFromResults = () => {
+      const fromHub: TondoState = { ...f, stage: 'hub' }
+      if (nextLead.kind === 'action' && nextLead.action) {
+        write(openTondoAction(fromHub, nextLead.action))
+      } else if (nextLead.kind === 'search' && nextLead.scene) {
+        write(
+          visitTondo(
+            fromHub,
+            nextLead.scene,
+            tondoRoundQueue(nextLead.scene, tondoScoreFor(f, nextLead.scene) > 0),
+          ),
+        )
+      } else if (nextLead.kind === 'accuse') {
+        write({ ...f, stage: 'accuse' })
+      } else {
+        hub()
+      }
+    }
     return (
       <article className="desk compact">
         <div className="body">
@@ -372,7 +395,12 @@ export function TondoCase({
             {gained ? gained + ' star' + (gained === 1 ? '' : 's') + ' earned. ' : ''}
             {tondoSceneNames[f.scene]} evidence logged in Case 04.
           </p>
-          <button className="primary" onClick={hub}>
+          {canJumpDirect && (
+            <button className="primary" onClick={runNextFromResults}>
+              {nextLead.cta} <ArrowRight />
+            </button>
+          )}
+          <button className={canJumpDirect ? 'quiet' : 'primary'} onClick={hub}>
             Investigation board <ArrowRight />
           </button>
           <button
