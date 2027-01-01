@@ -1,0 +1,161 @@
+import { useState } from 'react'
+import { Award, Check, Lock, RefreshCw } from 'lucide-react'
+import {
+  binondoPhotos,
+  binondoSceneNames,
+  binondoScenes,
+  binondoScoreFor,
+  type BinondoScene,
+  type BinondoState,
+} from './case/binondo'
+import {
+  challengeIds,
+  challengeKey,
+  challengeMeta,
+  countChallengeRibbons,
+  loadChallenges,
+} from './case/career'
+import { scoreFor, type FileState } from './case/investigation'
+import type { CaseId } from './case/season'
+import { photos, sceneNames, scenes, type Scene } from './case/terminal'
+
+type ArchiveFilter = 'all' | 'quiapo' | 'binondo'
+
+type SceneEntry = {
+  caseId: CaseId
+  caseLabel: string
+  scene: Scene | BinondoScene
+  name: string
+  photo: string
+  cleared: boolean
+}
+
+export function CaseArchive({
+  file,
+  case2,
+  onLaunchReplay,
+}: {
+  file: FileState
+  case2?: BinondoState | null
+  onLaunchReplay?: (caseId: CaseId, scene: string) => void
+}) {
+  const [filter, setFilter] = useState<ArchiveFilter>('all')
+  const challenges = loadChallenges()
+  const totals = countChallengeRibbons(challenges)
+
+  const entries: SceneEntry[] = [
+    ...scenes.map((scene) => ({
+      caseId: 'quiapo' as const,
+      caseLabel: 'Case 01 · Quiapo',
+      scene,
+      name: sceneNames[scene],
+      photo: photos[scene],
+      cleared: scoreFor(file, scene) > 0,
+    })),
+    ...binondoScenes.map((scene) => ({
+      caseId: 'binondo' as const,
+      caseLabel: 'Case 02 · Binondo',
+      scene,
+      name: binondoSceneNames[scene],
+      photo: binondoPhotos[scene],
+      cleared: case2 ? binondoScoreFor(case2, scene) > 0 : false,
+    })),
+  ]
+
+  const shown = filter === 'all' ? entries : entries.filter((e) => e.caseId === filter)
+
+  return (
+    <section className="archive-view" aria-label="Manila Case Archive and Replay Challenges">
+      <div className="archive-head">
+        <div>
+          <div className="label">Manila Case Archive · Replay Challenges</div>
+          <h4>
+            <Award size={16} /> {totals.earned} / {totals.total} ribbons earned
+          </h4>
+        </div>
+        <div className="filter-bar" role="group" aria-label="Filter archive by case">
+          {(
+            [
+              ['all', 'All (12)'],
+              ['quiapo', 'Case 01'],
+              ['binondo', 'Case 02'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={'filter-chip' + (filter === id ? ' active' : '')}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ul className="archive-legend" aria-label="Challenge ribbon rules">
+        {challengeIds.map((id) => (
+          <li key={id}>
+            <strong>{challengeMeta[id].label}</strong>
+            <span>{challengeMeta[id].rule}</span>
+          </li>
+        ))}
+      </ul>
+
+      <ul className="archive-list">
+        {shown.map((entry) => {
+          const key = challengeKey(entry.caseId, entry.scene)
+          const earned = challenges[key] ?? []
+          return (
+            <li key={key} className={'archive-row' + (entry.cleared ? '' : ' is-locked')}>
+              <img src={entry.photo} alt="" loading="lazy" />
+              <div className="archive-info">
+                <small className="label">{entry.caseLabel}</small>
+                <strong>{entry.name}</strong>
+                <div className="archive-ribbons">
+                  {challengeIds.map((cid) => {
+                    const ok = earned.includes(cid)
+                    return (
+                      <span
+                        key={cid}
+                        className={'ribbon-chip' + (ok ? ' earned' : '')}
+                        title={challengeMeta[cid].rule}
+                      >
+                        {ok ? <Check size={11} /> : null}
+                        {challengeMeta[cid].label}
+                      </span>
+                    )
+                  })}
+                </div>
+              </div>
+              {onLaunchReplay && (
+                <button
+                  type="button"
+                  className="archive-launch"
+                  disabled={!entry.cleared}
+                  aria-label={
+                    entry.cleared
+                      ? 'Replay challenge ' + entry.name
+                      : entry.name + ' locked until cleared'
+                  }
+                  onClick={() => onLaunchReplay(entry.caseId, entry.scene)}
+                >
+                  {entry.cleared ? (
+                    <>
+                      <RefreshCw size={13} /> Replay
+                    </>
+                  ) : (
+                    <>
+                      <Lock size={13} /> Locked
+                    </>
+                  )}
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
