@@ -38,8 +38,11 @@ test('a fresh guest can reopen the terminal, the paid log and the report', async
   await open()
   await press('Mute sounds')
   await press('Start investigation')
+  await press('Profile and medals')
+  await press('Edit badge')
   await page.getByLabel('Detective’s surname').fill('Ramos')
-  await press('Open case 01')
+  await press('Save detective badge')
+  await press('Done')
   await press('Search the terminal')
   await press('Pause')
   const stopped = await page.locator('.stats span').innerText()
@@ -111,7 +114,6 @@ test('object previews are free and the search can be completed by keyboard', asy
   for (const title of [
     'Mute sounds',
     'Start investigation',
-    'Open case 01',
     'Search the terminal',
   ]) {
     if (hasTouch) await button(title).tap()

@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: './',
-  // Keep a single JS bundle so scripts/standalone.mjs can inline all 52 WebPs into one offline HTML file.
+  // Keep a single JS bundle so scripts/standalone.mjs can inline all 68 WebPs into one offline HTML file.
   build: {
-    chunkSizeWarningLimit: 750,
+    chunkSizeWarningLimit: 850,
   },
 })

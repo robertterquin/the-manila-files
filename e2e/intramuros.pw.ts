@@ -35,7 +35,6 @@ test('open Case 03 Intramuros from districts map, solve all three chapters, bonu
   await press('Mute sounds')
   await press('Case files')
   await press(/Intramuros · Selyo ng Lungsod/)
-  await press('Open case 03')
   await expect(page.getByRole('heading', { name: 'City Seal' })).toBeVisible()
   await press('Search the permits counter')
   await search()

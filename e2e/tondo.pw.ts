@@ -35,7 +35,6 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
   await press('Mute sounds')
   await press('Case files')
   await press('Map pin Tondo (Case 04 · Huling Pantalan)')
-  await press('Open case 04')
   await expect(page.getByRole('heading', { name: 'Last Pier' })).toBeVisible()
   await press('Search Pier 14 gatehouse')
   await search()

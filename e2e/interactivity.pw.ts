@@ -58,7 +58,6 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
 
   await press('Mute sounds')
   await press('Start investigation')
-  await press('Open case 01')
   await press('Search the terminal')
   await search(true)
   await press(/Open full case board/)

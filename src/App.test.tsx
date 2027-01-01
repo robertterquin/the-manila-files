@@ -77,7 +77,6 @@ test('play through the terminal, resume a save, resolve the log and challenge Ru
     await click('Sound effects')
     await click('Done')
     await click('Start investigation')
-    await click('Open case')
     await click('Search the terminal')
     await loaded()
     await click('Hint, 3')

@@ -67,19 +67,31 @@ describe('ShortcutSheet and ? shortcut', () => {
     })
     expect(host.querySelector('dialog')).toBeNull()
 
-    // Open profile dialog and verify typing ? inside surname input never opens shortcuts.
+    // Start immediately, open Profile edit, and verify typing ? inside surname input never opens shortcuts.
     const startBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
       b.textContent?.includes('Start investigation'),
     )!
     await act(async () => {
       startBtn.click()
     })
-    const input = host.querySelector<HTMLInputElement>('input#name')!
+    const profileBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.getAttribute('aria-label') === 'Profile and medals',
+    )!
+    await act(async () => {
+      profileBtn.click()
+    })
+    const editBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Edit badge'),
+    )!
+    await act(async () => {
+      editBtn.click()
+    })
+    const input = host.querySelector<HTMLInputElement>('input#profile-surname')!
     expect(input).not.toBeNull()
 
     await act(async () => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))
     })
-    expect(host.querySelector('dialog h2')?.textContent).toBe('Detective profile')
+    expect(host.querySelector('dialog h2')?.textContent).toBe('Detective record & medals')
   })
 })

@@ -28,8 +28,11 @@ test('import conflict merge preserves highest progress and recovers from Indexed
 
   await press('Mute sounds')
   await press('Start investigation')
+  await press('Profile and medals')
+  await press('Edit badge')
   await page.getByLabel('Detective’s surname').fill('Santos')
-  await press('Open case 01')
+  await press('Save detective badge')
+  await press('Done')
   await press('Search the terminal')
   await expect(page.getByText('Loading scene…')).toHaveCount(0)
   for (let i = 0; i < 9; i++) {
@@ -81,7 +84,6 @@ test('slow-network image loading pauses timer cleanly until the scene is ready',
   await page.goto('/')
   await page.getByRole('button', { name: 'Mute sounds', exact: true }).click()
   await page.getByRole('button', { name: 'Start investigation', exact: true }).click()
-  await page.getByRole('button', { name: 'Open case 01', exact: true }).click()
   await page.getByRole('button', { name: 'Search the terminal', exact: true }).click()
 
   await expect(page.getByText('Loading scene…')).toBeVisible()

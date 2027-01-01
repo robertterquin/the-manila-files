@@ -41,7 +41,6 @@ test('unlock and complete all three bonus stages, verify Profile mastery and aud
   await press('Done')
 
   await press('Start investigation')
-  await press('Open case 01')
   await expect(page.getByText(/Audio · Distant Quiapo traffic/)).toBeVisible()
   await press('Search the terminal')
   await search()

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
-  ArrowRight,
   Award,
   BookOpen,
   Calendar,
@@ -20,7 +19,6 @@ import {
   Play,
   RotateCcw,
   Settings,
-  Shield,
   Star,
   Volume2,
   VolumeX,
@@ -84,7 +82,7 @@ import {
   saveCloudSession,
   type CloudSession,
 } from './case/cloud'
-import { detectivePortraits, portraitIds, type PortraitId } from './case/cast'
+import type { PortraitId } from './case/cast'
 import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from './audio'
 
 type Panel =
@@ -92,7 +90,6 @@ type Panel =
   | 'shortcuts'
   | 'settings'
   | 'pause'
-  | 'profile'
   | 'medals'
   | 'notes'
   | 'account'
@@ -195,7 +192,6 @@ export function App() {
   const { file: case3, write: writeCase3 } = useCase3()
   const { file: case4, write: writeCase4 } = useCase4()
   const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
-  const [pendingCase, setPendingCase] = useState<CaseId>('quiapo')
   const [profileInitialTab, setProfileInitialTab] = useState<'quiapo' | 'syndicate'>('quiapo')
   const [home, setHome] = useState(true)
   const [dailyOpen, setDailyOpen] = useState(false)
@@ -203,8 +199,6 @@ export function App() {
   const [prefs, setPrefs] = useState(preferences)
   const [full, setFull] = useState(false)
   const [error, setError] = useState('')
-  const [draftName, setDraftName] = useState('')
-  const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
   const homeRef = useRef<HTMLElement>(null)
   const inCase =
@@ -260,64 +254,17 @@ export function App() {
   }
   function openCase(id: CaseId) {
     setActiveCase(id)
-    setPendingCase(id)
+    const donor = file ?? case2 ?? case3 ?? case4
+    const name = donor?.name ?? 'Cruz'
+    const portrait = donor?.portrait ?? 'det-1'
     if (id === 'quiapo') {
-      if (!file) {
-        openPanel('profile')
-        return
-      }
-      pushGuard('case')
-      setHome(false)
-      setPanel(null)
-      return
-    }
-    if (id === 'binondo') {
-      if (!case2) {
-        const donor = file ?? case3 ?? case4
-        if (donor) {
-          writeCase2(startBinondo(donor.name, binondoSceneFirst('storefront'), donor.portrait))
-          pushGuard('case')
-          setHome(false)
-          setPanel(null)
-          return
-        }
-        openPanel('profile')
-        return
-      }
-      pushGuard('case')
-      setHome(false)
-      setPanel(null)
-      return
-    }
-    if (id === 'intramuros') {
-      if (!case3) {
-        const donor = file ?? case2 ?? case4
-        if (donor) {
-          writeCase3(startIntramuros(donor.name, intramurosSceneFirst('records'), donor.portrait))
-          pushGuard('case')
-          setHome(false)
-          setPanel(null)
-          return
-        }
-        openPanel('profile')
-        return
-      }
-      pushGuard('case')
-      setHome(false)
-      setPanel(null)
-      return
-    }
-    if (!case4) {
-      const donor = file ?? case2 ?? case3
-      if (donor) {
-        writeCase4(startTondo(donor.name, tondoSceneFirst('piergate'), donor.portrait))
-        pushGuard('case')
-        setHome(false)
-        setPanel(null)
-        return
-      }
-      openPanel('profile')
-      return
+      if (!file) write(start(name, portrait))
+    } else if (id === 'binondo') {
+      if (!case2) writeCase2(startBinondo(name, binondoSceneFirst('storefront'), portrait))
+    } else if (id === 'intramuros') {
+      if (!case3) writeCase3(startIntramuros(name, intramurosSceneFirst('records'), portrait))
+    } else if (!case4) {
+      writeCase4(startTondo(name, tondoSceneFirst('piergate'), portrait))
     }
     pushGuard('case')
     setHome(false)
@@ -325,8 +272,6 @@ export function App() {
   }
   function updateDetectiveIdentity(rawName: string, portrait: PortraitId) {
     const clean = rawName.trim().slice(0, 24) || 'Cruz'
-    setDraftName(clean)
-    setDraftPortrait(portrait)
     if (file) write({ ...file, name: clean, portrait })
     if (case2) writeCase2({ ...case2, name: clean, portrait })
     if (case3) writeCase3({ ...case3, name: clean, portrait })
@@ -950,98 +895,6 @@ export function App() {
           )}
         </>
       ) : null}
-      {panel === 'profile' && (
-        <Sheet title="Detective profile" close={dismiss}>
-          <div className="partner-preview">
-            <img src="./art/lia.webp" alt="Detective Lia Dizon in Quiapo" />
-            <div>
-              <small className="label">Assigned partnership</small>
-              <strong>
-                Det. {draftName.trim() || 'Cruz'} &amp; Det. Lia Dizon
-              </strong>
-              <span>
-                {detectivePortraits[draftPortrait].division} · Badge{' '}
-                {detectivePortraits[draftPortrait].badge}
-              </span>
-            </div>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const name = String(new FormData(e.currentTarget).get('name') || '')
-              if (pendingCase === 'tondo') {
-                writeCase4(startTondo(name, tondoSceneFirst('piergate'), draftPortrait))
-                setActiveCase('tondo')
-              } else if (pendingCase === 'intramuros') {
-                writeCase3(
-                  startIntramuros(name, intramurosSceneFirst('records'), draftPortrait),
-                )
-                setActiveCase('intramuros')
-              } else if (pendingCase === 'binondo') {
-                writeCase2(startBinondo(name, binondoSceneFirst('storefront'), draftPortrait))
-                setActiveCase('binondo')
-              } else {
-                write(start(name, draftPortrait))
-                setActiveCase('quiapo')
-              }
-              pushGuard('case')
-              dismiss()
-              setHome(false)
-            }}
-          >
-            <label className="label" htmlFor="name">
-              Detective’s surname
-            </label>
-            <input
-              id="name"
-              name="name"
-              autoComplete="off"
-              maxLength={24}
-              placeholder="Cruz"
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
-            />
-            <fieldset className="portrait-picker">
-              <legend className="label">Detective badge</legend>
-              <div className="portrait-grid" role="radiogroup" aria-label="Detective badge">
-                {portraitIds.map((id) => {
-                  const info = detectivePortraits[id]
-                  const active = draftPortrait === id
-                  return (
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      key={id}
-                      className={'portrait-option' + (active ? ' active' : '')}
-                      onClick={() => setDraftPortrait(id)}
-                    >
-                      <Shield size={18} />
-                      <strong>{info.badge}</strong>
-                      <small>{info.label}</small>
-                    </button>
-                  )
-                })}
-              </div>
-            </fieldset>
-            <p className="fine">
-              {persistent
-                ? 'Your progress saves in this browser.'
-                : 'Storage is unavailable. Progress will last until you reload.'}
-            </p>
-            <button className="primary">
-              {pendingCase === 'tondo'
-                ? 'Open case 04'
-                : pendingCase === 'intramuros'
-                  ? 'Open case 03'
-                  : pendingCase === 'binondo'
-                    ? 'Open case 02'
-                    : 'Open case 01'}{' '}
-              <ArrowRight />
-            </button>
-          </form>
-        </Sheet>
-      )}
       {panel === 'notes' && (
         <Sheet title="Detective’s field notes" close={() => setPanel(null)}>
           <FieldNotes caseId={activeCase} case1={file} case2={case2} case3={case3} case4={case4} />
@@ -1121,8 +974,8 @@ export function App() {
               writeCase3(null)
               writeCase4(null)
               setActiveCase('quiapo')
-              setPendingCase('quiapo')
-              setPanel('profile')
+              setHome(true)
+              setPanel(null)
             }}
           >
             Erase and restart

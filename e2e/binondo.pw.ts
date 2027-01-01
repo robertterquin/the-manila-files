@@ -33,7 +33,6 @@ test('open Case 02 Binondo from districts map, solve all three chapters, and unl
   await press('Mute sounds')
   await press('Case files')
   await press(/Binondo · Kambal na Tala/)
-  await press('Open case 02')
   await expect(page.getByRole('heading', { name: 'Twin Ledger' })).toBeVisible()
   await press('Search the counter')
   await search()

@@ -32,7 +32,6 @@ test('Phase 17: streamlined Home bar, default Focused Story View, direct Results
 
   // 2. Start Case 01, search terminal, and land on calm Focused Story View (no 25-button grid).
   await press('Start investigation')
-  await press('Open case 01')
   await press('Search the terminal')
   await clearNine()
   await press('Investigation board')

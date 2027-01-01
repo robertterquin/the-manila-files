@@ -34,7 +34,6 @@ test('Phase 15: Home 3-step guide, Start Here cue, one-click Next Lead flow, Ask
 
   // 2. Open Case 01, search terminal, then follow ONLY the Next Lead Hero CTA through Chapter 1.
   await press(/Quiapo · Huling Biyahe/)
-  await press('Open case 01')
   await press('Search the terminal')
   await clearNine()
 

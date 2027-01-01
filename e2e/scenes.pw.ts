@@ -71,7 +71,6 @@ test('pointer and touch taps accurately locate targets across scenes 2 through 6
 
   await press('Mute sounds')
   await press('Start investigation')
-  await press('Open case 01')
   await press('Search the terminal')
   // Quick keyboard pass on terminal (visual coordinates already covered in terminal.pw.ts).
   await expect(page.getByText('Loading scene…')).toHaveCount(0)

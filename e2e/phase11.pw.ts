@@ -46,7 +46,6 @@ test('Phase 11: ? shortcuts sheet, Binondo bonus differences, Career Rank, and C
 
   // 2. Start Case 01, clear terminal to earn ribbons, and verify Home Career Rank pill.
   await press('Start investigation')
-  await press('Open case 01')
   await press('Search the terminal')
   await searchAndCheckRibbons()
   await press('Main menu')

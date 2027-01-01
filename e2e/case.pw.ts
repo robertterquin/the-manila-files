@@ -30,8 +30,11 @@ test('complete every chapter, review evidence without a second payment, and subm
   }
   await press('Mute sounds')
   await press('Start investigation')
+  await press('Profile and medals')
+  await press('Edit badge')
   await page.getByRole('radio', { name: /H-11/ }).click()
-  await press('Open case 01')
+  await press('Save detective badge')
+  await press('Done')
   await expect(page.getByRole('switch', { name: /Reduced gore/ })).toBeVisible()
   await press('Search the terminal')
   await search()
