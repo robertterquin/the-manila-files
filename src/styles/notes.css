@@ -91,22 +91,23 @@
   }
 }
 .suspect-tag-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: auto;
+  padding: 10px 12px 12px;
   border-top: 1px solid var(--line);
 }
 .stag-btn {
   appearance: none;
-  flex: 1 1 auto;
-  padding: 6px 8px;
+  padding: 7px 4px;
   border-radius: 4px;
   border: 1px solid #ffffff22;
   background: #0d151b;
   color: #b7c3ca;
-  font: 700 11px var(--font);
+  font: 700 clamp(10px, 2.7vw, 11.5px)/1.2 var(--font);
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
 }
 .stag-btn:hover {
