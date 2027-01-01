@@ -6,9 +6,29 @@ import { bonusScoreFor, recordBonusScore, type FileState } from './case/investig
 import { center, hitTest, photos, sceneItems, targets, type Target } from './case/terminal'
 import { sound } from './audio'
 
+export type BonusTimeAttackConfig = {
+  photo: string
+  alt: string
+  heading: string
+  intro: string
+  completionCopy: string
+  items: readonly string[]
+  labelOf: (id: string, local: boolean) => string
+  centerOf: (id: string) => { x: number; y: number }
+  hitTest: (
+    active: readonly string[],
+    rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
+    x: number,
+    y: number,
+  ) => string | null
+  totalScore: number
+  onRecordScore: (points: number) => void
+}
+
 type Props = {
-  file: FileState
-  write: (f: FileState) => void
+  file?: FileState
+  write?: (f: FileState) => void
+  config?: BonusTimeAttackConfig
   prefs: SettingsState
   paused: boolean
   onBack: () => void
@@ -16,8 +36,8 @@ type Props = {
 
 type Mode = 'timed' | 'relaxed'
 
-function shuffledGarage(): Target[] {
-  const pool = [...sceneItems('garage')]
+function shuffledPool(items: readonly string[]): string[] {
+  const pool = [...items]
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
@@ -25,21 +45,48 @@ function shuffledGarage(): Target[] {
   return pool
 }
 
-export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
+const defaultGarageItems = sceneItems('garage')
+
+export function BonusTimeAttack({ file, write, config, prefs, paused, onBack }: Props) {
+  const poolItems = config?.items ?? defaultGarageItems
+  const photo = config?.photo ?? photos.garage
+  const alt = config?.alt ?? 'Quiapo repair bay rapid search scene'
+  const heading = config?.heading ?? 'Repair bay rapid search'
+  const intro =
+    config?.intro ??
+    'Search the Quiapo repair bay at 2,500 points per find. Choose the 45-second speed challenge or the untimed relaxed alternative.'
+  const completionCopy = config?.completionCopy ?? 'Mastery score banked to Case 01.'
+  const labelOf =
+    config?.labelOf ?? ((id: string, local: boolean) => targets[id as Target][local ? 1 : 0])
+  const centerOf = config?.centerOf ?? ((id: string) => center(id as Target))
+  const hitTestScene =
+    config?.hitTest ??
+    ((activeIds: readonly string[], rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, x: number, y: number) =>
+      hitTest(activeIds as Target[], rect, x, y))
+  const totalScore = config
+    ? config.totalScore
+    : file
+      ? bonusScoreFor(file, 'timeAttack')
+      : 0
+
   const [mode, setMode] = useState<Mode | null>(null)
-  const [queue, setQueue] = useState<Target[]>(shuffledGarage)
+  const [queue, setQueue] = useState<string[]>(() => shuffledPool(poolItems))
   const [finds, setFinds] = useState(0)
   const [remainingMs, setRemainingMs] = useState(45_000)
   const [elapsedMs, setElapsedMs] = useState(0)
   const [hints, setHints] = useState(3)
-  const [hinted, setHinted] = useState<Target | null>(null)
+  const [hinted, setHinted] = useState<string | null>(null)
   const [finished, setFinished] = useState<{ cleared: boolean; points: number } | null>(null)
   const finishedRef = useRef(false)
   const findsRef = useRef(0)
-  const fileRef = useRef(file)
-  const writeRef = useRef(write)
-  fileRef.current = file
-  writeRef.current = write
+  const recordRef = useRef<(points: number) => void>(() => {})
+
+  useEffect(() => {
+    recordRef.current = (points: number) => {
+      if (config) config.onRecordScore(points)
+      else if (file && write) write(recordBonusScore(file, 'timeAttack', points))
+    }
+  }, [config, file, write])
 
   const active = queue.slice(0, 4)
 
@@ -47,7 +94,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
     finishedRef.current = false
     findsRef.current = 0
     setMode(nextMode)
-    setQueue(shuffledGarage())
+    setQueue(shuffledPool(poolItems))
     setFinds(0)
     setRemainingMs(45_000)
     setElapsedMs(0)
@@ -77,7 +124,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
               const outcome = timeAttackScore(findsRef.current, 'timed')
               setFinished(outcome)
               if (outcome.cleared && outcome.points > 0) {
-                writeRef.current(recordBonusScore(fileRef.current, 'timeAttack', outcome.points))
+                recordRef.current(outcome.points)
               }
             }
             return next
@@ -95,7 +142,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
     return () => window.clearTimeout(id)
   }, [hinted])
 
-  function choose(id: Target | null) {
+  function choose(id: string | null) {
     if (!mode || paused || finished) return
     if (id === null || !active.includes(id)) {
       sound('miss', prefs.sound, prefs.sfxVolume)
@@ -107,13 +154,13 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
     setFinds(nextFinds)
     if (hinted === id) setHinted(null)
     const nextQueue = queue.filter((item) => item !== id)
-    setQueue(nextQueue.length ? nextQueue : shuffledGarage())
+    setQueue(nextQueue.length ? nextQueue : shuffledPool(poolItems))
     if (mode === 'relaxed' && nextFinds >= 12 && !finishedRef.current) {
       finishedRef.current = true
       const outcome = timeAttackScore(nextFinds, 'relaxed')
       setFinished(outcome)
       if (outcome.cleared && outcome.points > 0) {
-        write(recordBonusScore(file, 'timeAttack', outcome.points))
+        recordRef.current(outcome.points)
       }
     }
   }
@@ -130,10 +177,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
         <div className="body">
           <div className="label">Chapter 3 · Stage 09 · Bonus</div>
           <h2>Time Attack</h2>
-          <p>
-            Search the Quiapo repair bay at 2,500 points per find. Choose the 45-second speed
-            challenge or the untimed relaxed alternative.
-          </p>
+          <p>{intro}</p>
           <div className="mode-cards">
             <button type="button" className="choice row mode-card" onClick={() => begin('timed')}>
               <span className="mode-info">
@@ -163,7 +207,6 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
   }
 
   if (finished) {
-    const totalScore = bonusScoreFor(file, 'timeAttack')
     return (
       <article className="desk compact">
         <div className="body">
@@ -184,7 +227,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
           </p>
           <p>
             {finished.cleared
-              ? 'Mastery score banked to Case 01.'
+              ? completionCopy
               : 'Reach at least 3 finds in Time Attack to clear, or switch to Relaxed mode.'}
           </p>
           <button className="primary" onClick={onBack}>
@@ -203,7 +246,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
 
   const secondsLeft = Math.ceil(remainingMs / 1000)
   const elapsedSec = Math.floor(elapsedMs / 1000)
-  const hintedPoint = hinted ? center(hinted) : null
+  const hintedPoint = hinted ? centerOf(hinted) : null
 
   return (
     <article className="desk bonus-desk">
@@ -213,7 +256,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
             <div className="label">
               Stage 09 · {mode === 'timed' ? 'Time Attack' : 'Relaxed mode'}
             </div>
-            <h2>Repair bay rapid search</h2>
+            <h2>{heading}</h2>
           </div>
           <div className="row stats">
             <span>
@@ -227,22 +270,22 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
         </div>
         <div className="diff-stage ta-stage">
           <img
-            src={photos.garage}
-            alt="Quiapo repair bay rapid search scene"
+            src={photo}
+            alt={alt}
             draggable={false}
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect()
-              choose(hitTest(active, rect, e.clientX, e.clientY))
+              choose(hitTestScene(active, rect, e.clientX, e.clientY))
             }}
           />
           {active.map((id) => {
-            const pt = center(id)
+            const pt = centerOf(id)
             return (
               <button
                 type="button"
                 className="key-find"
                 key={id}
-                aria-label={'Inspect ' + targets[id][0]}
+                aria-label={'Inspect ' + labelOf(id, false)}
                 style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
                 onClick={() => choose(id)}
               />
@@ -262,7 +305,7 @@ export function BonusTimeAttack({ file, write, prefs, paused, onBack }: Props) {
           <div className="ta-targets" aria-live="polite">
             {active.map((id) => (
               <span key={id} className="ta-pill">
-                {targets[id][prefs.local ? 1 : 0]}
+                {labelOf(id, prefs.local)}
               </span>
             ))}
           </div>
