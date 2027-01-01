@@ -1,8 +1,27 @@
-import { useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Link2,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react'
 import { sound } from './audio'
 
-export function SealAuditEvidence() {
+type AuditProps = {
+  onLinkedChange?: (linked: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
+}
+
+export function SealAuditEvidence({
+  onLinkedChange,
+  onContinue,
+  continueLabel = 'Next: Question Nora',
+}: AuditProps = {}) {
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
@@ -12,120 +31,145 @@ export function SealAuditEvidence() {
     (picked.includes('genuine') && picked.includes('phantom')) ||
     (picked.includes('inventory') && (picked.includes('genuine') || picked.includes('phantom')))
 
+  useEffect(() => {
+    onLinkedChange?.(linked)
+  }, [linked, onLinkedChange])
+
   return (
-    <section className="paper-layout" aria-label="Franchise permit F-412 seal comparison">
-      <figure className="paper-exhibit">
-        <figcaption>Genuine counter renewal (Die #04)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Manila Licensing Bureau</strong>
+    <section className="audit-desk-stack" aria-label="Franchise permit F-412 seal comparison">
+      <div className={'link-banner audit-top-prompt' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <div className="audit-top-prompt-copy">
+          <Link2 size={15} />
+          <span>
+            {linked
+              ? 'Unauthorized seal linked · Permit F-412 carries die #09 even though the counter was only issued die #04.'
+              : 'Step 1: Tap both dry-seal die numbers below (or the Counter Seal Register) to flag the unauthorized emboss.'}
+          </span>
+        </div>
+        {linked && onContinue && (
+          <button type="button" className="audit-next-cta" onClick={onContinue}>
+            {continueLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="audit-pair-grid">
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Authentic renewal</span>
+                <h4>Manila Licensing Bureau</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">Die #04</span>
+            </div>
             <button
               type="button"
               className={
-                'exhibit-field' +
+                'exhibit-field audit-stamp-btn' +
                 (picked.includes('genuine') ? ' selected' : '') +
                 (linked && picked.includes('genuine') ? ' linked' : '')
               }
               aria-pressed={picked.includes('genuine')}
               onClick={() => togglePick('genuine')}
             >
-              Dry-seal die #04 · Counter issued
+              <span>Dry-seal die #04 · Counter issued</span>
+              {linked && picked.includes('genuine') && (
+                <span className="stamp-state-tag is-verified">
+                  <Check size={11} aria-hidden="true" /> Verified
+                </span>
+              )}
             </button>
-          </header>
-          <dl>
-            <div>
-              <dt>Route</dt>
-              <dd>Quiapo–España</dd>
+            <dl>
+              <div>
+                <dt>Route</dt>
+                <dd>Quiapo–España</dd>
+              </div>
+              <div>
+                <dt>Fee</dt>
+                <dd>₱3,000.00</dd>
+              </div>
+              <div>
+                <dt>Treasury</dt>
+                <dd>Remitted · Verified</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Genuine counter renewal (Die #04)</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Recovered permit</span>
+                <h4>Manila Licensing Bureau</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">F-412</span>
             </div>
-            <div>
-              <dt>Fee</dt>
-              <dd>₱3,000.00</dd>
-            </div>
-            <div>
-              <dt>Treasury</dt>
-              <dd>Remitted · Verified</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Phantom franchise F-412 (Permits counter)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Manila Licensing Bureau</strong>
             <button
               type="button"
               className={
-                'exhibit-field' +
+                'exhibit-field audit-stamp-btn' +
                 (picked.includes('phantom') ? ' selected' : '') +
-                (linked && picked.includes('phantom') ? ' linked' : '')
+                (linked && picked.includes('phantom') ? ' linked is-flagged' : '')
               }
               aria-pressed={picked.includes('phantom')}
               onClick={() => togglePick('phantom')}
             >
-              Dry-seal die #09 · Phantom F-412
+              <span>Dry-seal die #09 · Phantom F-412</span>
+              {linked && picked.includes('phantom') && (
+                <span className="stamp-state-tag is-flagged">
+                  <AlertTriangle size={11} aria-hidden="true" /> Forged
+                </span>
+              )}
             </button>
-          </header>
-          <dl>
-            <div>
-              <dt>Garage link</dt>
-              <dd>J-184 billing network</dd>
-            </div>
-            <div>
-              <dt>Collected</dt>
-              <dd>₱48,000.00</dd>
-            </div>
-            <div>
-              <dt>Treasury</dt>
-              <dd>Unlisted · Unauthorized die</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Dry-seal brass die inventory</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Counter seal register</strong>
-            <span>Intramuros Annex</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Authorized dies</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('inventory') ? ' selected' : '') +
-                    (linked && picked.includes('inventory') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('inventory')}
-                  onClick={() => togglePick('inventory')}
-                >
-                  1 die issued (#04 only)
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Custodian</dt>
-              <dd>Nora Bautista</dd>
-            </div>
-            <div>
-              <dt>Flagged by</dt>
-              <dd>Arturo Velasco</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
-        <Link2 size={15} />
-        <span>
-          {linked
-            ? 'Unauthorized seal linked · Permit F-412 carries die #09 even though the counter was only issued die #04.'
-            : 'Tap both dry-seal die numbers or the counter seal register to highlight the counterfeit emboss.'}
-        </span>
+            <dl>
+              <div>
+                <dt>Garage link</dt>
+                <dd>J-184 billing network</dd>
+              </div>
+              <div>
+                <dt>Collected</dt>
+                <dd>₱48,000.00</dd>
+              </div>
+              <div>
+                <dt>Treasury</dt>
+                <dd>Unlisted · Unauthorized die</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Phantom franchise F-412 · Permits counter</p>
+          </div>
+        </figure>
       </div>
+
+      <aside className="paper-intel-bar" aria-label="Counter seal register">
+        <div className="paper-intel-head">
+          <span className="paper-intel-badge">
+            <ShieldAlert size={13} aria-hidden="true" /> Counter Seal Register
+          </span>
+          <span className="paper-intel-meta">
+            Intramuros Annex · Custodian: Nora Bautista · Flagged by: Arturo Velasco
+          </span>
+        </div>
+        <button
+          type="button"
+          className={
+            'exhibit-field' +
+            (picked.includes('inventory') ? ' selected' : '') +
+            (linked && picked.includes('inventory') ? ' linked is-alert-match' : '')
+          }
+          aria-pressed={picked.includes('inventory')}
+          onClick={() => togglePick('inventory')}
+        >
+          <span>Authorized dies: 1 die issued (#04 only)</span>
+          {linked && picked.includes('inventory') && (
+            <span className="stamp-state-tag is-alert">
+              <AlertTriangle size={11} aria-hidden="true" /> Match
+            </span>
+          )}
+        </button>
+      </aside>
     </section>
   )
 }
@@ -256,7 +300,11 @@ export function TornPermitEvidence({ tapControls = false }: { tapControls?: bool
   )
 }
 
-export function DualRegistryEvidence() {
+export function DualRegistryEvidence({
+  onLinkedChange,
+  onContinue,
+  continueLabel = 'Next: Interview staff',
+}: AuditProps = {}) {
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
@@ -265,106 +313,127 @@ export function DualRegistryEvidence() {
   const linked =
     picked.includes('treasury') && (picked.includes('phantom') || picked.includes('total'))
 
+  useEffect(() => {
+    onLinkedChange?.(linked)
+  }, [linked, onLinkedChange])
+
   return (
-    <section className="paper-layout charges-layout" aria-label="Dual franchise registry comparison">
-      <figure className="paper-exhibit">
-        <figcaption>Treasury remittance schedule (Elena Villanueva)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>City Treasury verified receipts</strong>
-            <span>January 2025 · Franchise renewals</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Genuine renewals posted</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('treasury') ? ' selected' : '') +
-                    (linked && picked.includes('treasury') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('treasury')}
-                  onClick={() => togglePick('treasury')}
-                >
-                  6 renewals · ₱18,000.00
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Audited by</dt>
-              <dd>Elena Villanueva / Arturo Velasco</dd>
-            </div>
-          </dl>
+    <section className="audit-desk-stack" aria-label="Dual franchise registry comparison">
+      <div className={'link-banner audit-top-prompt' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <div className="audit-top-prompt-copy">
+          <Link2 size={15} />
+          <span>
+            {linked
+              ? 'Discrepancy linked · ₱18,000 remitted to treasury vs. ₱163,000 collected (₱145,000 skim signed R.N.).'
+              : 'Step 1: Tap ₱18,000.00 on Elena’s treasury schedule and ₱145,000.00 or ₱163,000.00 on Navarro’s ledger to link the skim.'}
+          </span>
         </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Chambers collection ledger (Licensing office)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Franchise fee collections</strong>
-            <span>Signed by Atty. Rafael Navarro (R.N.)</span>
-          </header>
-          <table>
-            <thead>
-              <tr>
-                <th>Entry</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Genuine renewals</td>
-                <td>₱18,000.00</td>
-              </tr>
-              <tr>
-                <td>Phantom F-412–F-414 clearances</td>
-                <td>
+        {linked && onContinue && (
+          <button type="button" className="audit-next-cta" onClick={onContinue}>
+            {continueLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="audit-pair-grid">
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Treasury schedule</span>
+                <h4>City Treasury verified receipts</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">Verified</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Genuine renewals</dt>
+                <dd>
                   <button
                     type="button"
                     className={
                       'exhibit-field' +
-                      (picked.includes('phantom') ? ' selected' : '') +
-                      (linked && picked.includes('phantom') ? ' linked' : '')
+                      (picked.includes('treasury') ? ' selected' : '') +
+                      (linked && picked.includes('treasury') ? ' linked' : '')
                     }
-                    aria-pressed={picked.includes('phantom')}
-                    onClick={() => togglePick('phantom')}
+                    aria-pressed={picked.includes('treasury')}
+                    onClick={() => togglePick('treasury')}
                   >
-                    ₱145,000.00
+                    6 renewals · ₱18,000.00
                   </button>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <th>Posted total</th>
-                <td>
-                  <button
-                    type="button"
-                    className={
-                      'exhibit-field' +
-                      (picked.includes('total') ? ' selected' : '') +
-                      (linked && picked.includes('total') ? ' linked' : '')
-                    }
-                    aria-pressed={picked.includes('total')}
-                    onClick={() => togglePick('total')}
-                  >
-                    ₱163,000.00
-                  </button>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </figure>
-      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
-        <Link2 size={15} />
-        <span>
-          {linked
-            ? 'Discrepancy linked · ₱18,000 remitted to treasury vs. ₱163,000 collected (₱145,000 skim signed R.N.).'
-            : 'Tap ₱18,000.00 on Elena’s treasury schedule and ₱145,000.00 or ₱163,000.00 on Navarro’s ledger to link the skim.'}
-        </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Audited by</dt>
+                <dd>Elena Villanueva / Arturo Velasco</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">January 2025 · Franchise renewals</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Chambers ledger</span>
+                <h4>Franchise fee collections</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">Signed R.N.</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Entry</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Genuine renewals</td>
+                  <td>₱18,000.00</td>
+                </tr>
+                <tr>
+                  <td>Phantom F-412–F-414</td>
+                  <td>
+                    <button
+                      type="button"
+                      className={
+                        'exhibit-field' +
+                        (picked.includes('phantom') ? ' selected' : '') +
+                        (linked && picked.includes('phantom') ? ' linked is-flagged' : '')
+                      }
+                      aria-pressed={picked.includes('phantom')}
+                      onClick={() => togglePick('phantom')}
+                    >
+                      ₱145,000.00
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th>Posted total</th>
+                  <td>
+                    <button
+                      type="button"
+                      className={
+                        'exhibit-field' +
+                        (picked.includes('total') ? ' selected' : '') +
+                        (linked && picked.includes('total') ? ' linked is-flagged' : '')
+                      }
+                      aria-pressed={picked.includes('total')}
+                      onClick={() => togglePick('total')}
+                    >
+                      ₱163,000.00
+                    </button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="paper-source-foot">Signed by Atty. Rafael Navarro (R.N.)</p>
+          </div>
+        </figure>
       </div>
     </section>
   )

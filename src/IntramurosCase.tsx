@@ -85,6 +85,7 @@ import { IntramurosLab } from './IntramurosLab'
 import { IntramurosTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
 import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
+import { AuditWorkbench } from './AuditWorkbench'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -215,6 +216,7 @@ export function IntramurosCase({
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
+  const [auditLinked, setAuditLinked] = useState<Record<string, boolean>>({})
   const hub = () => write({ ...f, stage: 'hub' })
   const { milestone, dismissMilestone } = useMilestoneBanner(
     'intramuros',
@@ -452,21 +454,109 @@ export function IntramurosCase({
 
   if (f.stage === 'action' && f.action) {
     const a = intramurosActions[f.action]
+    const findingBlock = (
+      <>
+        <LiaHintToggle
+          key={f.action}
+          plainGoal={intramurosActionGuides[f.action].plainGoal}
+          hint={intramurosActionGuides[f.action].hint}
+        />
+        <p>{a.question}</p>
+        {f.action === 'vaultSync' ? (
+          <button
+            className="primary"
+            onClick={() => {
+              if (!intramurosAligned(offset)) {
+                setWrong(true)
+                return
+              }
+              write(solveIntramurosAction(f, 'plus5'))
+            }}
+          >
+            Verify clock alignment <ArrowRight size={16} />
+          </button>
+        ) : (
+          a.options.map(([id, label]) => (
+            <button
+              key={id}
+              className="choice row"
+              onClick={() => {
+                const next = solveIntramurosAction(f, id)
+                setWrong(next === f)
+                if (next !== f) write(next)
+              }}
+            >
+              {label}
+              <ArrowRight size={16} />
+            </button>
+          ))
+        )}
+        <p
+          className="fine"
+          role={f.action === 'vaultSync' ? undefined : 'status'}
+          aria-live="polite"
+        >
+          {wrong ? a.feedback : 'Retries and reviews are free.'}
+        </p>
+      </>
+    )
+    const isTwoStep = f.action === 'seal' || f.action === 'registry'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
           <div className="label">Case 03 / Evidence review</div>
           <h2>{a.title}</h2>
           {f.action === 'seal' && (
-            <>
-              <SealAuditEvidence />
-              <NoraInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="seal"
+              step1Label="Compare permit seals"
+              step2Label="Question Nora & answer"
+              linked={!!auditLinked.seal}
+              linkedSummary="Franchise F-412 carries unauthorized die #09 instead of counter die #04."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <SealAuditEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, seal: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <NoraInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
+          )}
+          {f.action === 'registry' && (
+            <AuditWorkbench
+              key="registry"
+              step1Label="Compare registries"
+              step2Label="Question staff & answer"
+              linked={!!auditLinked.registry}
+              linkedSummary="₱18,000 treasury remittance vs. ₱163,000 chambers ledger (₱145,000 skim)."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <DualRegistryEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, registry: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <ChambersInterviews
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'strip' && <TornPermitEvidence tapControls={prefs.tapControls} />}
           {f.action === 'rosa' && (
@@ -488,17 +578,6 @@ export function IntramurosCase({
               />
             </>
           )}
-          {f.action === 'registry' && (
-            <>
-              <DualRegistryEvidence />
-              <ChambersInterviews
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
-          )}
           {f.action === 'vaultSync' && (
             <>
               <IntramurosCamera mode="vaultSync" offset={offset} onOffset={setOffset} />
@@ -513,48 +592,7 @@ export function IntramurosCase({
               )}
             </>
           )}
-          <LiaHintToggle
-            key={f.action}
-            plainGoal={intramurosActionGuides[f.action].plainGoal}
-            hint={intramurosActionGuides[f.action].hint}
-          />
-          <p>{a.question}</p>
-          {f.action === 'vaultSync' ? (
-            <button
-              className="primary"
-              onClick={() => {
-                if (!intramurosAligned(offset)) {
-                  setWrong(true)
-                  return
-                }
-                write(solveIntramurosAction(f, 'plus5'))
-              }}
-            >
-              Verify clock alignment <ArrowRight size={16} />
-            </button>
-          ) : (
-            a.options.map(([id, label]) => (
-              <button
-                key={id}
-                className="choice row"
-                onClick={() => {
-                  const next = solveIntramurosAction(f, id)
-                  setWrong(next === f)
-                  if (next !== f) write(next)
-                }}
-              >
-                {label}
-                <ArrowRight size={16} />
-              </button>
-            ))
-          )}
-          <p
-            className="fine"
-            role={f.action === 'vaultSync' ? undefined : 'status'}
-            aria-live="polite"
-          >
-            {wrong ? a.feedback : 'Retries and reviews are free.'}
-          </p>
+          {!isTwoStep && findingBlock}
           <button className="quiet" onClick={hub}>
             Return to case board
           </button>
