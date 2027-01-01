@@ -50,7 +50,7 @@
 
 .profile-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 4px;
   background: #0b1218;
@@ -58,14 +58,20 @@
   border-radius: 6px;
 }
 .profile-tab {
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
   padding: 7px 10px;
   border-radius: 4px;
   border: 1px solid transparent;
   background: transparent;
   color: #b7c3c9;
   font-size: 12px;
+  line-height: 1.2;
   font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
   transition:
     background 0.18s var(--ease-out),
