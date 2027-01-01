@@ -196,19 +196,25 @@
 }
 .location-card.is-locked,
 .bonus-card.is-locked {
-  opacity: 0.62;
+  align-self: start;
+  opacity: 0.68;
   background: #0c1319;
   border-style: dashed;
 }
 .location-card.is-locked .location-info,
 .bonus-card.is-locked .location-info {
-  padding: 11px 14px;
+  flex: none;
+  padding: 12px 14px;
 }
 .location-card.is-locked h3,
 .bonus-card.is-locked h3 {
   font-size: 14px;
   margin: 4px 0 8px;
   color: #b7c3ca;
+}
+.location-card.is-locked .choice:last-child,
+.bonus-card.is-locked .choice:last-child {
+  margin-bottom: 0;
 }
 
 .lia-hint-box {

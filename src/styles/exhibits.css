@@ -10,6 +10,8 @@
   margin: 1.2rem 0;
 }
 .location-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border: 1px solid #354148;
   border-radius: 6px;
