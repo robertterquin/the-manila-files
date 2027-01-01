@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
+import { startIntramuros, type IntramurosState } from './case/intramuros'
 import { recordChallengeRun } from './case/career'
 import { start, type FileState } from './case/investigation'
 import { CaseArchive } from './CaseArchive'
@@ -56,10 +57,16 @@ describe('CaseArchive', () => {
       ...startBinondo('Santos', dummyQueue),
       sceneScores: { storefront: 22000 },
     }
+    const case3: IntramurosState = {
+      ...startIntramuros('Santos', dummyQueue),
+      sceneScores: { records: 24000 },
+    }
     const onLaunchReplay = vi.fn()
 
     await act(async () => {
-      root.render(<CaseArchive file={file} case2={case2} onLaunchReplay={onLaunchReplay} />)
+      root.render(
+        <CaseArchive file={file} case2={case2} case3={case3} onLaunchReplay={onLaunchReplay} />,
+      )
     })
 
     expect(host.textContent).toContain('4 / 54 ribbons earned')
@@ -88,5 +95,28 @@ describe('CaseArchive', () => {
       'button[aria-label="Rear stockroom locked until cleared"]',
     )!
     expect(lockedBtn.disabled).toBe(true)
+
+    // Filter to Case 03 Intramuros (6 scenes) and launch unlocked replay
+    const case3Btn = Array.from(host.querySelectorAll<HTMLButtonElement>('.filter-chip')).find(
+      (b) => b.textContent === 'Case 03',
+    )!
+    await act(async () => {
+      case3Btn.click()
+    })
+    expect(host.querySelectorAll('.archive-row')).toHaveLength(6)
+
+    const c3Replay = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Replay challenge Permits counter"]',
+    )!
+    expect(c3Replay.disabled).toBe(false)
+    await act(async () => {
+      c3Replay.click()
+    })
+    expect(onLaunchReplay).toHaveBeenCalledWith('intramuros', 'records')
+
+    const c3Locked = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Back printshop locked until cleared"]',
+    )!
+    expect(c3Locked.disabled).toBe(true)
   })
 })

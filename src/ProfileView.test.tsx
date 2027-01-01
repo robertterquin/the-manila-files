@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
+import { startIntramuros, type IntramurosState } from './case/intramuros'
 import { start, type FileState } from './case/investigation'
 import { ProfileView } from './ProfileView'
 
@@ -130,5 +131,65 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('45 / 45')
     expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
     expect(host.textContent).not.toContain('more mastery')
+  })
+
+  test('renders Case 03 Intramuros tab and 135-star Manila Chief Inspector mastery total', async () => {
+    const maxed1: FileState = {
+      ...start('Santos'),
+      score: 275000,
+      sceneScores: {
+        cab: 275000,
+        counter: 275000,
+        shelf: 275000,
+        garage: 275000,
+        office: 275000,
+      },
+      bonusScores: { differences: 275000, reconstruction: 275000, timeAttack: 275000 },
+    }
+    const maxed2: BinondoState = {
+      ...startBinondo('Santos', dummyQueue),
+      sceneScores: {
+        storefront: 275000,
+        stockroom: 275000,
+        teahouse: 275000,
+        alley: 275000,
+        annex: 275000,
+        counting: 275000,
+      },
+      bonusScores: { differences: 275000, reconstruction: 275000, timeAttack: 275000 },
+    }
+    const maxed3: IntramurosState = {
+      ...startIntramuros('Santos', dummyQueue),
+      sceneScores: {
+        records: 275000,
+        press: 275000,
+        kapehan: 275000,
+        courtyard: 275000,
+        chambers: 275000,
+        vault: 275000,
+      },
+      bonusScores: { differences: 275000, reconstruction: 275000, timeAttack: 275000 },
+    }
+
+    await act(async () => {
+      root.render(
+        <ProfileView file={maxed1} case2={maxed2} case3={maxed3} persistent={true} />,
+      )
+    })
+
+    expect(host.textContent).toContain('Manila Chief Inspector')
+    expect(host.textContent).toContain('Top Season 01 rank')
+    expect(host.textContent).toContain('135 / 135 ★ (Case 01: 45/45 · Case 02: 45/45 · Case 03: 45/45)')
+
+    const case3Tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
+      (b) => b.textContent?.includes('Case 03'),
+    )!
+    await act(async () => {
+      case3Tab.click()
+    })
+    expect(host.textContent).toContain('Case 03 · Intramuros commendations (45 / 45 ★)')
+    expect(host.textContent).toContain('Case 03 · Nine-stage record')
+    expect(host.textContent).toContain('Permits counter')
+    expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
   })
 })
