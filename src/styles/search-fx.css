@@ -1,0 +1,163 @@
+/* Phase 7A: Live 4s streak momentum bar. */
+.streak-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 2.2em;
+}
+.streak-meter {
+  display: block;
+  width: 34px;
+  height: 3px;
+  border-radius: 99px;
+  background: #ffffff28;
+  overflow: hidden;
+}
+.streak-meter b {
+  display: block;
+  min-width: 0 !important;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.09s linear;
+}
+
+
+/* Phase 7A + 9: Dual-ring camera lock on found objects, damped miss recoil, and Key Evidence banner. */
+.find-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 0 16px #ffcb3880;
+  transform: translate(-50%, -50%) scale(0.5);
+  pointer-events: none;
+  animation: ring-pop 0.54s var(--ease-out) forwards;
+}
+.find-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid #ffcb38aa;
+  animation: ring-echo 0.62s var(--ease-out) forwards;
+}
+.miss-shake {
+  animation: miss-jolt 0.22s var(--ease-out);
+}
+.clue-toast {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #0c1419f2;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: 0 8px 28px #000a;
+  pointer-events: none;
+  animation: enter 0.22s var(--ease-out);
+  white-space: nowrap;
+}
+.clue-toast small {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.clue-toast strong {
+  font-size: 13px;
+}
+@keyframes ring-pop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.42);
+  }
+  40% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+@keyframes ring-echo {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@keyframes miss-jolt {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4.5px);
+  }
+  50% {
+    transform: translateX(3.5px);
+  }
+  78% {
+    transform: translateX(-1.5px);
+  }
+}
+
+
+/* Phase 7A + 9: Toggleable optical Magnifying Loupe. */
+.zoom button.loupe-active {
+  border-color: var(--gold);
+  background: #ffcb3826;
+  color: var(--gold);
+}
+.loupe-lens {
+  position: fixed;
+  z-index: 6;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 10px 34px #000c,
+    inset 0 0 14px #0009;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -115%);
+  background: #080d11;
+  animation: loupe-open 0.16s var(--ease-out) both;
+}
+@keyframes loupe-open {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -110%) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1);
+  }
+}
+.loupe-lens svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.loupe-lens i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #ffcb38cc;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
