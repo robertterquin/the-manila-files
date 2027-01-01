@@ -21,6 +21,8 @@ import {
   binondoActionScene,
   binondoAvailable,
   binondoBonus,
+  binondoBonusAvailable,
+  binondoBonusScoreFor,
   binondoCanAccuse,
   binondoEarnedStars,
   binondoPhotos,
@@ -32,15 +34,29 @@ import {
   binondoTotal,
   diagnoseBinondoAccusation,
   openBinondoAction,
+  openBinondoBonus,
+  recordBinondoBonusScore,
   solveBinondoAction,
   visitBinondo,
   type BinondoActionId,
   type BinondoScene,
   type BinondoState,
 } from './case/binondo'
+import { bonusIds, bonusMastery } from './case/bonus'
+import { binondoBonusMeta, storefrontDifferences } from './case/binondoBonus'
 import { binondoJournal, binondoSuspects, openBinondoNote } from './case/binondoCast'
-import { binondoRoundQueue } from './case/binondoScenes'
+import {
+  binondoCenter,
+  binondoHitTest,
+  binondoRoundQueue,
+  binondoSceneItems,
+  binondoTargets,
+  type BinondoTarget,
+} from './case/binondoScenes'
 import { mastery } from './case/search'
+import { BonusDifferences } from './BonusDifferences'
+import { BonusReconstruction } from './BonusReconstruction'
+import { BonusTimeAttack } from './BonusTimeAttack'
 import { InvoiceAuditEvidence, TornStubEvidence, TwinLedgerEvidence } from './BinondoExhibits'
 import { AnnexInterviews, JunInterview, SallyInterview, VictorInterview } from './BinondoInterviews'
 import { BinondoCamera, binondoAligned } from './BinondoCamera'
@@ -142,11 +158,13 @@ export function BinondoCase({
   write,
   prefs,
   togglePref,
+  paused = false,
 }: {
   file: BinondoState
   write: (f: BinondoState) => void
   prefs: SettingsState
   togglePref?: (k: BooleanSetting) => void
+  paused?: boolean
 }) {
   const [tab, setTab] = useState<HubTab>('scenes')
   const [filter, setFilter] = useState<EvidenceFilter>('all')
@@ -156,6 +174,64 @@ export function BinondoCase({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const hub = () => write({ ...f, stage: 'hub' })
+
+  if (f.stage === 'bonus' && f.bonusStage) {
+    if (f.bonusStage === 'differences')
+      return (
+        <BonusDifferences
+          prefs={prefs}
+          paused={paused}
+          onBack={hub}
+          config={{
+            originalPhoto: './art/storefront.webp',
+            alteredPhoto: './art/storefrontdiff.webp',
+            originalLabel: 'Original counter',
+            alteredLabel: 'Altered view',
+            sceneAlt: 'of the Tan & Sons auto supply counter',
+            completionCopy:
+              'All six auto-supply counter differences logged. Mastery progress saved to Case 02.',
+            spots: storefrontDifferences,
+            totalScore: binondoBonusScoreFor(f, 'differences'),
+            onRecordScore: (pts) => write(recordBinondoBonusScore(f, 'differences', pts)),
+          }}
+        />
+      )
+    if (f.bonusStage === 'reconstruction')
+      return (
+        <BonusReconstruction
+          prefs={prefs}
+          paused={paused}
+          onBack={hub}
+          config={{
+            photo: './art/teahouse.webp',
+            completionCopy: 'Panciteria photograph restored. Mastery progress saved to Case 02.',
+            totalScore: binondoBonusScoreFor(f, 'reconstruction'),
+            onRecordScore: (pts) => write(recordBinondoBonusScore(f, 'reconstruction', pts)),
+          }}
+        />
+      )
+    return (
+      <BonusTimeAttack
+        prefs={prefs}
+        paused={paused}
+        onBack={hub}
+        config={{
+          photo: './art/counting.webp',
+          alt: 'Binondo counting room rapid search scene',
+          heading: 'Counting room rapid search',
+          intro:
+            'Search the Binondo counting room at 2,500 points per find. Choose the 45-second speed challenge or the untimed relaxed alternative.',
+          completionCopy: 'Mastery score banked to Case 02.',
+          items: binondoSceneItems('counting'),
+          labelOf: (id, local) => binondoTargets[id as BinondoTarget][local ? 1 : 0],
+          centerOf: (id) => binondoCenter(id as BinondoTarget),
+          hitTest: binondoHitTest,
+          totalScore: binondoBonusScoreFor(f, 'timeAttack'),
+          onRecordScore: (pts) => write(recordBinondoBonusScore(f, 'timeAttack', pts)),
+        }}
+      />
+    )
+  }
 
   if (f.stage === 'brief') {
     return (
@@ -698,6 +774,65 @@ export function BinondoCase({
                 )
               })}
             </div>
+            <section className="bonus-section" aria-label="Case 02 optional bonus challenges">
+              <div className="label">Optional bonus challenges · Extra mastery stars</div>
+              <div className="bonus-grid">
+                {bonusIds.map((id, idx) => {
+                  const meta = binondoBonusMeta[id]
+                  const unlocked = binondoBonusAvailable(f, id)
+                  const bScore = binondoBonusScoreFor(f, id)
+                  const bStars = bonusMastery(bScore)
+                  const bState = !unlocked ? 'is-locked' : bScore > 0 ? 'is-cleared' : 'is-active'
+                  return (
+                    <article
+                      className={'bonus-card ' + bState}
+                      key={id}
+                      style={{ animationDelay: idx * 55 + 'ms' }}
+                    >
+                      <div className="card-media">
+                        <img src={meta.photo} alt="" loading="lazy" />
+                        <span className={'card-badge ' + bState} aria-hidden="true">
+                          {!unlocked ? 'Locked' : bScore > 0 ? 'Cleared' : 'Bonus ready'}
+                        </span>
+                      </div>
+                      <div className="location-info">
+                        <div className="row">
+                          <span className="label">
+                            Ch. {meta.chapter} · Stage {meta.stageNumber}
+                          </span>
+                          <span className="mini-stars" aria-label={bStars + ' of 5 stars'}>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <Star key={n} size={12} className={bStars >= n ? 'lit' : ''} />
+                            ))}
+                          </span>
+                        </div>
+                        <h3>{meta.title}</h3>
+                        <p className="bonus-sub">{meta.subtitle}</p>
+                        <button
+                          type="button"
+                          className="choice row"
+                          disabled={!unlocked}
+                          onClick={() => write(openBinondoBonus(f, id))}
+                        >
+                          {!unlocked
+                            ? 'Clear both chapter scenes'
+                            : bScore > 0
+                              ? 'Replay bonus'
+                              : 'Play bonus'}
+                          {!unlocked ? (
+                            <Lock size={16} />
+                          ) : bScore > 0 ? (
+                            <Check size={16} />
+                          ) : (
+                            <ArrowRight size={16} />
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
             <button
               className="primary"
               disabled={!binondoCanAccuse(f)}

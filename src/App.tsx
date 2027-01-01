@@ -258,7 +258,7 @@ export function App() {
           setPanel('pause')
           return
         }
-        if (['action', 'accuse', 'ending'].includes(case2.stage)) {
+        if (['action', 'bonus', 'accuse', 'ending'].includes(case2.stage)) {
           writeCase2({ ...case2, stage: 'hub' })
           return
         }
@@ -306,7 +306,7 @@ export function App() {
     !inCase || panel
       ? 'silent'
       : activeCase === 'binondo' && case2
-        ? sceneAmbience(case2.stage, case2.scene)
+        ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
         : file
           ? sceneAmbience(file.stage, file.scene, file.bonusStage)
           : 'silent'
@@ -494,7 +494,13 @@ export function App() {
                   </button>
                 </div>
               </header>
-              <BinondoCase file={case2} write={writeCase2} prefs={prefs} togglePref={toggle} />
+              <BinondoCase
+                file={case2}
+                write={writeCase2}
+                prefs={prefs}
+                togglePref={toggle}
+                paused={!!panel}
+              />
             </section>
           )}
         </>
