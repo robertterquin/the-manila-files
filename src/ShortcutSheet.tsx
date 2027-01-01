@@ -7,6 +7,8 @@ type ShortcutRow = {
 
 const searchShortcuts: readonly ShortcutRow[] = [
   { keys: ['L'], action: 'Toggle 2.4× optical Magnifying Loupe' },
+  { keys: ['H'], action: 'Use a hint and smoothly center the target in view' },
+  { keys: ['+', '-', '0'], action: 'Zoom in, zoom out, or reset photograph to 1.0×' },
   { keys: ['Wheel', 'Pinch'], action: 'Zoom smoothly into the photograph (1.0× – 3.0×)' },
   { keys: ['1.0×'], action: 'Tap zoom readout pill for instant 2.0× ↔ 1.0× toggle' },
   { keys: ['Drag', 'Arrows'], action: 'Pan horizontally and vertically across wide scenes' },

@@ -8,15 +8,19 @@ export function useSearchViewport({
   ready,
   paused,
   still,
+  onHint,
 }: {
   viewport: HTMLDivElement | null
   image: RefObject<HTMLImageElement | null>
   ready: boolean
   paused: boolean
   still: boolean
+  onHint?: () => void
 }) {
   const pinch = useRef<{ dist: number; zoom: number } | null>(null)
   const zoomRef = useRef(1)
+  const hintRef = useRef(onHint)
+  hintRef.current = onHint
   const [zoom, setZoom] = useState(1)
   const [loupeOn, setLoupeOn] = useState(false)
   const [loupePos, setLoupePos] = useState<LoupePos | null>(null)
@@ -36,9 +40,24 @@ export function useSearchViewport({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!paused && (e.key === 'l' || e.key === 'L')) {
+      if (paused || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable)
+        return
+      if (e.key === 'l' || e.key === 'L') {
         setLoupeOn((v) => !v)
         setLoupePos(null)
+      } else if (e.key === 'h' || e.key === 'H') {
+        hintRef.current?.()
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault()
+        setZoom((z) => Math.max(1, Math.min(3, Math.round((z + 0.5) * 4) / 4)))
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault()
+        setZoom((z) => Math.max(1, Math.min(3, Math.round((z - 0.5) * 4) / 4)))
+      } else if (e.key === '0') {
+        setZoom(1)
       }
     }
     window.addEventListener('keydown', onKey)
