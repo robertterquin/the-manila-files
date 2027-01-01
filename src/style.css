@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 :root {
-  font-family: 'Manrope Variable', sans-serif;
+  --font: 'Manrope Variable', sans-serif;
+  font-family: var(--font);
   color: #f6f4eb;
   background: #090e12;
   --gold: #ffcb38;
