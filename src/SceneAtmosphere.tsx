@@ -14,6 +14,12 @@ export type AtmosphereScene =
   | 'alley'
   | 'annex'
   | 'counting'
+  | 'records'
+  | 'press'
+  | 'kapehan'
+  | 'courtyard'
+  | 'chambers'
+  | 'vault'
 
 type FanSpec = {
   cx: number
@@ -135,6 +141,58 @@ const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
     bladeRgb: [64, 98, 108],
     speed: 20,
   },
+  records: {
+    cx: 1510,
+    cy: 525,
+    w: 192,
+    h: 222,
+    tilt: -6,
+    hubX: 0.36,
+    hubY: 0.51,
+    hubR: 0.21,
+    cage: 'light',
+    bladeRgb: [36, 98, 126],
+    speed: 22,
+  },
+  kapehan: {
+    cx: 1326,
+    cy: 204,
+    w: 156,
+    h: 174,
+    tilt: -14,
+    hubX: 0.34,
+    hubY: 0.54,
+    hubR: 0.21,
+    cage: 'dark',
+    bladeRgb: [40, 102, 130],
+    speed: 23,
+  },
+  chambers: {
+    cx: 1538,
+    cy: 356,
+    w: 168,
+    h: 180,
+    tilt: 0,
+    hubX: 0.44,
+    hubY: 0.51,
+    hubR: 0.2,
+    cage: 'light',
+    bladeRgb: [164, 158, 144],
+    speed: 20,
+  },
+  vault: {
+    cx: 1344,
+    cy: 166,
+    w: 140,
+    h: 176,
+    tilt: -18,
+    hubX: 0.34,
+    hubY: 0.56,
+    hubR: 0.21,
+    cage: 'light',
+    bladeRgb: [42, 96, 128],
+    speed: 21,
+  },
 }
 
 type RectSpec = { x: number; y: number; w: number; h: number }
@@ -145,12 +203,14 @@ const crtScreens: Partial<Record<AtmosphereScene, RectSpec>> = {
   shelf: { x: 462, y: 204, w: 288, h: 180 },
   office: { x: 1056, y: 292, w: 282, h: 182 },
   counting: { x: 264, y: 214, w: 124, h: 122 },
+  vault: { x: 224, y: 604, w: 186, h: 142 },
 }
 
-// Rising steam regions above hot broth trays and bamboo steamer.
+// Rising steam regions above hot broth trays, bamboo steamer, and kapehan thermos.
 const steamSpecs: Partial<Record<AtmosphereScene, RectSpec>> = {
   counter: { x: 800, y: 300, w: 320, h: 215 },
   teahouse: { x: 302, y: 320, w: 150, h: 145 },
+  kapehan: { x: 650, y: 360, w: 120, h: 135 },
 }
 
 // Subtle warm ambient lamp and lantern breathing pools.
@@ -158,6 +218,9 @@ const lampGlows: Partial<Record<AtmosphereScene, GlowSpec>> = {
   office: { cx: 1360, cy: 368, w: 270, h: 220, color: 'rgba(255, 218, 134, 0.22)' },
   annex: { cx: 1170, cy: 356, w: 190, h: 165, color: 'rgba(255, 224, 150, 0.16)' },
   teahouse: { cx: 224, cy: 152, w: 175, h: 175, color: 'rgba(255, 118, 66, 0.2)' },
+  records: { cx: 612, cy: 486, w: 210, h: 170, color: 'rgba(130, 235, 140, 0.16)' },
+  kapehan: { cx: 268, cy: 118, w: 180, h: 180, color: 'rgba(255, 118, 66, 0.22)' },
+  chambers: { cx: 662, cy: 448, w: 220, h: 175, color: 'rgba(130, 235, 140, 0.16)' },
 }
 
 function reducedMotion() {
