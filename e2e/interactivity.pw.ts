@@ -29,6 +29,15 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
       await expect(loupe).toHaveAttribute('aria-pressed', 'true')
       await page.keyboard.press('l')
       await expect(loupe).toHaveAttribute('aria-pressed', 'false')
+
+      // Clickable Zoom Readout Pill toggles 1.0x <-> 2.0x.
+      const zoomPill = button('Quick zoom to 2x')
+      await expect(zoomPill).toHaveText('1.0×')
+      await zoomPill.click()
+      const resetZoom = button('Reset zoom to 1x')
+      await expect(resetZoom).toHaveText('2.0×')
+      await resetZoom.click()
+      await expect(button('Quick zoom to 2x')).toHaveText('1.0×')
     }
 
     for (let i = 0; i < 9; i++) {
@@ -116,12 +125,35 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
   await expect(page.getByText(/Contradiction linked · Single ₱1,200 job card/)).toBeVisible()
   await press('One job was charged twice in the signed reconciliation')
 
-  // Interactive Midnight Timeline inside Evidence tab.
+  // Interactive Midnight Timeline & Evidence Filter Chips inside Evidence tab.
   await page.getByRole('tab', { name: 'Evidence' }).click()
   await expect(page.getByRole('heading', { name: 'Midnight Timeline' })).toBeVisible()
   await expect(page.getByText('5 / 5 verified')).toBeVisible()
   await page.getByRole('tab', { name: /12:21 AM/ }).click()
   await expect(page.getByText(/Cora Lim enters the side passage/)).toBeVisible()
+  await page.getByRole('button', { name: /^Records \(/ }).click()
+  await expect(page.getByRole('button', { name: /^Records \(/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: /^All \(/ }).click()
+
+  // Interactive Suspect Corkboard tagging on Suspects tab.
+  await page.getByRole('tab', { name: 'Suspects' }).click()
+  const coraGroup = page.getByRole('group', { name: 'Mark status for Cora Lim' })
+  await coraGroup.getByRole('button', { name: 'Prime suspect', exact: true }).click()
+  await expect(coraGroup.getByRole('button', { name: 'Prime suspect', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  // Interactive Detective Field Notes scratchpad drawer.
+  await press('Field notes')
+  await expect(page.getByRole('heading', { name: 'Detective’s field notes' })).toBeVisible()
+  await press(/TVN 642 left at 12:08 AM/)
+  await expect(page.locator('.notes-pad')).toHaveValue(/TVN 642 left at 12:08 AM/)
+  await press('Close notebook')
+
   await page.getByRole('tab', { name: 'Case file' }).click()
 
   // Close Case 01 and verify direct Epilogue handoff to Case 02: Binondo.

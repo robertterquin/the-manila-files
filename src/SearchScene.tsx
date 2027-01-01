@@ -538,44 +538,46 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
         </div>
         <div className="zoom">
           {viewport && ready && <PanControls viewport={viewport} />}
-          <button
-            type="button"
-            aria-label="Toggle magnifying loupe"
-            aria-pressed={loupeOn}
-            title="Magnifying loupe (L)"
-            className={loupeOn ? 'loupe-active' : undefined}
-            disabled={!ready}
-            onClick={() => {
-              setLoupeOn((v) => !v)
-              setLoupePos(null)
-            }}
-          >
-            <Search />
-          </button>
-          <button
-            aria-label="Zoom out"
-            disabled={!ready || zoom === 1}
-            onClick={() => resize(zoom - 0.5)}
-          >
-            <Minus />
-          </button>
-          <button
-            type="button"
-            className={'zoom-readout' + (zoom > 1 ? ' is-zoomed' : '')}
-            disabled={!ready}
-            aria-label={zoom > 1 ? 'Reset zoom to 1x' : 'Quick zoom to 2x'}
-            title={zoom > 1 ? 'Reset zoom to 1.0×' : 'Quick zoom to 2.0×'}
-            onClick={() => resize(zoom > 1 ? 1 : 2)}
-          >
-            {zoom.toFixed(1)}×
-          </button>
-          <button
-            disabled={!ready || zoom >= 3}
-            aria-label="Zoom in"
-            onClick={() => resize(zoom + 0.5)}
-          >
-            <Plus />
-          </button>
+          <div className="zoom-stack">
+            <button
+              type="button"
+              aria-label="Toggle magnifying loupe"
+              aria-pressed={loupeOn}
+              title="Magnifying loupe (L)"
+              className={loupeOn ? 'loupe-active' : undefined}
+              disabled={!ready}
+              onClick={() => {
+                setLoupeOn((v) => !v)
+                setLoupePos(null)
+              }}
+            >
+              <Search />
+            </button>
+            <button
+              aria-label="Zoom out"
+              disabled={!ready || zoom === 1}
+              onClick={() => resize(zoom - 0.5)}
+            >
+              <Minus />
+            </button>
+            <button
+              type="button"
+              className={'zoom-readout' + (zoom > 1 ? ' is-zoomed' : '')}
+              disabled={!ready}
+              aria-label={zoom > 1 ? 'Reset zoom to 1x' : 'Quick zoom to 2x'}
+              title={zoom > 1 ? 'Reset zoom to 1.0×' : 'Quick zoom to 2.0×'}
+              onClick={() => resize(zoom > 1 ? 1 : 2)}
+            >
+              {zoom.toFixed(1)}×
+            </button>
+            <button
+              disabled={!ready || zoom >= 3}
+              aria-label="Zoom in"
+              onClick={() => resize(zoom + 0.5)}
+            >
+              <Plus />
+            </button>
+          </div>
         </div>
         {loupeOn && loupePos && ready && !paused && (
           <div

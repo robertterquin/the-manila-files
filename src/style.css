@@ -850,7 +850,7 @@ blockquote em {
 }
 .zoom {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 5px;
   position: absolute;
   right: 16px;
@@ -858,6 +858,11 @@ blockquote em {
   justify-content: flex-end;
   bottom: 14px;
   pointer-events: none;
+}
+.zoom-stack {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .zoom button {
   pointer-events: auto;
@@ -4083,10 +4088,21 @@ dialog.wide-dialog {
   }
   .zoom {
     bottom: 6px;
+    right: 8px;
+  }
+  .zoom-stack {
+    flex-direction: column-reverse;
+    gap: 4px;
   }
   .zoom button {
     width: 36px;
     height: 36px;
+  }
+  .zoom button.zoom-readout {
+    min-width: 36px;
+    height: 28px;
+    padding: 0 4px;
+    font-size: 10px;
   }
 }
 
