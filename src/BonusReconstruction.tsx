@@ -5,9 +5,17 @@ import { bonusFindScore, bonusMastery } from './case/bonus'
 import { bonusScoreFor, recordBonusScore, type FileState } from './case/investigation'
 import { sound } from './audio'
 
+export type BonusReconstructionConfig = {
+  photo: string
+  completionCopy: string
+  totalScore: number
+  onRecordScore: (points: number) => void
+}
+
 type Props = {
-  file: FileState
-  write: (f: FileState) => void
+  file?: FileState
+  write?: (f: FileState) => void
+  config?: BonusReconstructionConfig
   prefs: SettingsState
   paused: boolean
   onBack: () => void
@@ -22,13 +30,13 @@ function shuffledPieces(): number[] {
   return arr
 }
 
-function PieceSlice({ index }: { index: number }) {
+function PieceSlice({ index, photo }: { index: number; photo: string }) {
   const col = index % 3
   const row = Math.floor(index / 3)
   return (
     <span className="tile-crop">
       <img
-        src="./art/counter.webp"
+        src={photo}
         alt=""
         draggable={false}
         style={{ left: `${-col * 100}%`, top: `${-row * 100}%` }}
@@ -37,7 +45,15 @@ function PieceSlice({ index }: { index: number }) {
   )
 }
 
-export function BonusReconstruction({ file, write, prefs, paused, onBack }: Props) {
+export function BonusReconstruction({ file, write, config, prefs, paused, onBack }: Props) {
+  const photo = config?.photo ?? './art/counter.webp'
+  const completionCopy =
+    config?.completionCopy ?? 'Storefront photograph restored. Mastery progress saved to Case 01.'
+  const totalScore = config
+    ? config.totalScore
+    : file
+      ? bonusScoreFor(file, 'reconstruction')
+      : 0
   const [tray, setTray] = useState<number[]>(shuffledPieces)
   const [placed, setPlaced] = useState<number[]>([])
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null)
@@ -134,7 +150,8 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
         hintsSpent,
       })
       setResult(summary)
-      write(recordBonusScore(file, 'reconstruction', summary.total))
+      if (config) config.onRecordScore(summary.total)
+      else if (file && write) write(recordBonusScore(file, 'reconstruction', summary.total))
     }
   }
 
@@ -155,7 +172,6 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
     .join(':')
 
   if (result) {
-    const totalScore = bonusScoreFor(file, 'reconstruction')
     return (
       <article className="desk compact">
         <div className="body">
@@ -173,7 +189,7 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
             Placements {findPoints.toLocaleString('en-US')} · Speed {result.speed} · Accuracy{' '}
             {result.accuracy} · Hints {result.unused}
           </p>
-          <p>Storefront photograph restored. Mastery progress saved to Case 01.</p>
+          <p>{completionCopy}</p>
           <button className="primary" onClick={onBack}>
             Investigation board <ArrowRight />
           </button>
@@ -244,7 +260,7 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
                 >
                   {isPlaced ? (
                     <>
-                      <PieceSlice index={slot} />
+                      <PieceSlice index={slot} photo={photo} />
                       <span className="slot-check" aria-hidden="true">
                         <Check size={14} />
                       </span>
@@ -275,7 +291,7 @@ export function BonusReconstruction({ file, write, prefs, paused, onBack }: Prop
                   aria-label={'Photo piece ' + (piece + 1)}
                   onClick={() => setSelectedPiece((cur) => (cur === piece ? null : piece))}
                 >
-                  <PieceSlice index={piece} />
+                  <PieceSlice index={piece} photo={photo} />
                 </button>
               ))}
             </div>
