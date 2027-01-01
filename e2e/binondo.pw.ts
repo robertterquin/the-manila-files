@@ -37,6 +37,7 @@ test('open Case 02 Binondo from districts map, solve all three chapters, and unl
   await expect(page.getByRole('heading', { name: 'Twin Ledger' })).toBeVisible()
   await press('Search the counter')
   await search()
+  await press(/Open full case board/)
 
   // Chapter 1: Stockroom + Stub B-409 alignment + Victor audit.
   await location('Rear stockroom')

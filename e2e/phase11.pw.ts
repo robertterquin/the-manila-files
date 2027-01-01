@@ -58,6 +58,7 @@ test('Phase 11: ? shortcuts sheet, Binondo bonus differences, Career Rank, and C
   await expect(page.getByRole('heading', { name: 'Twin Ledger' })).toBeVisible()
   await press('Search the counter')
   await searchAndCheckRibbons()
+  await press(/Open full case board/)
 
   await expect(
     bonusCard('Spot the Differences').getByRole('button', { name: 'Clear both chapter scenes' }),
