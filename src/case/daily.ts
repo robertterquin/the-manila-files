@@ -20,6 +20,14 @@ import {
   intramurosTargets,
   type IntramurosTarget,
 } from './intramurosScenes'
+import { tondoPhotos, tondoSceneNames, tondoScenes, type TondoScene } from './tondo'
+import {
+  tondoCenter,
+  tondoHitTest,
+  tondoSceneItems,
+  tondoTargets,
+  type TondoTarget,
+} from './tondoScenes'
 import type { CaseId } from './season'
 import {
   center,
@@ -127,6 +135,22 @@ export const allDispatchScenes: readonly DispatchSceneSpec[] = [
       x: number,
       y: number,
     ) => intramurosHitTest(active as readonly IntramurosTarget[], rect, x, y),
+  })),
+  ...tondoScenes.map((scene: TondoScene) => ({
+    caseId: 'tondo' as const,
+    scene,
+    district: 'Tondo',
+    name: tondoSceneNames[scene],
+    photo: tondoPhotos[scene],
+    items: tondoSceneItems(scene),
+    labelOf: (id: string, local: boolean) => tondoTargets[id as TondoTarget][local ? 1 : 0],
+    centerOf: (id: string) => tondoCenter(id as TondoTarget),
+    hitTest: (
+      active: readonly string[],
+      rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
+      x: number,
+      y: number,
+    ) => tondoHitTest(active as readonly TondoTarget[], rect, x, y),
   })),
 ]
 

@@ -10,8 +10,8 @@ import {
 } from './daily'
 
 describe('Daily Manila Dispatch engine', () => {
-  test('generates deterministic scene and 9 unique targets per date across all 18 Season 01 scenes', () => {
-    expect(allDispatchScenes).toHaveLength(18)
+  test('generates deterministic scene and 9 unique targets per date across all 24 Season 01 scenes', () => {
+    expect(allDispatchScenes).toHaveLength(24)
 
     const a1 = dailyDispatch('2027-01-01')
     const a2 = dailyDispatch('2027-01-01')
