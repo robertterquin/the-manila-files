@@ -148,7 +148,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 1 · Next lead',
       summary: 'Rudy claims Nestor’s jeep stayed parked all night. Check the logbook and question him.',
-      cta: f.matched ? 'Question Rudy Santos' : 'Examine dispatch log',
+      cta: f.matched ? 'Continue: Talk to Rudy' : 'Continue: Check dispatch log',
       kind: 'lead',
     }
   }
@@ -156,7 +156,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 1 · Search',
       summary: 'Rudy lied about the midnight trip. Search Nestor’s cab for a clue about where he went.',
-      cta: 'Search the driver’s cab',
+      cta: 'Continue: Search driver’s cab',
       kind: 'search',
       scene: 'cab',
     }
@@ -165,7 +165,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'You recovered a folded pink receipt from the cab. Align the crease to trace it.',
-      cta: 'Match the receipt',
+      cta: 'Continue: Check pink receipt',
       kind: 'action',
       action: 'receipt',
     }
@@ -174,7 +174,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 2 · Search',
       summary: 'The pink receipt came from Paresan ni Tess across the street. Search the counter.',
-      cta: 'Search Pares counter',
+      cta: 'Continue: Search pares stall',
       kind: 'search',
       scene: 'counter',
     }
@@ -183,7 +183,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the back shelf to recover the street camera remote and shift roster.',
-      cta: 'Search back shelf',
+      cta: 'Continue: Search back shelf',
       kind: 'search',
       scene: 'shelf',
     }
@@ -192,7 +192,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 2 · Witness',
       summary: 'Question Aling Tess about when Nestor ate at the stall and what he asked for.',
-      cta: 'Interview Tess',
+      cta: 'Continue: Talk to Tess',
       kind: 'action',
       action: 'tess',
     }
@@ -201,7 +201,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 2 · CCTV',
       summary: 'Compare street and counter cameras with Migs to separate his fare from the attack.',
-      cta: 'Check street CCTV & Migs',
+      cta: 'Continue: Check street CCTV',
       kind: 'action',
       action: 'street',
     }
@@ -210,7 +210,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Migs walked away safely at 12:19 AM. Search the repair garage to trace Nestor’s dispute.',
-      cta: 'Search repair garage',
+      cta: 'Continue: Search repair garage',
       kind: 'search',
       scene: 'garage',
     }
@@ -219,7 +219,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Search the garage office for the signed payroll sheets and passage camera feed.',
-      cta: 'Search garage office',
+      cta: 'Continue: Search garage office',
       kind: 'search',
       scene: 'office',
     }
@@ -228,7 +228,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 3 · Motive',
       summary: 'Compare the original brake card against the signed deduction sheet to uncover the motive.',
-      cta: 'Check double brake charge',
+      cta: 'Continue: Check double charge',
       kind: 'action',
       action: 'charges',
     }
@@ -237,7 +237,7 @@ export function quiapoNextLead(f: FileState): GuidedStep<Scene, ActionId> {
     return {
       badge: 'Chapter 3 · Final proof',
       summary: 'Align the garage and street clocks so we can prove who entered the passage at 12:21 AM.',
-      cta: 'Align camera clocks',
+      cta: 'Continue: Sync garage clock',
       kind: 'action',
       action: 'sync',
     }
@@ -358,7 +358,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 1 · Search',
       summary: 'Search the rear stockroom for the torn delivery stub and signs of who entered.',
-      cta: 'Search rear stockroom',
+      cta: 'Continue: Search stockroom',
       kind: 'search',
       scene: 'stockroom',
     }
@@ -367,7 +367,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Compare Quiapo and Binondo invoices with Victor to confirm the duplicate billing ring.',
-      cta: 'Audit duplicate J-184',
+      cta: 'Continue: Check duplicate billing',
       kind: 'action',
       action: 'audit',
     }
@@ -376,7 +376,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Align torn carbon stub B-409 to uncover whose initials ordered the Dock 3 drop-off.',
-      cta: 'Align torn stub B-409',
+      cta: 'Continue: Check carbon stub',
       kind: 'action',
       action: 'stub',
     }
@@ -385,7 +385,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Follow Ernie’s midnight meal trail to the panciteria counter across the lane.',
-      cta: 'Search panciteria counter',
+      cta: 'Continue: Search panciteria',
       kind: 'search',
       scene: 'teahouse',
     }
@@ -394,7 +394,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the wet estero loading alley to recover the delivery camera angle.',
-      cta: 'Search estero alley',
+      cta: 'Continue: Search estero alley',
       kind: 'search',
       scene: 'alley',
     }
@@ -402,8 +402,8 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
   if (!binondoSolved(f, 'sally') && (f.paid.includes('sally') || hasStar)) {
     return {
       badge: 'Chapter 2 · Witness',
-      summary: 'Talk to Ate Sally about Ernie’s 12:45 AM meal and who he expected back at the shop.',
-      cta: 'Interview Ate Sally',
+      summary: 'Talk to Ate Sally about Ernie’s 12:45 AM meal and who waited near the alley gate.',
+      cta: 'Continue: Talk to Ate Sally',
       kind: 'action',
       action: 'sally',
     }
@@ -412,7 +412,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 2 · CCTV',
       summary: 'Check the alley camera and question courier Jun to verify his 1:08 AM departure.',
-      cta: 'Check alley CCTV & Jun',
+      cta: 'Continue: Check alley CCTV',
       kind: 'action',
       action: 'delivery',
     }
@@ -421,7 +421,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Jun left at 1:08 AM. Search the warehouse annex to check real parts inventory.',
-      cta: 'Search warehouse annex',
+      cta: 'Continue: Search annex',
       kind: 'search',
       scene: 'annex',
     }
@@ -430,7 +430,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Search the counting room for the twin ledgers, spare key #3, and corridor CCTV.',
-      cta: 'Search counting room',
+      cta: 'Continue: Search counting room',
       kind: 'search',
       scene: 'counting',
     }
@@ -439,7 +439,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 3 · Motive',
       summary: 'Compare real inventory (₱9,600) against Marco’s ledger (₱28,000) to expose the skim.',
-      cta: 'Reconcile twin ledgers',
+      cta: 'Continue: Check twin ledgers',
       kind: 'action',
       action: 'books',
     }
@@ -448,7 +448,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 3 · Final proof',
       summary: 'Align the estero and corridor clocks (−6 min) to place the culprit at 1:15–1:21 AM.',
-      cta: 'Align corridor cameras',
+      cta: 'Continue: Sync corridor clock',
       kind: 'action',
       action: 'alleySync',
     }
@@ -574,7 +574,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 1 · Search',
       summary: 'Search the back printshop for the torn proof strip and spare brass die.',
-      cta: 'Search back printshop',
+      cta: 'Continue: Search printshop',
       kind: 'search',
       scene: 'press',
     }
@@ -583,7 +583,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Compare genuine counter Die #04 against phantom permit F-412 with Nora.',
-      cta: 'Check forged seal F-412',
+      cta: 'Continue: Check city seal',
       kind: 'action',
       action: 'seal',
     }
@@ -592,7 +592,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Align torn blue proof strip P-908 to expose who ordered counterfeit Die #09.',
-      cta: 'Align proof strip P-908',
+      cta: 'Continue: Check print strip',
       kind: 'action',
       action: 'strip',
     }
@@ -601,7 +601,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the wall-side kapehan where Mang Arturo bought midnight coffee.',
-      cta: 'Search wall-side kapehan',
+      cta: 'Continue: Search kapehan',
       kind: 'search',
       scene: 'kapehan',
     }
@@ -610,7 +610,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the stone courtyard to check the gate camera and scooter path.',
-      cta: 'Search stone courtyard',
+      cta: 'Continue: Search courtyard',
       kind: 'search',
       scene: 'courtyard',
     }
@@ -619,7 +619,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 2 · Witness',
       summary: 'Talk to Aling Rosa about Arturo’s 1:10 AM coffee and the dark sedan outside.',
-      cta: 'Interview Aling Rosa',
+      cta: 'Continue: Talk to Aling Rosa',
       kind: 'action',
       action: 'rosa',
     }
@@ -628,7 +628,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 2 · CCTV',
       summary: 'Review courtyard CCTV with Tomas to confirm he rode away at 1:29 AM.',
-      cta: 'Check courtyard CCTV & Tomas',
+      cta: 'Continue: Check courtyard CCTV',
       kind: 'action',
       action: 'courtyardCam',
     }
@@ -637,7 +637,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Tomas left before the attack. Search the licensing office for the dual registries.',
-      cta: 'Search licensing office',
+      cta: 'Continue: Search licensing office',
       kind: 'search',
       scene: 'chambers',
     }
@@ -646,7 +646,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Search the basement vault for keycard V-02 logs and the vault CCTV monitor.',
-      cta: 'Search basement vault',
+      cta: 'Continue: Search basement vault',
       kind: 'search',
       scene: 'vault',
     }
@@ -655,7 +655,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 3 · Motive',
       summary: 'Compare Treasury receipts (₱18,000) vs. Navarro’s ledger (₱163,000) with staff.',
-      cta: 'Check dual registries',
+      cta: 'Continue: Check dual registries',
       kind: 'action',
       action: 'registry',
     }
@@ -664,7 +664,7 @@ export function intramurosNextLead(
     return {
       badge: 'Chapter 3 · Final proof',
       summary: 'Align the courtyard and vault clocks (+5 min) to prove who entered at 1:38 AM.',
-      cta: 'Align vault cameras',
+      cta: 'Continue: Sync vault clock',
       kind: 'action',
       action: 'vaultSync',
     }
@@ -788,7 +788,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 1 · Search',
       summary: 'Search Customs Bay 7 for the bolt cutter and torn red container seal tag.',
-      cta: 'Search Customs Bay 7',
+      cta: 'Continue: Search Bay 7',
       kind: 'search',
       scene: 'warehouse',
     }
@@ -797,7 +797,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Compare Truck NCB-814’s waybill with Mang Cardo to expose the forged Die #09 stamp.',
-      cta: 'Audit waybill W-714',
+      cta: 'Continue: Check gate waybill',
       kind: 'action',
       action: 'waybill',
     }
@@ -806,7 +806,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 1 · Clue',
       summary: 'Align torn red seal tag C-414 to see whose initials and RFID card released CH-414.',
-      cta: 'Align seal tag C-414',
+      cta: 'Continue: Check red seal tag',
       kind: 'action',
       action: 'seals',
     }
@@ -815,7 +815,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the pier-side carenderia where Capt. Danny stopped at 1:55 AM.',
-      cta: 'Search pier carenderia',
+      cta: 'Continue: Search carenderia',
       kind: 'search',
       scene: 'carenderia',
     }
@@ -824,7 +824,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 2 · Search',
       summary: 'Search the wet container apron to trace the forklift run and harbor camera angle.',
-      cta: 'Search container apron',
+      cta: 'Continue: Search container apron',
       kind: 'search',
       scene: 'dockyard',
     }
@@ -833,7 +833,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 2 · Witness',
       summary: 'Talk to Aling Cecil about Capt. Danny’s red seal tag and who walked toward Berth 4.',
-      cta: 'Interview Aling Cecil',
+      cta: 'Continue: Talk to Aling Cecil',
       kind: 'action',
       action: 'cecil',
     }
@@ -842,7 +842,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 2 · CCTV',
       summary: 'Check apron CCTV with Bong to confirm he returned to the shed by 2:10 AM.',
-      cta: 'Check apron CCTV & Bong',
+      cta: 'Continue: Check apron CCTV',
       kind: 'action',
       action: 'apronCam',
     }
@@ -851,7 +851,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Bong cleared the apron early. Search Del Rosario Brokerage for the swapped manifests.',
-      cta: 'Search Del Rosario brokerage',
+      cta: 'Continue: Search brokerage',
       kind: 'search',
       scene: 'brokerage',
     }
@@ -860,7 +860,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 3 · Search',
       summary: 'Search the Berth 4 control room for RFID P-01 logs and the berth CCTV monitors.',
-      cta: 'Search Berth 4 control room',
+      cta: 'Continue: Search Berth 4',
       kind: 'search',
       scene: 'berth',
     }
@@ -869,7 +869,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 3 · Motive',
       summary: 'Compare Gerry’s ₱480,000 chassis manifest against Clarissa’s ₱160,000 scrap filing.',
-      cta: 'Reconcile dual manifests',
+      cta: 'Continue: Check dual manifests',
       kind: 'action',
       action: 'manifest',
     }
@@ -878,7 +878,7 @@ export function tondoNextLead(f: TondoState): GuidedStep<TondoScene, TondoAction
     return {
       badge: 'Chapter 3 · Final proof',
       summary: 'Align the apron and Berth 4 clocks (+7 min) to prove who swiped RFID P-01 at 2:13 AM.',
-      cta: 'Align Berth 4 cameras',
+      cta: 'Continue: Sync Berth 4 clock',
       kind: 'action',
       action: 'berthSync',
     }
