@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBinondo, type BinondoState } from './case/binondo'
 import { startIntramuros, type IntramurosState } from './case/intramuros'
+import { startTondo, type TondoState } from './case/tondo'
 import { start, type FileState } from './case/investigation'
 import { FieldNotes } from './FieldNotes'
 
@@ -110,5 +111,43 @@ describe('FieldNotes', () => {
     expect(store.get('manila-field-notes-intramuros')).toBe(
       '• Franchise F-412 · Unauthorized die #09',
     )
+  })
+
+  test('switches to Clues & Suspects pocketbook tab with live clues, suspects, and corkboard tags', async () => {
+    store.set('manila-suspect-tags', JSON.stringify({ cora: 'prime', 'c4-clarissa': 'watch' }))
+    const case1: FileState = {
+      ...start('Cruz'),
+      matched: true,
+      heard: [0, 1, 2],
+      solved: ['receipt'],
+    }
+    await act(async () => {
+      root.render(<FieldNotes caseId="quiapo" case1={case1} case2={null} />)
+    })
+
+    const refTab = host.querySelector<HTMLButtonElement>('#pb-tab-reference')!
+    expect(refTab.textContent).toContain('3')
+    await act(async () => {
+      refTab.click()
+    })
+
+    expect(host.textContent).toContain('Dispatch log')
+    expect(host.textContent).toContain('Pink sales slip')
+    expect(host.textContent).toContain('Cora Lim')
+    expect(host.textContent).toContain('PRIME')
+
+    const case4: TondoState = {
+      ...startTondo('Cruz', dummyQueue),
+      solved: ['waybill'],
+    }
+    await act(async () => {
+      root.render(
+        <FieldNotes caseId="tondo" case1={null} case2={null} case3={null} case4={case4} />,
+      )
+    })
+
+    expect(host.textContent).toContain('Waybill W-714')
+    expect(host.textContent).toContain('Atty. Clarissa Del Rosario')
+    expect(host.textContent).toContain('WATCH')
   })
 })

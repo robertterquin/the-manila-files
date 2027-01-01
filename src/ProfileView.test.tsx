@@ -224,4 +224,49 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('Pier 14 gatehouse')
     expect(host.querySelectorAll('.commend-card.unlocked')).toHaveLength(3)
   })
+
+  test('edits detective surname and badge inline inside ProfileView and shows Saved feedback', async () => {
+    const onUpdateProfile = vi.fn()
+    const case1 = start('Cruz', 'det-1')
+
+    await act(async () => {
+      root.render(
+        <ProfileView file={case1} persistent={true} onUpdateProfile={onUpdateProfile} />,
+      )
+    })
+
+    const editBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Edit badge'),
+    )!
+    await act(async () => {
+      editBtn.click()
+    })
+
+    const input = host.querySelector<HTMLInputElement>('input#profile-surname')!
+    expect(input.value).toBe('Cruz')
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+      setter.call(input, 'Dela Cruz')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+
+    const f07 = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find((b) =>
+      b.textContent?.includes('F-07'),
+    )!
+    await act(async () => {
+      f07.click()
+    })
+
+    const saveBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Save detective badge'),
+    )!
+    await act(async () => {
+      saveBtn.click()
+    })
+
+    expect(onUpdateProfile).toHaveBeenCalledWith('Dela Cruz', 'det-3')
+    expect(host.querySelector('form.profile-edit-panel')).toBeNull()
+    expect(host.querySelector('.profile-saved-pill')?.textContent).toContain('Saved')
+  })
 })
