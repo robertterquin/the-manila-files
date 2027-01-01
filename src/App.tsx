@@ -40,6 +40,8 @@ import { FieldNotes } from './FieldNotes'
 import { ShortcutSheet } from './ShortcutSheet'
 import { abandonSearch, start, useCase, stars, visit } from './case/investigation'
 import {
+  abandonBinondoSearch,
+  binondoScoreFor,
   binondoStars,
   startBinondo,
   useCase2,
@@ -48,6 +50,8 @@ import {
 } from './case/binondo'
 import { binondoRoundQueue, binondoSceneFirst } from './case/binondoScenes'
 import {
+  abandonIntramurosSearch,
+  intramurosScoreFor,
   intramurosStars,
   startIntramuros,
   useCase3,
@@ -362,7 +366,7 @@ export function App() {
       if (activeCase === 'intramuros' && case3) {
         if (case3.stage === 'search') {
           pushGuard('search-guard')
-          setPanel('pause')
+          setPanel(intramurosScoreFor(case3, 'records') > 0 ? 'abandon' : 'pause')
           return
         }
         if (['action', 'bonus', 'accuse', 'ending'].includes(case3.stage)) {
@@ -375,7 +379,7 @@ export function App() {
       if (activeCase === 'binondo' && case2) {
         if (case2.stage === 'search') {
           pushGuard('search-guard')
-          setPanel('pause')
+          setPanel(binondoScoreFor(case2, 'storefront') > 0 ? 'abandon' : 'pause')
           return
         }
         if (['action', 'bonus', 'accuse', 'ending'].includes(case2.stage)) {
@@ -979,7 +983,7 @@ export function App() {
           </button>
         </Sheet>
       )}
-      {panel === 'abandon' && file && (
+      {panel === 'abandon' && (file || case2 || case3) && (
         <Sheet title="Leave current search?" close={() => setPanel('pause')}>
           <p>
             Leaving mid-round ends this search attempt and returns to the investigation board
@@ -988,7 +992,13 @@ export function App() {
           <button
             className="primary"
             onClick={() => {
-              write(abandonSearch(file))
+              if (activeCase === 'intramuros' && case3) {
+                writeCase3(abandonIntramurosSearch(case3))
+              } else if (activeCase === 'binondo' && case2) {
+                writeCase2(abandonBinondoSearch(case2))
+              } else if (file) {
+                write(abandonSearch(file))
+              }
               setPanel(null)
             }}
           >
@@ -1104,12 +1114,17 @@ export function App() {
             <Play />
             Resume
           </button>
-          {searching && activeCase === 'quiapo' && file && file.score > 0 && (
-            <button className="quiet" onClick={() => setPanel('abandon')}>
-              <FolderOpen />
-              Leave to case board
-            </button>
-          )}
+          {searching &&
+            ((activeCase === 'quiapo' && file && file.score > 0) ||
+              (activeCase === 'binondo' && case2 && binondoScoreFor(case2, 'storefront') > 0) ||
+              (activeCase === 'intramuros' &&
+                case3 &&
+                intramurosScoreFor(case3, 'records') > 0)) && (
+              <button className="quiet" onClick={() => setPanel('abandon')}>
+                <FolderOpen />
+                Leave to case board
+              </button>
+            )}
           <button className="quiet" onClick={() => setPanel('settings')}>
             <Settings />
             Settings

@@ -10,10 +10,14 @@ import {
   type CloudSession,
 } from './case/cloud'
 import { earnedStars, useCase } from './case/investigation'
+import { useCase2 } from './case/binondo'
+import { countChallengeRibbons, loadChallenges, saveChallenges } from './case/career'
+import { useCase3 } from './case/intramuros'
+import { seasonMasteryStars, seasonMaxStars } from './case/season'
 import {
   createEnvelope,
   detectConflict,
-  mergeSaves,
+  mergeEnvelopes,
   parseEnvelope,
   serializeEnvelope,
   type SaveEnvelope,
@@ -33,6 +37,8 @@ export function AccountPanel({
   onSession: (next: CloudSession | null) => void
 }) {
   const { file, envelope, replaceEnvelope } = useCase()
+  const { file: case2, write: writeCase2 } = useCase2()
+  const { file: case3, write: writeCase3 } = useCase3()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -41,17 +47,33 @@ export function AccountPanel({
     incoming: SaveEnvelope
   } | null>(null)
   const configured = isCloudConfigured()
+  const challenges = loadChallenges()
+  const localSnapshot: SaveEnvelope | null = envelope
+    ? {
+        ...envelope,
+        ...(case2 ? { case2 } : {}),
+        ...(case3 ? { case3 } : {}),
+        ...(Object.keys(challenges).length ? { challenges } : {}),
+      }
+    : null
+
+  function applyEnvelope(next: SaveEnvelope) {
+    replaceEnvelope(next)
+    if (next.case2 !== undefined) writeCase2(next.case2 ?? null)
+    if (next.case3 !== undefined) writeCase3(next.case3 ?? null)
+    if (next.challenges) saveChallenges(next.challenges)
+  }
 
   function handleExport() {
-    if (!envelope) return
-    const blob = new Blob([serializeEnvelope(envelope)], { type: 'application/json' })
+    if (!localSnapshot) return
+    const blob = new Blob([serializeEnvelope(localSnapshot)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `manila-files-${envelope.file.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`
+    link.download = `manila-files-${localSnapshot.file.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`
     link.click()
     URL.revokeObjectURL(url)
-    setStatus('Save backup exported as JSON.')
+    setStatus('Season 01 save backup exported as JSON.')
   }
 
   async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
@@ -64,12 +86,12 @@ export function AccountPanel({
       setStatus('Selected file is not a valid Manila Files save backup.')
       return
     }
-    if (envelope && detectConflict(envelope, incoming)) {
+    if (localSnapshot && detectConflict(localSnapshot, incoming)) {
       setConflict({ source: 'import', incoming })
       setStatus('Local and imported saves differ. Choose how to resolve them below.')
       return
     }
-    replaceEnvelope(incoming)
+    applyEnvelope(incoming)
     setStatus('Save backup restored cleanly.')
   }
 
@@ -91,20 +113,20 @@ export function AccountPanel({
       setStatus(pulled.error ?? 'Unable to sync right now.')
       return
     }
-    if (!pulled.envelope && envelope) {
-      const pushed = await pushCloudSave(active, envelope)
+    if (!pulled.envelope && localSnapshot) {
+      const pushed = await pushCloudSave(active, localSnapshot)
       setBusy(false)
       setStatus(pushed.ok ? 'Local save backed up to cloud.' : (pushed.error ?? 'Sync failed.'))
       return
     }
-    if (pulled.envelope && !envelope) {
-      replaceEnvelope(pulled.envelope)
+    if (pulled.envelope && !localSnapshot) {
+      applyEnvelope(pulled.envelope)
       setBusy(false)
       setStatus('Cloud save restored to this device.')
       return
     }
-    if (pulled.envelope && envelope) {
-      if (detectConflict(envelope, pulled.envelope)) {
+    if (pulled.envelope && localSnapshot) {
+      if (detectConflict(localSnapshot, pulled.envelope)) {
         setBusy(false)
         setConflict({ source: 'cloud', incoming: pulled.envelope })
         setStatus('Cloud and local saves differ. Choose how to resolve them below.')
@@ -119,17 +141,25 @@ export function AccountPanel({
   }
 
   async function resolveConflict(choice: 'local' | 'incoming' | 'merge') {
-    if (!conflict || !envelope) return
-    const maxRev = Math.max(envelope.revision, conflict.incoming.revision)
+    if (!conflict || !localSnapshot) return
+    const maxRev = Math.max(localSnapshot.revision, conflict.incoming.revision)
     let resolved: SaveEnvelope
     if (choice === 'local') {
-      resolved = createEnvelope(envelope.file, maxRev)
+      resolved = createEnvelope(localSnapshot.file, maxRev, {
+        case2: localSnapshot.case2,
+        case3: localSnapshot.case3,
+        challenges: localSnapshot.challenges,
+      })
     } else if (choice === 'incoming') {
-      resolved = createEnvelope(conflict.incoming.file, maxRev)
+      resolved = createEnvelope(conflict.incoming.file, maxRev, {
+        case2: conflict.incoming.case2,
+        case3: conflict.incoming.case3,
+        challenges: conflict.incoming.challenges,
+      })
     } else {
-      resolved = createEnvelope(mergeSaves(envelope.file, conflict.incoming.file), maxRev)
+      resolved = mergeEnvelopes(localSnapshot, conflict.incoming)
     }
-    replaceEnvelope(resolved)
+    applyEnvelope(resolved)
     setConflict(null)
     if (conflict.source === 'cloud' && session) {
       const pushed = await pushCloudSave(session, resolved)
@@ -141,7 +171,7 @@ export function AccountPanel({
     } else {
       setStatus(
         choice === 'merge'
-          ? 'Saves merged keeping highest mastery and progress.'
+          ? 'Saves merged keeping highest Season 01 mastery and progress.'
           : choice === 'incoming'
             ? 'Incoming save applied to this device.'
             : 'Kept current save on this device.',
@@ -149,24 +179,37 @@ export function AccountPanel({
     }
   }
 
+  const localSeasonStars = localSnapshot
+    ? seasonMasteryStars(
+        localSnapshot.file,
+        localSnapshot.case2 ?? null,
+        localSnapshot.case3 ?? null,
+      )
+    : 0
+  const localRibbons = countChallengeRibbons(localSnapshot?.challenges ?? {})
+
   return (
     <section className="account-panel" aria-label="Account and save sync">
-      {conflict && envelope && (
+      {conflict && localSnapshot && (
         <section className="conflict-box" aria-label="Save conflict resolution">
           <div className="label">Save conflict detected</div>
           <p>
-            Choose which save to keep, or merge both to preserve the highest mastery stars and all
-            unlocked evidence.
+            Choose which save to keep, or merge both to preserve the highest Season 01 mastery
+            stars, unlocked evidence, and Archive ribbons across all districts.
           </p>
           <div className="conflict-grid">
             <article className="conflict-card">
-              <small className="label">This device (Rev {envelope.revision})</small>
-              <strong>Det. {envelope.file.name}</strong>
+              <small className="label">This device (Rev {localSnapshot.revision})</small>
+              <strong>Det. {localSnapshot.file.name}</strong>
               <span>
-                Mastery: {earnedStars(envelope.file)} / {maxMasteryStars} ★
+                Mastery: {localSeasonStars} / {seasonMaxStars} ★ (Case 01:{' '}
+                {earnedStars(localSnapshot.file)}/{maxMasteryStars})
               </span>
-              <span>Status: {envelope.file.closed ? 'Case closed' : 'In progress'}</span>
-              <small>{formatStamp(envelope.updatedAt)}</small>
+              <span>
+                Ribbons: {localRibbons.earned} / {localRibbons.total} ·{' '}
+                {localSnapshot.file.closed ? 'Case 01 closed' : 'In progress'}
+              </span>
+              <small>{formatStamp(localSnapshot.updatedAt)}</small>
             </article>
             <article className="conflict-card">
               <small className="label">
@@ -175,9 +218,20 @@ export function AccountPanel({
               </small>
               <strong>Det. {conflict.incoming.file.name}</strong>
               <span>
-                Mastery: {earnedStars(conflict.incoming.file)} / {maxMasteryStars} ★
+                Mastery:{' '}
+                {seasonMasteryStars(
+                  conflict.incoming.file,
+                  conflict.incoming.case2 ?? null,
+                  conflict.incoming.case3 ?? null,
+                )}{' '}
+                / {seasonMaxStars} ★ (Case 01: {earnedStars(conflict.incoming.file)}/
+                {maxMasteryStars})
               </span>
-              <span>Status: {conflict.incoming.file.closed ? 'Case closed' : 'In progress'}</span>
+              <span>
+                Ribbons: {countChallengeRibbons(conflict.incoming.challenges ?? {}).earned} /{' '}
+                {localRibbons.total} ·{' '}
+                {conflict.incoming.file.closed ? 'Case 01 closed' : 'In progress'}
+              </span>
               <small>{formatStamp(conflict.incoming.updatedAt)}</small>
             </article>
           </div>
@@ -208,14 +262,19 @@ export function AccountPanel({
       )}
 
       <div className="sync-block">
-        <div className="label">Local save backup · IndexedDB + JSON</div>
+        <div className="label">Local save backup · Multi-case IndexedDB + JSON</div>
         <p>
-          {file && envelope
-            ? `Det. ${file.name} · Revision ${envelope.revision} · ${earnedStars(file)} / ${maxMasteryStars} mastery stars saved locally.`
+          {file && localSnapshot
+            ? `Det. ${file.name} · Revision ${localSnapshot.revision} · ${localSeasonStars} / ${seasonMaxStars} Season 01 stars · ${localRibbons.earned} ribbons saved locally.`
             : 'No local save yet. Start an investigation or import a previous JSON backup.'}
         </p>
         <div className="backup-actions">
-          <button type="button" className="choice row" disabled={!envelope} onClick={handleExport}>
+          <button
+            type="button"
+            className="choice row"
+            disabled={!localSnapshot}
+            onClick={handleExport}
+          >
             <span>Export save backup (.json)</span>
             <Download size={16} />
           </button>
