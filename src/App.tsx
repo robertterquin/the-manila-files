@@ -32,6 +32,8 @@ import { SearchScene } from './SearchScene'
 import { CaseDesk } from './CaseDesk'
 import { BinondoSearch } from './BinondoSearch'
 import { BinondoCase } from './BinondoCase'
+import { IntramurosSearch } from './IntramurosSearch'
+import { IntramurosCase } from './IntramurosCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
 import { FieldNotes } from './FieldNotes'
@@ -45,6 +47,14 @@ import {
   type BinondoScene,
 } from './case/binondo'
 import { binondoRoundQueue, binondoSceneFirst } from './case/binondoScenes'
+import {
+  intramurosStars,
+  startIntramuros,
+  useCase3,
+  visitIntramuros,
+  type IntramurosScene,
+} from './case/intramuros'
+import { intramurosRoundQueue, intramurosSceneFirst } from './case/intramurosScenes'
 import { careerRank } from './case/career'
 import { seasonMasteryStars, type CaseId } from './case/season'
 import type { Scene } from './case/terminal'
@@ -163,6 +173,7 @@ function pushGuard(tag: string) {
 export function App() {
   const { file, write, persistent } = useCase()
   const { file: case2, write: writeCase2 } = useCase2()
+  const { file: case3, write: writeCase3 } = useCase3()
   const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
   const [pendingCase, setPendingCase] = useState<CaseId>('quiapo')
   const [home, setHome] = useState(true)
@@ -174,7 +185,13 @@ export function App() {
   const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
   const homeRef = useRef<HTMLElement>(null)
-  const inCase = !home && (activeCase === 'binondo' ? case2 !== null : file !== null)
+  const inCase =
+    !home &&
+    (activeCase === 'intramuros'
+      ? case3 !== null
+      : activeCase === 'binondo'
+        ? case2 !== null
+        : file !== null)
   useEffect(() => {
     const callback = parseAuthCallbackHash(window.location.hash)
     if (!callback) return
@@ -191,7 +208,12 @@ export function App() {
     })
   }, [])
   const searching =
-    inCase && (activeCase === 'binondo' ? case2?.stage === 'search' : file?.stage === 'search')
+    inCase &&
+    (activeCase === 'intramuros'
+      ? case3?.stage === 'search'
+      : activeCase === 'binondo'
+        ? case2?.stage === 'search'
+        : file?.stage === 'search')
   function openPanel(next: Panel) {
     if (next && !panel) pushGuard('panel:' + next)
     setPanel(next)
@@ -223,9 +245,28 @@ export function App() {
       setPanel(null)
       return
     }
-    if (!case2) {
-      if (file) {
-        writeCase2(startBinondo(file.name, binondoSceneFirst('storefront'), file.portrait))
+    if (id === 'binondo') {
+      if (!case2) {
+        const donor = file ?? case3
+        if (donor) {
+          writeCase2(startBinondo(donor.name, binondoSceneFirst('storefront'), donor.portrait))
+          pushGuard('case')
+          setHome(false)
+          setPanel(null)
+          return
+        }
+        openPanel('profile')
+        return
+      }
+      pushGuard('case')
+      setHome(false)
+      setPanel(null)
+      return
+    }
+    if (!case3) {
+      const donor = file ?? case2
+      if (donor) {
+        writeCase3(startIntramuros(donor.name, intramurosSceneFirst('records'), donor.portrait))
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -263,6 +304,18 @@ export function App() {
       if (next.stage === 'search') {
         writeCase2(next)
         setActiveCase('binondo')
+        pushGuard('case')
+        setHome(false)
+        setPanel(null)
+      }
+      return
+    }
+    if (caseId === 'intramuros' && case3) {
+      const s = scene as IntramurosScene
+      const next = visitIntramuros({ ...case3, stage: 'hub' }, s, intramurosRoundQueue(s, true))
+      if (next.stage === 'search') {
+        writeCase3(next)
+        setActiveCase('intramuros')
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -306,6 +359,19 @@ export function App() {
         return
       }
       if (!inCase) return
+      if (activeCase === 'intramuros' && case3) {
+        if (case3.stage === 'search') {
+          pushGuard('search-guard')
+          setPanel('pause')
+          return
+        }
+        if (['action', 'bonus', 'accuse', 'ending'].includes(case3.stage)) {
+          writeCase3({ ...case3, stage: 'hub' })
+          return
+        }
+        setHome(true)
+        return
+      }
       if (activeCase === 'binondo' && case2) {
         if (case2.stage === 'search') {
           pushGuard('search-guard')
@@ -347,7 +413,7 @@ export function App() {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
     }
-  }, [activeCase, case2, file, inCase, panel, searching, write, writeCase2])
+  }, [activeCase, case2, case3, file, inCase, panel, searching, write, writeCase2, writeCase3])
   const toggleFull = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -359,11 +425,13 @@ export function App() {
   const activeAmbience =
     !inCase || panel
       ? 'silent'
-      : activeCase === 'binondo' && case2
-        ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
-        : file
-          ? sceneAmbience(file.stage, file.scene, file.bonusStage)
-          : 'silent'
+      : activeCase === 'intramuros' && case3
+        ? sceneAmbience(case3.stage, case3.scene, case3.bonusStage)
+        : activeCase === 'binondo' && case2
+          ? sceneAmbience(case2.stage, case2.scene, case2.bonusStage)
+          : file
+            ? sceneAmbience(file.stage, file.scene, file.bonusStage)
+            : 'silent'
   useEffect(() => {
     syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
     return () => stopAmbience()
@@ -506,7 +574,7 @@ export function App() {
                 <>
                   Det. {file.name} ·{' '}
                   <span className="rank-pill-foot">
-                    {careerRank(seasonMasteryStars(file, case2)).title}
+                    {careerRank(seasonMasteryStars(file, case2, case3)).title}
                   </span>
                 </>
               ) : (
@@ -516,6 +584,66 @@ export function App() {
             </span>
           </footer>
         </section>
+      ) : activeCase === 'intramuros' && case3 ? (
+        <>
+          {searching ? (
+            <IntramurosSearch
+              file={case3}
+              write={writeCase3}
+              prefs={prefs}
+              paused={!!panel}
+              pause={() => openPanel('pause')}
+            />
+          ) : (
+            <section key={'c3-' + case3.stage} className="case-view case-intramuros">
+              <img
+                className="case-backdrop"
+                src={case3.stage === 'ending' ? './art/intramurosend.webp' : './art/records.webp'}
+                alt=""
+                aria-hidden="true"
+              />
+              <header className="row bar">
+                <button className="quiet" onClick={toHome}>
+                  <ArrowLeft /> Main menu
+                </button>
+                <div className="flex gap-3 items-center">
+                  <button
+                    className="icon"
+                    aria-label="Field notes"
+                    title="Detective’s Field Notes"
+                    onClick={() => openPanel('notes')}
+                  >
+                    <NotebookPen />
+                  </button>
+                  {file && (
+                    <button
+                      className="icon"
+                      aria-label="Profile and medals"
+                      title="Profile and medals"
+                      onClick={() => openPanel('medals')}
+                    >
+                      <Award />
+                    </button>
+                  )}
+                  <span className="stars">
+                    <Star />
+                    {intramurosStars(case3)}
+                  </span>
+                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
+                    <Pause />
+                  </button>
+                </div>
+              </header>
+              <IntramurosCase
+                file={case3}
+                write={writeCase3}
+                prefs={prefs}
+                togglePref={toggle}
+                paused={!!panel}
+              />
+            </section>
+          )}
+        </>
       ) : activeCase === 'binondo' && case2 ? (
         <>
           {searching ? (
@@ -571,6 +699,7 @@ export function App() {
                 write={writeCase2}
                 prefs={prefs}
                 togglePref={toggle}
+                onOpenCase3={() => openCase('intramuros')}
                 paused={!!panel}
               />
             </section>
@@ -656,7 +785,12 @@ export function App() {
             onSubmit={(e) => {
               e.preventDefault()
               const name = String(new FormData(e.currentTarget).get('name') || '')
-              if (pendingCase === 'binondo') {
+              if (pendingCase === 'intramuros') {
+                writeCase3(
+                  startIntramuros(name, intramurosSceneFirst('records'), draftPortrait),
+                )
+                setActiveCase('intramuros')
+              } else if (pendingCase === 'binondo') {
                 writeCase2(startBinondo(name, binondoSceneFirst('storefront'), draftPortrait))
                 setActiveCase('binondo')
               } else {
@@ -709,14 +843,19 @@ export function App() {
                 : 'Storage is unavailable. Progress will last until you reload.'}
             </p>
             <button className="primary">
-              {pendingCase === 'binondo' ? 'Open case 02' : 'Open case 01'} <ArrowRight />
+              {pendingCase === 'intramuros'
+                ? 'Open case 03'
+                : pendingCase === 'binondo'
+                  ? 'Open case 02'
+                  : 'Open case 01'}{' '}
+              <ArrowRight />
             </button>
           </form>
         </Sheet>
       )}
       {panel === 'notes' && (
         <Sheet title="Detective’s field notes" close={() => setPanel(null)}>
-          <FieldNotes caseId={activeCase} case1={file} case2={case2} />
+          <FieldNotes caseId={activeCase} case1={file} case2={case2} case3={case3} />
           <button className="primary mt-4" onClick={() => setPanel(null)}>
             Close notebook
           </button>
@@ -727,6 +866,7 @@ export function App() {
           <ProfileView
             file={file}
             case2={case2}
+            case3={case3}
             persistent={persistent}
             onOpenAccount={() => setPanel('account')}
             onLaunchReplay={launchArchiveReplay}
@@ -752,31 +892,47 @@ export function App() {
                 <button
                   key={d.id}
                   className="folder"
-                  onClick={() => openCase(d.id === 'binondo' ? 'binondo' : 'quiapo')}
+                  onClick={() => openCase(d.id as CaseId)}
                 >
                   <img
-                    src={d.id === 'binondo' ? './art/storefront.webp' : './art/terminal.webp'}
+                    src={
+                      d.id === 'intramuros'
+                        ? './art/records.webp'
+                        : d.id === 'binondo'
+                          ? './art/storefront.webp'
+                          : './art/terminal.webp'
+                    }
                     alt=""
                   />
                   <span>
                     <small>{d.caseCode}</small>
                     <strong>
-                      {d.id === 'binondo' ? 'Binondo · Kambal na Tala' : 'Quiapo · Huling Biyahe'}
+                      {d.id === 'intramuros'
+                        ? 'Intramuros · Selyo ng Lungsod'
+                        : d.id === 'binondo'
+                          ? 'Binondo · Kambal na Tala'
+                          : 'Quiapo · Huling Biyahe'}
                     </strong>
                     <em>
-                      {d.id === 'binondo'
-                        ? case2?.closed || case2?.stage === 'ending'
+                      {d.id === 'intramuros'
+                        ? case3?.closed || case3?.stage === 'ending'
                           ? 'Case closed'
-                          : case2
+                          : case3
                             ? 'In progress'
-                            : 'Open case 02'
-                        : file?.closed || file?.stage === 'ending'
-                          ? 'Case closed'
-                          : file?.stage === 'report'
-                            ? 'Interview complete'
-                            : file
+                            : 'Open case 03'
+                        : d.id === 'binondo'
+                          ? case2?.closed || case2?.stage === 'ending'
+                            ? 'Case closed'
+                            : case2
                               ? 'In progress'
-                              : 'Open case'}
+                              : 'Open case 02'
+                          : file?.closed || file?.stage === 'ending'
+                            ? 'Case closed'
+                            : file?.stage === 'report'
+                              ? 'Interview complete'
+                              : file
+                                ? 'In progress'
+                                : 'Open case'}
                     </em>
                   </span>
                   <ChevronRight />
@@ -793,7 +949,7 @@ export function App() {
               ),
             )}
           </div>
-          {(file || case2) && (
+          {(file || case2 || case3) && (
             <button className="quiet" onClick={() => setPanel('reset')}>
               <RotateCcw /> Restart investigation
             </button>
@@ -810,6 +966,7 @@ export function App() {
             onClick={() => {
               write(null)
               writeCase2(null)
+              writeCase3(null)
               setActiveCase('quiapo')
               setPendingCase('quiapo')
               setPanel('profile')
@@ -936,7 +1093,13 @@ export function App() {
       )}
       {panel === 'pause' && (
         <Sheet title="Paused" close={dismiss}>
-          <p>{activeCase === 'binondo' ? 'Case 02 · Kambal na Tala' : 'Case 01 · Huling Biyahe'}</p>
+          <p>
+            {activeCase === 'intramuros'
+              ? 'Case 03 · Selyo ng Lungsod'
+              : activeCase === 'binondo'
+                ? 'Case 02 · Kambal na Tala'
+                : 'Case 01 · Huling Biyahe'}
+          </p>
           <button className="primary" onClick={dismiss}>
             <Play />
             Resume
