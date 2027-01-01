@@ -73,10 +73,11 @@ h3 {
 .home:before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -16px;
   z-index: -2;
   background: url('/art/quiapo.webp') 57% 50% / cover no-repeat;
-  animation: home-breathe 26s ease-in-out infinite alternate;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.03);
+  transition: transform 0.45s var(--ease-out);
 }
 .case-backdrop {
   position: fixed;

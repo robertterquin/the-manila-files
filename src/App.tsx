@@ -159,6 +159,7 @@ export function App() {
   const [draftName, setDraftName] = useState('')
   const [draftPortrait, setDraftPortrait] = useState<PortraitId>('det-1')
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
+  const homeRef = useRef<HTMLElement>(null)
   const inCase = !home && (activeCase === 'binondo' ? case2 !== null : file !== null)
   useEffect(() => {
     const callback = parseAuthCallbackHash(window.location.hash)
@@ -384,7 +385,23 @@ export function App() {
       }}
     >
       {!inCase ? (
-        <section className="home">
+        <section
+          ref={homeRef}
+          className="home"
+          onPointerMove={(e) => {
+            if (prefs.still || !homeRef.current) return
+            const rect = homeRef.current.getBoundingClientRect()
+            if (!rect.width || !rect.height) return
+            const nx = (e.clientX - rect.left) / rect.width - 0.5
+            const ny = (e.clientY - rect.top) / rect.height - 0.5
+            homeRef.current.style.setProperty('--px', `${(-nx * 14).toFixed(1)}px`)
+            homeRef.current.style.setProperty('--py', `${(-ny * 8).toFixed(1)}px`)
+          }}
+          onPointerLeave={() => {
+            homeRef.current?.style.setProperty('--px', '0px')
+            homeRef.current?.style.setProperty('--py', '0px')
+          }}
+        >
           <NoirRain disabled={prefs.still || !!panel} />
           <div className="noir-glow" aria-hidden="true" />
           <header className="row topbar">
