@@ -558,13 +558,29 @@
   border-collapse: collapse;
   font-size: 12px;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 .clock-table :is(th, td) {
   border-bottom: 1px solid #3d484d;
-  padding: 8px 5px;
+  padding: 8px 6px;
+  vertical-align: middle;
 }
 .clock-table td {
   font-family: var(--mono);
+  white-space: nowrap;
+}
+.clock-table th:not(:first-child),
+.clock-table td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .clock-table {
+    font-size: 11px;
+  }
+  .clock-table :is(th, td) {
+    padding: 7px 4px;
+  }
 }
 .clock-match {
   grid-column: 1/-1;

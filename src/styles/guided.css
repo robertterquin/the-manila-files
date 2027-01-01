@@ -276,6 +276,10 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 22%;
+  border: 1px solid #ffcb3866;
+}
+.lia-hint-card > div {
+  min-width: 0;
 }
 .lia-hint-card strong {
   display: block;
