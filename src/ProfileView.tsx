@@ -40,6 +40,7 @@ import { seasonMasteryStars, seasonMaxStars, type CaseId } from './case/season'
 import { mastery } from './case/search'
 import { sceneNames, type Scene } from './case/terminal'
 import { CaseArchive } from './CaseArchive'
+import { SyndicateBoard } from './SyndicateBoard'
 
 const quiapoNineStages: readonly (
   | { kind: 'scene'; num: string; id: Scene }
@@ -86,7 +87,7 @@ const intramurosNineStages: readonly (
   { kind: 'bonus', num: '09', id: 'timeAttack' },
 ]
 
-type ProfileTab = 'quiapo' | 'binondo' | 'intramuros' | 'archive'
+type ProfileTab = 'quiapo' | 'binondo' | 'intramuros' | 'syndicate' | 'archive'
 
 export function ProfileView({
   file,
@@ -180,6 +181,7 @@ export function ProfileView({
             ['quiapo', 'Case 01 · Quiapo'],
             ['binondo', 'Case 02 · Binondo'],
             ['intramuros', 'Case 03 · Intramuros'],
+            ['syndicate', 'Syndicate Web'],
             ['archive', 'Case Archive'],
           ] as const
         ).map(([id, label]) => (
@@ -402,6 +404,8 @@ export function ProfileView({
           </section>
         </>
       )}
+
+      {tab === 'syndicate' && <SyndicateBoard file={file} case2={case2} case3={case3} />}
 
       {tab === 'archive' && (
         <CaseArchive file={file} case2={case2} case3={case3} onLaunchReplay={onLaunchReplay} />
