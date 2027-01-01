@@ -9,6 +9,14 @@ import {
   type BinondoState,
 } from './case/binondo'
 import {
+  intramurosPhotos,
+  intramurosSceneNames,
+  intramurosScenes,
+  intramurosScoreFor,
+  type IntramurosScene,
+  type IntramurosState,
+} from './case/intramuros'
+import {
   challengeIds,
   challengeKey,
   challengeMeta,
@@ -19,12 +27,12 @@ import { scoreFor, type FileState } from './case/investigation'
 import type { CaseId } from './case/season'
 import { photos, sceneNames, scenes, type Scene } from './case/terminal'
 
-type ArchiveFilter = 'all' | 'quiapo' | 'binondo'
+type ArchiveFilter = 'all' | 'quiapo' | 'binondo' | 'intramuros'
 
 type SceneEntry = {
   caseId: CaseId
   caseLabel: string
-  scene: Scene | BinondoScene
+  scene: Scene | BinondoScene | IntramurosScene
   name: string
   photo: string
   cleared: boolean
@@ -33,10 +41,12 @@ type SceneEntry = {
 export function CaseArchive({
   file,
   case2,
+  case3,
   onLaunchReplay,
 }: {
   file: FileState
   case2?: BinondoState | null
+  case3?: IntramurosState | null
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
 }) {
   const [filter, setFilter] = useState<ArchiveFilter>('all')
@@ -60,6 +70,14 @@ export function CaseArchive({
       photo: binondoPhotos[scene],
       cleared: case2 ? binondoScoreFor(case2, scene) > 0 : false,
     })),
+    ...intramurosScenes.map((scene) => ({
+      caseId: 'intramuros' as const,
+      caseLabel: 'Case 03 · Intramuros',
+      scene,
+      name: intramurosSceneNames[scene],
+      photo: intramurosPhotos[scene],
+      cleared: case3 ? intramurosScoreFor(case3, scene) > 0 : false,
+    })),
   ]
 
   const shown = filter === 'all' ? entries : entries.filter((e) => e.caseId === filter)
@@ -76,9 +94,10 @@ export function CaseArchive({
         <div className="filter-bar" role="group" aria-label="Filter archive by case">
           {(
             [
-              ['all', 'All (12)'],
+              ['all', 'All (18)'],
               ['quiapo', 'Case 01'],
               ['binondo', 'Case 02'],
+              ['intramuros', 'Case 03'],
             ] as const
           ).map(([id, label]) => (
             <button
