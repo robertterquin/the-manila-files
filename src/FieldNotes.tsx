@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
+import { intramurosSolved, type IntramurosState } from './case/intramuros'
 import type { CaseId } from './case/season'
 import { sound } from './audio'
 
@@ -49,10 +50,12 @@ export function FieldNotes({
   caseId,
   case1,
   case2,
+  case3 = null,
 }: {
   caseId: CaseId
   case1: FileState | null
   case2: BinondoState | null
+  case3?: IntramurosState | null
 }) {
   const [text, setText] = useState(() => loadNote(caseId))
 
@@ -68,31 +71,44 @@ export function FieldNotes({
   }
 
   const milestones: [string, boolean][] =
-    caseId === 'binondo' && case2
+    caseId === 'intramuros' && case3
       ? [
-          ['Audit duplicate J-184 & interview Victor', binondoSolved(case2, 'audit')],
-          ['Align torn carbon stub B-409', binondoSolved(case2, 'stub')],
-          ['Interview Ate Sally (12:45 AM)', binondoSolved(case2, 'sally')],
-          ['Verify Jun’s 1:08 AM alley exit', binondoSolved(case2, 'delivery')],
-          ['Reconcile ₱9,600 vs ₱28,000 twin ledgers', binondoSolved(case2, 'books')],
-          ['Sync corridor clock (−6 min)', binondoSolved(case2, 'alleySync')],
+          ['Audit F-412 dry-seal die #09 & Nora', intramurosSolved(case3, 'seal')],
+          ['Align torn blue proof strip P-908', intramurosSolved(case3, 'strip')],
+          ['Interview Aling Rosa (1:10 AM)', intramurosSolved(case3, 'rosa')],
+          ['Verify Tomas’s 1:29 AM courtyard exit', intramurosSolved(case3, 'courtyardCam')],
+          ['Reconcile ₱18,000 vs ₱163,000 registries', intramurosSolved(case3, 'registry')],
+          ['Sync basement vault clock (+5 min)', intramurosSolved(case3, 'vaultSync')],
         ]
-      : case1
+      : caseId === 'binondo' && case2
         ? [
-            ['Verify TVN 642 dispatch log & Rudy', rudyDone(case1)],
-            ['Align pink slip 013764 crease', isSolved(case1, 'receipt')],
-            ['Interview Aling Tess at carinderia', isSolved(case1, 'tess')],
-            ['Separate Migs’s 12:19 AM return', isSolved(case1, 'street')],
-            ['Reconcile J-184 duplicate deductions', isSolved(case1, 'charges')],
-            ['Sync garage passage clock (−4 min)', isSolved(case1, 'sync')],
+            ['Audit duplicate J-184 & interview Victor', binondoSolved(case2, 'audit')],
+            ['Align torn carbon stub B-409', binondoSolved(case2, 'stub')],
+            ['Interview Ate Sally (12:45 AM)', binondoSolved(case2, 'sally')],
+            ['Verify Jun’s 1:08 AM alley exit', binondoSolved(case2, 'delivery')],
+            ['Reconcile ₱9,600 vs ₱28,000 twin ledgers', binondoSolved(case2, 'books')],
+            ['Sync corridor clock (−6 min)', binondoSolved(case2, 'alleySync')],
           ]
-        : []
+        : case1
+          ? [
+              ['Verify TVN 642 dispatch log & Rudy', rudyDone(case1)],
+              ['Align pink slip 013764 crease', isSolved(case1, 'receipt')],
+              ['Interview Aling Tess at carinderia', isSolved(case1, 'tess')],
+              ['Separate Migs’s 12:19 AM return', isSolved(case1, 'street')],
+              ['Reconcile J-184 duplicate deductions', isSolved(case1, 'charges')],
+              ['Sync garage passage clock (−4 min)', isSolved(case1, 'sync')],
+            ]
+          : []
 
   return (
     <div className="notes-sheet">
       <div className="notes-milestones">
         <div className="label">
-          {caseId === 'binondo' ? 'Case 02 · Binondo checklist' : 'Case 01 · Quiapo checklist'}
+          {caseId === 'intramuros'
+            ? 'Case 03 · Intramuros checklist'
+            : caseId === 'binondo'
+              ? 'Case 02 · Binondo checklist'
+              : 'Case 01 · Quiapo checklist'}
         </div>
         <ul>
           {milestones.map(([label, done]) => (
