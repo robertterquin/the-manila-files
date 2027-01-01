@@ -84,7 +84,7 @@ export function ProfileView({
         <span className="label">Season 01 career total</span>
         <span>
           {careerStars} / {seasonMaxStars} ★ (Case 01: {totalMastery}/45 · Case 02:{' '}
-          {case2 ? binondoEarnedStars(case2) : 0}/30)
+          {case2 ? binondoEarnedStars(case2) : 0}/45)
         </span>
       </div>
 

@@ -122,6 +122,6 @@ test('open Case 02 Binondo from districts map, solve all three chapters, and unl
   await press('Inspect the municipal seal clipped inside Ernie’s ledger')
   await expect(page.getByText(/Case 03 \(Intramuros\)/)).toBeVisible()
   await press('Review case file')
-  await expect(page.getByText(/Mastery 6 \/ 30 ★/)).toBeVisible()
+  await expect(page.getByText(/Mastery 6 \/ 45 ★/)).toBeVisible()
   expect(errors).toEqual([])
 })

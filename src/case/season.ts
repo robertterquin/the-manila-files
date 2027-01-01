@@ -1,4 +1,5 @@
 import { maxMasteryStars } from './bonus'
+import { binondoMaxMasteryStars } from './binondoBonus'
 import { binondoEarnedStars, type BinondoState } from './binondo'
 import { earnedStars, type FileState } from './investigation'
 
@@ -20,7 +21,7 @@ export const seasonCases = [
     title: 'Kambal na Tala',
     district: 'Binondo',
     photo: './art/storefront.webp',
-    maxStars: 30,
+    maxStars: binondoMaxMasteryStars,
     premise:
       'Follow the reused J-184 repair slip across the Pasig River after an auto-supply bookkeeper dies auditing duplicate fleet invoices.',
   },

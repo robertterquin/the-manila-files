@@ -580,7 +580,7 @@ export function BinondoCase({
         <div className="board-header">
           <div>
             <div className="label">
-              Case 02 / {f.closed ? 'Closed' : 'Binondo'} · Mastery {binondoEarnedStars(f)} / 30 ★
+              Case 02 / {f.closed ? 'Closed' : 'Binondo'} · Mastery {binondoEarnedStars(f)} / 45 ★
             </div>
             <h2>Investigation board</h2>
           </div>

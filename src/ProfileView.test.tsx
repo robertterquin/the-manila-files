@@ -68,7 +68,7 @@ describe('ProfileView', () => {
     expect(host.textContent).toContain('Det. Mendoza')
     expect(host.textContent).toContain('Local guest save')
     expect(host.textContent).toContain('30 / 45')
-    expect(host.textContent).toContain('38 / 75 ★ (Case 01: 30/45 · Case 02: 8/30)')
+    expect(host.textContent).toContain('38 / 90 ★ (Case 01: 30/45 · Case 02: 8/45)')
 
     // 15★ and 30★ commendations unlocked; 45★ locked with 15 stars remaining
     const unlocked = host.querySelectorAll('.commend-card.unlocked')
