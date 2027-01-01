@@ -96,6 +96,10 @@ h3 {
   opacity: 0.34;
   filter: blur(11px) saturate(1.05) contrast(1.04);
 }
+.case-view.case-intramuros .case-backdrop {
+  opacity: 0.35;
+  filter: blur(11px) sepia(0.14) saturate(1.04) contrast(1.05);
+}
 .noir-rain-canvas {
   position: absolute;
   inset: 0;
