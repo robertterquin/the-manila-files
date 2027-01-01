@@ -12,6 +12,7 @@ import {
   type IntramurosActionId,
   type IntramurosState,
 } from './case/intramuros'
+import { tondoSolved, type TondoActionId, type TondoState } from './case/tondo'
 
 type TimelineItem = {
   id: string
@@ -308,6 +309,79 @@ export function IntramurosTimeline({
   return (
     <TimelineStrip
       label="26 Jan 2025 · Intramuros reconstruction"
+      title="Midnight Timeline"
+      items={items}
+    />
+  )
+}
+
+export function TondoTimeline({
+  file,
+  onOpenAction,
+}: {
+  file: TondoState
+  onOpenAction: (action: TondoActionId) => void
+}) {
+  const items: TimelineItem[] = [
+    {
+      id: 't-0152',
+      time: '1:52 AM',
+      title: 'Gate 14 entry',
+      summary:
+        'Flatbed NCB-814 clears Pier 14 weighbridge using counterfeit Intramuros Die #09 on waybill W-714.',
+      unlocked: tondoSolved(file, 'waybill'),
+      canJump: file.paid.includes('waybill'),
+      jumpLabel: 'Open waybill W-714',
+      onJump: () => onOpenAction('waybill'),
+    },
+    {
+      id: 't-0155',
+      time: '1:55 AM',
+      title: 'Pier carenderia coffee',
+      summary:
+        'Capt. Danny drinks black coffee at Aling Cecil’s stall clutching red seal tag C-414 and radios Berth 4 to hold MV Lakambini.',
+      unlocked: tondoSolved(file, 'cecil') || tondoSolved(file, 'seals'),
+      canJump: file.paid.includes('cecil') || file.paid.includes('seals'),
+      jumpLabel: file.paid.includes('cecil') ? 'Open Cecil interview' : 'Open seal tag C-414',
+      onJump: () => onOpenAction(file.paid.includes('cecil') ? 'cecil' : 'seals'),
+    },
+    {
+      id: 't-0210',
+      time: '2:10 AM',
+      title: 'Bong clears apron',
+      summary:
+        'Foreman Bong Pascual parks his forklift back at the Bay 7 shed empty-handed—three minutes before RFID P-01 unlocks Berth 4.',
+      unlocked: tondoSolved(file, 'apronCam'),
+      canJump: file.paid.includes('apronCam'),
+      jumpLabel: 'Inspect 2:10 frame',
+      onJump: () => onOpenAction('apronCam'),
+    },
+    {
+      id: 't-0213',
+      time: '2:13 AM',
+      title: 'RFID P-01 entry',
+      summary:
+        'After +7 min Berth 4 clock alignment, Atty. Clarissa Del Rosario swipes override badge P-01 on the rear catwalk door.',
+      unlocked: tondoSolved(file, 'berthSync'),
+      canJump: file.paid.includes('berthSync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('berthSync'),
+    },
+    {
+      id: 't-0216',
+      time: '2:16 AM',
+      title: 'Seal packet exit',
+      summary:
+        'Atty. Clarissa hurries up the brokerage stairwell gripping red seal packet C-414 inside Dr. Soriano’s 2:12–2:18 AM window (ML-25-0201).',
+      unlocked: tondoSolved(file, 'berthSync'),
+      canJump: file.paid.includes('berthSync'),
+      jumpLabel: 'Open synced CCTV',
+      onJump: () => onOpenAction('berthSync'),
+    },
+  ]
+  return (
+    <TimelineStrip
+      label="1 Feb 2025 · Pier 14 reconstruction"
       title="Midnight Timeline"
       items={items}
     />
