@@ -1,0 +1,208 @@
+/* Phase 9: Interactive Evidence filters, Suspect corkboard tags, and paper drag grip. */
+.crease-lower {
+  cursor: grab;
+  transition: transform 0.14s var(--ease-out);
+}
+.crease-lower:active {
+  cursor: grabbing;
+}
+.creased-slip.is-aligned {
+  animation: link-confirm 0.34s var(--ease-out);
+}
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chip {
+  appearance: none;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #0d151b;
+  color: #b8c4ca;
+  font: 700 12px var(--font);
+  cursor: pointer;
+  transition:
+    background 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out);
+}
+.filter-chip:hover {
+  border-color: #ffcb3880;
+  color: var(--ink);
+}
+.filter-chip.active {
+  border-color: var(--gold);
+  background: #ffcb3822;
+  color: var(--gold);
+}
+.suspect-card {
+  transition:
+    border-color 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    opacity 0.22s var(--ease-out);
+}
+.suspect-card.tag-prime {
+  border-color: #e25f52;
+  box-shadow: inset 0 2px 0 #e25f52;
+}
+.suspect-card.tag-watch {
+  border-color: var(--gold);
+  box-shadow: inset 0 2px 0 var(--gold);
+}
+.suspect-card.tag-cleared {
+  border-color: #3bb27370;
+  opacity: 0.78;
+}
+.suspect-stamp {
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font: 800 9.5px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: stamp-tag 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stamp-prime {
+  border: 1.5px solid #e25f52;
+  color: #ff9c92;
+  background: #3a1210;
+}
+.stamp-watch {
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  background: #33260b;
+}
+.stamp-cleared {
+  border: 1.5px solid #3bb273;
+  color: #8bf0bc;
+  background: #102a1e;
+}
+@keyframes stamp-tag {
+  from {
+    opacity: 0;
+    transform: scale(1.3) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+.suspect-tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.stag-btn {
+  appearance: none;
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #ffffff22;
+  background: #0d151b;
+  color: #b7c3ca;
+  font: 700 11px var(--font);
+  cursor: pointer;
+}
+.stag-btn:hover {
+  border-color: #ffffff55;
+  color: var(--ink);
+}
+.stag-btn.active.stag-prime {
+  border-color: #e25f52;
+  background: #401412;
+  color: #ff9c92;
+}
+.stag-btn.active.stag-watch {
+  border-color: var(--gold);
+  background: #3a2b0d;
+  color: var(--gold);
+}
+.stag-btn.active.stag-cleared {
+  border-color: #3bb273;
+  background: #102b1f;
+  color: #8bf0bc;
+}
+
+/* Phase 9: Interactive Detective Field Notes drawer. */
+.notes-sheet {
+  display: grid;
+  gap: 16px;
+}
+.notes-milestones ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.notes-milestones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #b4c0c7;
+}
+.notes-milestones li.done {
+  color: #f6f4eb;
+}
+.note-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid #ffffff38;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.notes-milestones li.done .note-box {
+  border-color: var(--gold);
+  background: #ffcb3826;
+  color: var(--gold);
+}
+.notes-quick .present-chips {
+  margin-top: 8px;
+}
+.notes-quick .present-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.notes-pad-label {
+  display: grid;
+  gap: 8px;
+}
+.notes-clear {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  color: #aebac1;
+  font: 600 12px var(--font);
+  cursor: pointer;
+}
+.notes-clear:hover {
+  color: #ff9c92;
+}
+.notes-pad {
+  width: 100%;
+  resize: vertical;
+  min-height: 112px;
+  padding: 11px 12px;
+  border-radius: 5px;
+  border: 1px solid #ffffff30;
+  background: #080f15;
+  color: #f6f4eb;
+  font: 13px/1.6 var(--mono);
+}
+.notes-pad:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
