@@ -3156,85 +3156,14 @@ dialog.wide-dialog {
 }
 
 
-/* Phase 9: Perspective-matched electric fan rotor blur + front wire grille. */
+/* Phase 9: Real behind-the-cage pixel-masked electric fan canvas. */
 .playground {
   animation: fade-scene 0.35s var(--ease-out);
 }
-.fan-rig {
+.fan-canvas {
   position: absolute;
-  border-radius: 50%;
-  overflow: hidden;
   pointer-events: none;
-}
-.fan-blur {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  backdrop-filter: blur(1.8px);
-  -webkit-backdrop-filter: blur(1.8px);
-  background: radial-gradient(
-    circle at var(--hx, 50%) var(--hy, 50%),
-    transparent 0 21%,
-    var(--blade, rgba(35, 65, 85, 0.28)) 27% 78%,
-    transparent 96%
-  );
-  mask-image: radial-gradient(
-    circle at var(--hx, 50%) var(--hy, 50%),
-    transparent 0 22%,
-    #000 28% 76%,
-    transparent 96%
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--hx, 50%) var(--hy, 50%),
-    transparent 0 22%,
-    #000 28% 76%,
-    transparent 96%
-  );
-}
-.fan-rotor-wrap {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  mask-image: radial-gradient(
-    circle at var(--hx, 50%) var(--hy, 50%),
-    transparent 0 22%,
-    #000 28% 74%,
-    transparent 94%
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--hx, 50%) var(--hy, 50%),
-    transparent 0 22%,
-    #000 28% 74%,
-    transparent 94%
-  );
-}
-.fan-rotor {
-  position: absolute;
-  left: var(--hx, 50%);
-  top: var(--hy, 50%);
-  width: 220%;
-  height: 220%;
-  transform: translate(-50%, -50%);
-  opacity: 0.42;
-  mix-blend-mode: soft-light;
-  filter: blur(3px);
-  background: conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0.55) 0deg 22deg,
-    rgba(0, 0, 0, 0.58) 54deg 86deg,
-    rgba(255, 255, 255, 0.5) 120deg 142deg,
-    rgba(0, 0, 0, 0.58) 174deg 206deg,
-    rgba(255, 255, 255, 0.52) 240deg 262deg,
-    rgba(0, 0, 0, 0.58) 294deg 326deg,
-    rgba(255, 255, 255, 0.55) 360deg
-  );
-  animation: fan-whir 0.15s linear infinite;
-}
-@keyframes fan-whir {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
+  display: block;
 }
 
 /* Phase 9: Live CRT monitor scanbar, hot broth steam, and warm lamp glow. */

@@ -510,7 +510,11 @@ export function BinondoSearch({
                   )
                 }}
               />
-              <SceneAtmosphere scene={file.scene} active={!prefs.still && ready && !paused} />
+              <SceneAtmosphere
+                scene={file.scene}
+                active={!prefs.still && ready && !paused}
+                imageRef={image}
+              />
               {active.map((id) => {
                 const pt = binondoCenter(id)
                 return (

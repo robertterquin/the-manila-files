@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react'
 import { height, width } from './case/terminal'
 
 export type AtmosphereScene =
@@ -21,92 +21,119 @@ type FanSpec = {
   w: number
   h: number
   tilt: number
-  hubX: number // percentage 0..100 inside the ellipse box
+  hubX: number // 0..1 inside the ellipse
   hubY: number
-  bladeTint: string
+  hubR: number // normalized radius of stationary center cap
+  cage: 'dark' | 'light'
+  bladeRgb: [number, number, number]
+  speed: number // radians per second
 }
 
-// Visually calibrated 3D perspective ellipses & hub axes on the 1672x941 photographs.
+// Calibrated 3D ellipses, hub axes, and cage polarity across all 1672x941 photographs.
 const fanSpecs: Partial<Record<AtmosphereScene, FanSpec>> = {
   terminal: {
     cx: 1086,
     cy: 422,
-    w: 158,
-    h: 184,
+    w: 168,
+    h: 194,
     tilt: -3,
-    hubX: 39,
-    hubY: 53,
-    bladeTint: 'rgba(30, 66, 84, 0.28)',
+    hubX: 0.39,
+    hubY: 0.53,
+    hubR: 0.22,
+    cage: 'dark',
+    bladeRgb: [28, 66, 84],
+    speed: 22,
   },
   counter: {
     cx: 720,
     cy: 110,
-    w: 138,
-    h: 162,
+    w: 148,
+    h: 172,
     tilt: 14,
-    hubX: 64,
-    hubY: 56,
-    bladeTint: 'rgba(20, 22, 23, 0.3)',
+    hubX: 0.63,
+    hubY: 0.56,
+    hubR: 0.24,
+    cage: 'dark',
+    bladeRgb: [24, 26, 28],
+    speed: 24,
   },
   shelf: {
     cx: 1290,
     cy: 388,
-    w: 194,
-    h: 262,
+    w: 206,
+    h: 276,
     tilt: -4,
-    hubX: 36,
-    hubY: 51,
-    bladeTint: 'rgba(116, 134, 146, 0.24)',
+    hubX: 0.36,
+    hubY: 0.51,
+    hubR: 0.23,
+    cage: 'light',
+    bladeRgb: [94, 112, 124],
+    speed: 21,
   },
   office: {
     cx: 1524,
     cy: 118,
-    w: 210,
-    h: 218,
+    w: 214,
+    h: 222,
     tilt: 4,
-    hubX: 41,
-    hubY: 55,
-    bladeTint: 'rgba(54, 51, 42, 0.26)',
+    hubX: 0.41,
+    hubY: 0.55,
+    hubR: 0.19,
+    cage: 'dark',
+    bladeRgb: [46, 44, 38],
+    speed: 20,
   },
   storefront: {
-    cx: 1384,
+    cx: 1388,
     cy: 458,
-    w: 106,
-    h: 152,
+    w: 120,
+    h: 168,
     tilt: -3,
-    hubX: 33,
-    hubY: 51,
-    bladeTint: 'rgba(28, 68, 98, 0.28)',
+    hubX: 0.3,
+    hubY: 0.51,
+    hubR: 0.24,
+    cage: 'light',
+    bladeRgb: [34, 72, 102],
+    speed: 23,
   },
   teahouse: {
     cx: 1128,
     cy: 128,
-    w: 164,
-    h: 174,
+    w: 168,
+    h: 178,
     tilt: 0,
-    hubX: 44,
-    hubY: 53,
-    bladeTint: 'rgba(24, 72, 102, 0.3)',
+    hubX: 0.44,
+    hubY: 0.53,
+    hubR: 0.21,
+    cage: 'dark',
+    bladeRgb: [22, 68, 98],
+    speed: 22,
   },
   annex: {
     cx: 1332,
     cy: 330,
-    w: 116,
-    h: 168,
+    w: 118,
+    h: 172,
     tilt: -4,
-    hubX: 27,
-    hubY: 51,
-    bladeTint: 'rgba(182, 174, 148, 0.22)',
+    hubX: 0.27,
+    hubY: 0.51,
+    hubR: 0.22,
+    cage: 'light',
+    bladeRgb: [152, 146, 126],
+    speed: 21,
   },
   counting: {
     cx: 1254,
     cy: 106,
-    w: 112,
-    h: 136,
+    w: 114,
+    h: 140,
     tilt: -22,
-    hubX: 35,
-    hubY: 61,
-    bladeTint: 'rgba(66, 102, 112, 0.28)',
+    hubX: 0.35,
+    hubY: 0.61,
+    hubR: 0.22,
+    cage: 'light',
+    bladeRgb: [64, 98, 108],
+    speed: 20,
   },
 }
 
@@ -131,6 +158,260 @@ const lampGlows: Partial<Record<AtmosphereScene, GlowSpec>> = {
   office: { cx: 1360, cy: 368, w: 270, h: 220, color: 'rgba(255, 218, 134, 0.22)' },
   annex: { cx: 1170, cy: 356, w: 190, h: 165, color: 'rgba(255, 224, 150, 0.16)' },
   teahouse: { cx: 224, cy: 152, w: 175, h: 175, color: 'rgba(255, 118, 66, 0.2)' },
+}
+
+function reducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/**
+ * Composites spinning 3-blade rotor motion strictly BEHIND the photograph's real metal wire cage:
+ * 1. Samples the loaded photograph around the fan ellipse once on mount.
+ * 2. Extracts the real metal wire spokes & stationary center hub using local luminance ridges.
+ * 3. Circularly averages the interior gaps to dissolve frozen photographed blades.
+ * 4. Animates rotating perspective blades behind the extracted wire grille on a tiny canvas.
+ */
+function BehindCageFan({
+  spec,
+  imageRef,
+}: {
+  spec: FanSpec
+  imageRef: RefObject<HTMLImageElement | null>
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pad = 16
+  const sx = Math.max(0, Math.round(spec.cx - spec.w / 2 - pad))
+  const sy = Math.max(0, Math.round(spec.cy - spec.h / 2 - pad))
+  const sx2 = Math.min(width, Math.round(spec.cx + spec.w / 2 + pad))
+  const sy2 = Math.min(height, Math.round(spec.cy + spec.h / 2 + pad))
+  const cw = sx2 - sx
+  const ch = sy2 - sy
+
+  useEffect(() => {
+    if (reducedMotion()) return
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
+    const canvas = canvasRef.current
+    const img = imageRef.current
+    if (!canvas || !img || !img.complete || img.naturalWidth === 0) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    canvas.width = cw
+    canvas.height = ch
+
+    // Sample the real photograph crop into pixel buffer.
+    const sample = document.createElement('canvas')
+    sample.width = cw
+    sample.height = ch
+    const sctx = sample.getContext('2d', { willReadFrequently: true })
+    if (!sctx) return
+
+    const scaleX = img.naturalWidth / width
+    const scaleY = img.naturalHeight / height
+    sctx.drawImage(
+      img,
+      sx * scaleX,
+      sy * scaleY,
+      cw * scaleX,
+      ch * scaleY,
+      0,
+      0,
+      cw,
+      ch,
+    )
+
+    let origData: ImageData
+    try {
+      origData = sctx.getImageData(0, 0, cw, ch)
+    } catch {
+      return
+    }
+    const px = origData.data
+
+    // Compute grayscale + fast separable 7px box blur for high-pass wire ridge detection.
+    const n = cw * ch
+    const gray = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
+      const o = i * 4
+      gray[i] = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]
+    }
+    const tmp = new Float32Array(n)
+    const blur = new Float32Array(n)
+    const rBlur = 3
+    for (let y = 0; y < ch; y++) {
+      const row = y * cw
+      for (let x = 0; x < cw; x++) {
+        let sum = 0
+        let cnt = 0
+        for (let k = -rBlur; k <= rBlur; k++) {
+          const xx = x + k
+          if (xx >= 0 && xx < cw) {
+            sum += gray[row + xx]
+            cnt++
+          }
+        }
+        tmp[row + x] = sum / cnt
+      }
+    }
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        let sum = 0
+        let cnt = 0
+        for (let k = -rBlur; k <= rBlur; k++) {
+          const yy = y + k
+          if (yy >= 0 && yy < ch) {
+            sum += tmp[yy * cw + x]
+            cnt++
+          }
+        }
+        blur[y * cw + x] = sum / cnt
+      }
+    }
+
+    // Build interior-chamber mask, wire-bar exclusion, and angular-mean background per radial ring.
+    const radTilt = (-spec.tilt * Math.PI) / 180
+    const ct = Math.cos(radTilt)
+    const st = Math.sin(radTilt)
+    const lcx = spec.cx - sx
+    const lcy = spec.cy - sy
+    const rx = spec.w / 2
+    const ry = spec.h / 2
+
+    const ringCount = 24
+    const binR = new Float32Array(ringCount)
+    const binG = new Float32Array(ringCount)
+    const binB = new Float32Array(ringCount)
+    const binW = new Float32Array(ringCount)
+
+    // Precompute per-pixel polar coords & behind-cage alpha so frame updates only touch active pixels.
+    const activeIdx: number[] = []
+    const activeMask: number[] = []
+    const activeAng: number[] = []
+    const activeBin: number[] = []
+
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        const dx = x - lcx
+        const dy = y - lcy
+        const ex = (dx * ct - dy * st) / rx
+        const ey = (dx * st + dy * ct) / ry
+        const er = Math.hypot(ex, ey)
+        if (er >= 0.92) continue
+
+        const hdx = ex - (spec.hubX * 2 - 1)
+        const hdy = ey - (spec.hubY * 2 - 1)
+        const hrDist = Math.hypot(hdx, hdy)
+        if (hrDist <= spec.hubR * 1.05) continue
+
+        const i = y * cw + x
+        const diff = gray[i] - blur[i]
+        let wire: number
+        if (spec.cage === 'dark') {
+          wire = Math.max(0, Math.min(1, (-diff - 2.4) / 10))
+          if (gray[i] < 28) wire = Math.max(wire, (28 - gray[i]) / 12)
+        } else {
+          wire = Math.max(0, Math.min(1, (diff - 2.4) / 10))
+        }
+        wire = Math.max(0, Math.min(1, wire))
+
+        const rimFade = Math.max(0, Math.min(1, (0.92 - er) / 0.14))
+        const hubFade = Math.max(0, Math.min(1, (hrDist - spec.hubR * 1.05) / 0.12))
+        const mask = rimFade * hubFade * (1 - wire)
+        if (mask <= 0.02) continue
+
+        const b = Math.min(ringCount - 1, Math.floor(er * ringCount))
+        if (wire < 0.3) {
+          const o = i * 4
+          const wgt = 1 - wire
+          binR[b] += px[o] * wgt
+          binG[b] += px[o + 1] * wgt
+          binB[b] += px[o + 2] * wgt
+          binW[b] += wgt
+        }
+
+        activeIdx.push(i)
+        activeMask.push(mask)
+        activeAng.push(Math.atan2(hdy, hdx) + er * 0.42)
+        activeBin.push(b)
+      }
+    }
+
+    const avgR = new Float32Array(ringCount)
+    const avgG = new Float32Array(ringCount)
+    const avgB = new Float32Array(ringCount)
+    for (let b = 0; b < ringCount; b++) {
+      if (binW[b] > 0) {
+        avgR[b] = binR[b] / binW[b]
+        avgG[b] = binG[b] / binW[b]
+        avgB[b] = binB[b] / binW[b]
+      } else {
+        avgR[b] = spec.bladeRgb[0]
+        avgG[b] = spec.bladeRgb[1]
+        avgB[b] = spec.bladeRgb[2]
+      }
+    }
+
+    const outImg = ctx.createImageData(cw, ch)
+    const outData = outImg.data
+    const [bR, bG, bB] = spec.bladeRgb
+    const activeLen = activeIdx.length
+
+    let angle = 0
+    let last = performance.now()
+    let raf = 0
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000))
+      last = now
+      if (!document.hidden) {
+        angle = (angle + spec.speed * dt) % (Math.PI * 2)
+        for (let k = 0; k < activeLen; k++) {
+          const i = activeIdx[k]
+          const m = activeMask[k]
+          const b = activeBin[k]
+          const wave = 0.5 + 0.5 * Math.cos((activeAng[k] + angle) * 3)
+          const blade = wave * Math.sqrt(wave)
+          const baseMix = 0.78 + 0.22 * (1 - blade)
+          const tint = blade * 0.44
+          const sheen = (1 - blade) * 14
+
+          const tR = avgR[b] * baseMix * (1 - tint) + bR * tint + sheen
+          const tG = avgG[b] * baseMix * (1 - tint) + bG * tint + sheen
+          const tB = avgB[b] * baseMix * (1 - tint) + bB * tint + sheen
+
+          const o = i * 4
+          // Transparent outside the gaps -> real underlying photograph's metal wires & hub stay 100% crisp!
+          outData[o] = Math.max(0, Math.min(255, tR))
+          outData[o + 1] = Math.max(0, Math.min(255, tG))
+          outData[o + 2] = Math.max(0, Math.min(255, tB))
+          outData[o + 3] = Math.round(m * 255)
+        }
+        ctx.putImageData(outImg, 0, 0)
+      }
+      raf = window.requestAnimationFrame(renderFrame)
+    }
+
+    raf = window.requestAnimationFrame(renderFrame)
+    return () => window.cancelAnimationFrame(raf)
+  }, [spec, imageRef, sx, sy, cw, ch])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fan-canvas"
+      aria-hidden="true"
+      style={{
+        left: `${(sx / width) * 100}%`,
+        top: `${(sy / height) * 100}%`,
+        width: `${(cw / width) * 100}%`,
+        height: `${(ch / height) * 100}%`,
+      }}
+    />
+  )
 }
 
 function CrtMonitor({ rect }: { rect: RectSpec }) {
@@ -187,34 +468,14 @@ function AmbientGlow({ spec }: { spec: GlowSpec }) {
   )
 }
 
-function PerspectiveFan({ spec }: { spec: FanSpec }) {
-  const style = {
-    left: `${(spec.cx / width) * 100}%`,
-    top: `${(spec.cy / height) * 100}%`,
-    width: `${(spec.w / width) * 100}%`,
-    height: `${(spec.h / height) * 100}%`,
-    transform: `translate(-50%, -50%) rotate(${spec.tilt}deg)`,
-    '--hx': `${spec.hubX}%`,
-    '--hy': `${spec.hubY}%`,
-    '--blade': spec.bladeTint,
-  } as CSSProperties
-
-  return (
-    <span className="fan-rig" aria-hidden="true" style={style}>
-      <span className="fan-blur" />
-      <span className="fan-rotor-wrap">
-        <span className="fan-rotor" />
-      </span>
-    </span>
-  )
-}
-
 export function SceneAtmosphere({
   scene,
   active,
+  imageRef,
 }: {
   scene: AtmosphereScene
   active: boolean
+  imageRef: RefObject<HTMLImageElement | null>
 }) {
   if (!active) return null
   const fan = fanSpecs[scene]
@@ -226,7 +487,7 @@ export function SceneAtmosphere({
       {glow && <AmbientGlow spec={glow} />}
       {steam && <BrothSteam rect={steam} />}
       {crt && <CrtMonitor rect={crt} />}
-      {fan && <PerspectiveFan spec={fan} />}
+      {fan && <BehindCageFan spec={fan} imageRef={imageRef} />}
     </>
   )
 }

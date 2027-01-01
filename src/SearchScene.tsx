@@ -502,7 +502,11 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   )
                 }}
               />
-              <SceneAtmosphere scene={scene} active={!prefs.still && ready && !paused} />
+              <SceneAtmosphere
+                scene={scene}
+                active={!prefs.still && ready && !paused}
+                imageRef={image}
+              />
               {active.map((id) => {
                 const pt = center(id)
                 return (
