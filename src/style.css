@@ -546,19 +546,29 @@ h3 svg {
   border: 1px solid var(--line);
   border-radius: 4px;
 }
-.folder span {
+.folder > span {
   display: flex;
   gap: 4px;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
+}
+.folder > svg {
+  flex-shrink: 0;
 }
 .folder img {
+  flex-shrink: 0;
   object-fit: cover;
   object-position: 20% center;
-  width: 25%;
-  height: 84px;
+  width: clamp(84px, 22%, 126px);
+  height: 76px;
+  border-radius: 3px;
 }
 .folder small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   font-size: 10px;
 }
 .folder em {
