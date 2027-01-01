@@ -68,6 +68,12 @@ if (
     'alleycam',
     'backcam',
     'binondoend',
+    'records',
+    'press',
+    'kapehan',
+    'courtyard',
+    'chambers',
+    'vault',
   ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
 ) {
   throw new Error('Incomplete offline bundle')
