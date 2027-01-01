@@ -628,8 +628,11 @@ export function App() {
           <header className="row topbar">
             <div className="season">
               <i className="slashes" />
-              <b>Season 01</b>
-              <span /> After Dark
+              <div className="season-copy">
+                <b>Season 01</b>
+                <span aria-hidden="true" />
+                <em className="season-sub">After Dark</em>
+              </div>
             </div>
             {controls}
           </header>

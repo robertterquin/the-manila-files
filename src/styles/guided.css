@@ -1,35 +1,52 @@
 /* Phase 15: Guided Detective UX, plain-language Story Progress, Lia hints, 3-step accusation, and calmer board hierarchy. */
 
 .home-guide {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 14px;
-  max-width: 540px;
-  margin: 0 auto 6px;
-  padding: 8px 14px;
-  border: 1px solid #ffffff1a;
-  border-radius: 99px;
-  background: #09101799;
-  color: #cbd5db;
-  font-size: 12px;
-  font-weight: 600;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 4px;
+  background: #091017cc;
+  color: #d6dfe4;
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 650;
 }
 .home-guide span {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
   gap: 6px;
+  min-width: 0;
 }
 .home-guide b {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
   border-radius: 50%;
   background: #ffcb3826;
   color: var(--gold);
   font: 700 10px var(--mono);
+}
+@media (max-width: 480px) {
+  .home-guide {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 9px 12px;
+  }
+  .home-guide span {
+    align-items: center;
+  }
+  .home-guide b {
+    margin-top: 0;
+  }
 }
 
 .story-order-note {

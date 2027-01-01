@@ -196,6 +196,15 @@ h3 {
   gap: 14px;
   text-shadow: 0 2px 4px #111;
 }
+.season-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.season-sub {
+  font-style: normal;
+}
 .season b,
 .label,
 .place svg,
@@ -1175,9 +1184,34 @@ blockquote em {
     gap: 8px;
     letter-spacing: 0.1em;
   }
+  .topbar {
+    gap: 8px;
+  }
+  .topbar > div.flex {
+    gap: 6px;
+  }
+  .season-copy {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    line-height: 1.15;
+  }
+  .season-copy span {
+    display: none;
+  }
+  .season-sub {
+    font-size: 9.5px;
+    color: #cbd5db;
+    letter-spacing: 0.14em;
+  }
+  .slashes {
+    width: 16px;
+    height: 13px;
+    flex-shrink: 0;
+  }
   .icon {
-    width: 39px;
-    height: 39px;
+    width: 36px;
+    height: 36px;
   }
   .full {
     display: none;
