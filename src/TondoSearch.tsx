@@ -1,0 +1,495 @@
+import { useEffect, useRef, useState } from 'react'
+import { Clock3, Lightbulb, Minus, Pause, Plus, ScanSearch, Search, X } from 'lucide-react'
+import type { SettingsState } from './App'
+import {
+  advanceTondoRound,
+  hintTondoRound,
+  pickTondoRound,
+  tondoPhotos,
+  tondoSceneNames,
+  updateTondoRound,
+  useCase4,
+  type TondoState,
+} from './case/tondo'
+import { tondoCenter, tondoHitTest, tondoTargets, type TondoTarget } from './case/tondoScenes'
+import { height, width } from './case/terminal'
+import { sound } from './audio'
+import { PanControls } from './PanControls'
+import { SceneAtmosphere } from './SceneAtmosphere'
+import { useFieldTip } from './useFieldTip'
+import { useSearchViewport } from './useSearchViewport'
+
+const tondoKeyEvidence = new Set<TondoTarget>([
+  'pgLogbook',
+  'pgWaybill',
+  'whBoltCutter',
+  'whSeals',
+  'carOrderPad',
+  'dkLifering',
+  'dkForklift',
+  'brkManifest',
+  'brkWaxPacket',
+  'bthKeycards',
+  'bthMonitors',
+])
+
+type Flash = { x: number; y: number; value: string; kind: string }
+
+function Detail({ id, local, photo }: { id: TondoTarget; local: boolean; photo: string }) {
+  const [english, filipino, [left, top, right, bottom]] = tondoTargets[id]
+  const w = right - left,
+    h = bottom - top
+  const cropWidth = Math.min(width, Math.max(w + 12, h * 0.64))
+  const cropHeight = Math.min(height, Math.max(h + 12, w * 0.55))
+  const x = Math.max(0, Math.min(width - cropWidth, (left + right - cropWidth) / 2))
+  const y = Math.max(0, Math.min(height - cropHeight, (top + bottom - cropHeight) / 2))
+  return (
+    <div className="detail" role="status">
+      <svg
+        aria-hidden="true"
+        viewBox={[x, y, cropWidth, cropHeight].join(' ')}
+        style={{ aspectRatio: cropWidth / cropHeight }}
+      >
+        <image href={photo} width={width} height={height} />
+      </svg>
+      <div>
+        <b>{local ? filipino : english}</b>
+        <span>{local ? english : filipino}</span>
+      </div>
+    </div>
+  )
+}
+
+export function TondoSearch({
+  file,
+  write,
+  paused,
+  pause,
+  prefs,
+}: {
+  file: TondoState
+  write: (f: TondoState, save?: boolean) => void
+  paused: boolean
+  pause: () => void
+  prefs: SettingsState
+}) {
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
+  const image = useRef<HTMLImageElement>(null)
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moving: boolean } | null>(
+    null,
+  )
+  const finishTimer = useRef<number | null>(null)
+  const [ready, setReady] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const [flash, setFlash] = useState<Flash | null>(null)
+  const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
+  const [shaking, setShaking] = useState(false)
+  const [clueToast, setClueToast] = useState<string | null>(null)
+  const { tipDismissed, dismissTip } = useFieldTip()
+  const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
+    useSearchViewport({
+      viewport,
+      image,
+      ready,
+      paused,
+      still: prefs.still,
+      onHint: () => reveal(),
+    })
+  const [label, setLabel] = useState<TondoTarget | null>(null)
+  const [hinted, setHinted] = useState<TondoTarget | null>(null)
+
+  const photo = tondoPhotos[file.scene]
+  const r = file.round
+  const visibleCount = wideTray ? 6 : 4
+  const active = r.queue.slice(0, visibleCount) as TondoTarget[]
+  const locked = r.elapsed < r.frozenUntil
+  const seconds = Math.floor(r.elapsed / 1000)
+  const mmss = [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+
+  useEffect(() => {
+    if (paused || !ready) return
+    let before = performance.now()
+    const tick = () => {
+      const now = performance.now()
+      const f = useCase4.getState().file
+      if (f?.stage === 'search' && !document.hidden) {
+        const next = advanceTondoRound(f.round, now - before)
+        write(
+          updateTondoRound(f, next),
+          Math.floor(next.elapsed / 5000) !== Math.floor(f.round.elapsed / 5000),
+        )
+      }
+      before = now
+    }
+    const id = window.setInterval(tick, 100)
+    return () => window.clearInterval(id)
+  }, [ready, paused, write])
+
+  useEffect(() => {
+    if (!flash) return
+    const t = window.setTimeout(() => setFlash(null), 850)
+    return () => window.clearTimeout(t)
+  }, [flash])
+  useEffect(() => {
+    if (!ring) return
+    const t = window.setTimeout(() => setRing(null), 680)
+    return () => window.clearTimeout(t)
+  }, [ring])
+  useEffect(() => {
+    if (!shaking) return
+    const t = window.setTimeout(() => setShaking(false), 280)
+    return () => window.clearTimeout(t)
+  }, [shaking])
+  useEffect(() => {
+    if (!clueToast) return
+    const t = window.setTimeout(() => setClueToast(null), 2400)
+    return () => window.clearTimeout(t)
+  }, [clueToast])
+  useEffect(() => {
+    if (!label) return
+    const t = window.setTimeout(() => setLabel(null), 3000)
+    return () => window.clearTimeout(t)
+  }, [label])
+  useEffect(() => {
+    if (!hinted) return
+    const t = window.setTimeout(() => setHinted(null), 3200)
+    return () => window.clearTimeout(t)
+  }, [hinted])
+  useEffect(() => {
+    return () => {
+      if (finishTimer.current !== null) window.clearTimeout(finishTimer.current)
+    }
+  }, [])
+
+  function reveal() {
+    const next = hintTondoRound(r)
+    if (next === r || hinted || !active.length) return
+    write(updateTondoRound(file, next))
+    const id = active[0],
+      p = tondoCenter(id)
+    setLabel(null)
+    setHinted(id)
+    focusAt(p.x, p.y)
+  }
+
+  function choose(id: TondoTarget | null, x: number, y: number, fromTouch = false) {
+    if (!ready || paused || locked || finishing) return
+    const next = pickTondoRound(r, id, visibleCount)
+    if (next === r) return
+    setLabel(null)
+    if (hinted === id) setHinted(null)
+    sound(
+      id ? (next.queue.length ? 'find' : 'star') : 'miss',
+      prefs.sound,
+      prefs.sfxVolume,
+      next.streak,
+    )
+    if (id) {
+      const pt = tondoCenter(id)
+      setRing({ x: pt.x, y: pt.y, key: next.points })
+      if (tondoKeyEvidence.has(id)) {
+        sound('paper', prefs.sound, prefs.sfxVolume)
+        setClueToast(tondoTargets[id][0])
+      }
+    } else {
+      setShaking(true)
+    }
+    const hitText =
+      next.streak >= 6
+        ? '+3,000 · MAX ×6'
+        : next.streak > 1
+          ? '+' + (500 * next.streak).toLocaleString('en-US') + ' · ×' + next.streak
+          : '+500'
+    setFlash({ x, y, value: id ? hitText : '×', kind: id ? 'hit' : 'miss' })
+    if (fromTouch && next.queue.length === 0) {
+      setFinishing(true)
+      finishTimer.current = window.setTimeout(() => {
+        finishTimer.current = null
+        write(updateTondoRound(file, next))
+      }, 240)
+      return
+    }
+    write(updateTondoRound(file, next))
+  }
+
+  const p = hinted && tondoCenter(hinted)
+  const streakLeft =
+    r.streak > 1 && r.lastFind !== null
+      ? Math.max(0, Math.min(1, 1 - (r.elapsed - r.lastFind) / 4000))
+      : 0
+
+  return (
+    <section className="playground">
+      <header className="row bar">
+        <div>
+          <small className="label">
+            Case 04 · Tondo{prefs.reducedGore ? ' · Reduced gore' : ''}
+          </small>
+          <h2>{tondoSceneNames[file.scene]}</h2>
+        </div>
+        <div className="row stats">
+          <span>
+            <Clock3 /> {mmss}
+          </span>
+          <div className={'streak-box' + (r.streak >= 4 ? ' streak-hot' : '')}>
+            <strong>×{Math.max(1, r.streak)}</strong>
+            {streakLeft > 0 && (
+              <i className="streak-meter" aria-hidden="true">
+                <b style={{ width: `${streakLeft * 100}%` }} />
+              </i>
+            )}
+          </div>
+          <b>{r.points.toLocaleString('en-US')}</b>
+          <button aria-label="Pause" className="icon" onClick={pause}>
+            <Pause fill="currentColor" />
+          </button>
+        </div>
+      </header>
+      {!tipDismissed && Object.keys(file.sceneScores).length === 0 && r.found.length === 0 && (
+        <div className="field-tip" role="note" aria-label="Detective Lia field tip">
+          <img src="./art/lia.webp" alt="" />
+          <span>
+            <b>Det. Lia · Tip:</b> Scroll or pinch to zoom · Press <kbd>L</kbd> for the Loupe · Press{' '}
+            <kbd>H</kbd> for a hint · Chain finds within 4s for ×6.
+          </span>
+          <button
+            type="button"
+            className="tip-close"
+            aria-label="Dismiss field tip"
+            onClick={dismissTip}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+      <div className="field">
+        <div className="viewport" ref={setViewport}>
+          <div
+            className="canvas"
+            style={{
+              width: 'max(100%, ' + zoom * 100 + 'cqw)',
+              height: 'max(100%, ' + zoom * 100 + 'cqh)',
+            }}
+          >
+            <div
+              className={'frame' + (shaking ? ' miss-shake' : '')}
+              style={{
+                width:
+                  'max(min(' +
+                  zoom * 100 +
+                  'cqw, ' +
+                  (zoom * 100 * width) / height +
+                  'cqh), ' +
+                  zoom * 148 +
+                  'cqh)',
+                aspectRatio: width + '/' + height,
+              }}
+            >
+              <img
+                alt={tondoSceneNames[file.scene] + ' Tondo Pier 14 search photograph'}
+                draggable={false}
+                onLoad={() => setReady(true)}
+                ref={image}
+                src={photo}
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return
+                  setLabel(null)
+                  const v = viewport!
+                  drag.current = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    left: v.scrollLeft,
+                    top: v.scrollTop,
+                    moving: false,
+                  }
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                }}
+                onPointerMove={(e) => {
+                  if (loupeOn && image.current) {
+                    const rect = image.current.getBoundingClientRect()
+                    if (rect.width > 0 && rect.height > 0) {
+                      const u = Math.max(
+                        0,
+                        Math.min(width, ((e.clientX - rect.left) * width) / rect.width),
+                      )
+                      const v = Math.max(
+                        0,
+                        Math.min(height, ((e.clientY - rect.top) * height) / rect.height),
+                      )
+                      setLoupePos({ x: e.clientX, y: e.clientY, u, v })
+                    }
+                  }
+                  const d = drag.current
+                  if (!d || !e.isPrimary) return
+                  const dx = e.clientX - d.x,
+                    dy = e.clientY - d.y
+                  if (Math.hypot(dx, dy) > 6) d.moving = true
+                  if (d.moving) viewport!.scrollTo(d.left - dx, d.top - dy)
+                }}
+                onPointerLeave={() => setLoupePos(null)}
+                onPointerCancel={() => {
+                  drag.current = null
+                }}
+                onPointerUp={(e) => {
+                  if (!e.isPrimary) return
+                  const d = drag.current
+                  drag.current = null
+                  if (!d || d.moving || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  choose(
+                    tondoHitTest(active, rect, e.clientX, e.clientY),
+                    e.clientX,
+                    e.clientY,
+                    e.pointerType === 'touch',
+                  )
+                }}
+              />
+              <SceneAtmosphere
+                scene={file.scene}
+                active={!prefs.still && ready && !paused}
+                imageRef={image}
+              />
+              {active.map((id) => {
+                const pt = tondoCenter(id)
+                return (
+                  <button
+                    className="key-find"
+                    key={id}
+                    aria-label={'Inspect ' + tondoTargets[id][0]}
+                    style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
+                    onClick={(e) => {
+                      const b = e.currentTarget.getBoundingClientRect()
+                      choose(id, b.x + 14, b.y + 14)
+                    }}
+                  />
+                )
+              })}
+              {ring && (
+                <span
+                  key={ring.key}
+                  className="find-ring"
+                  aria-hidden="true"
+                  style={{ left: ring.x * 100 + '%', top: ring.y * 100 + '%' }}
+                />
+              )}
+              {p && (
+                <span className="reveal" style={{ left: p.x * 100 + '%', top: p.y * 100 + '%' }} />
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="zoom">
+          {viewport && ready && <PanControls viewport={viewport} />}
+          <div className="zoom-stack">
+            <button
+              type="button"
+              aria-label="Toggle magnifying loupe"
+              aria-pressed={loupeOn}
+              title="Magnifying loupe (L)"
+              className={loupeOn ? 'loupe-active' : undefined}
+              disabled={!ready}
+              onClick={() => {
+                setLoupeOn((v) => !v)
+                setLoupePos(null)
+              }}
+            >
+              <Search />
+            </button>
+            <button
+              aria-label="Zoom out"
+              disabled={!ready || zoom === 1}
+              onClick={() => resize(zoom - 0.5)}
+            >
+              <Minus />
+            </button>
+            <button
+              type="button"
+              className={'zoom-readout' + (zoom > 1 ? ' is-zoomed' : '')}
+              disabled={!ready}
+              aria-label={zoom > 1 ? 'Reset zoom to 1x' : 'Quick zoom to 2x'}
+              title={zoom > 1 ? 'Reset zoom to 1.0×' : 'Quick zoom to 2.0×'}
+              onClick={() => resize(zoom > 1 ? 1 : 2)}
+            >
+              {zoom.toFixed(1)}×
+            </button>
+            <button
+              disabled={!ready || zoom >= 3}
+              aria-label="Zoom in"
+              onClick={() => resize(zoom + 0.5)}
+            >
+              <Plus />
+            </button>
+          </div>
+        </div>
+        {loupeOn && loupePos && ready && !paused && (
+          <div
+            className="loupe-lens"
+            aria-hidden="true"
+            style={{ left: loupePos.x, top: loupePos.y }}
+          >
+            <svg viewBox={`${loupePos.u - 105} ${loupePos.v - 105} 210 210`}>
+              <image href={photo} width={width} height={height} />
+            </svg>
+            <i />
+          </div>
+        )}
+        {clueToast && (
+          <div className="clue-toast" aria-live="polite">
+            <small>Key evidence logged</small>
+            <strong>{clueToast}</strong>
+          </div>
+        )}
+        {flash && (
+          <span
+            key={r.points + '-' + r.misses}
+            className={'flash ' + flash.kind}
+            style={{ left: flash.x, top: flash.y }}
+          >
+            {flash.value}
+          </span>
+        )}
+        {label && ready && !locked && !paused && (
+          <Detail id={label} local={prefs.local} photo={photo} />
+        )}
+        {(locked || !ready) && (
+          <div className="notice" role="status">
+            {!ready
+              ? 'Loading scene…'
+              : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
+          </div>
+        )}
+      </div>
+      <footer className="tray">
+        <span className="count">
+          <ScanSearch />
+          {r.found.length} / {r.found.length + r.queue.length}
+        </span>
+        <div className={'objects' + (wideTray ? ' wide' : '')} aria-live="polite">
+          {active.map((id) => (
+            <button
+              key={id}
+              onPointerDown={() => setLabel(id)}
+              onFocus={() => setLabel(id)}
+              onClick={() => setLabel(id)}
+              onBlur={() => setLabel(null)}
+            >
+              {tondoTargets[id][prefs.local ? 1 : 0]}
+            </button>
+          ))}
+        </div>
+        <button
+          className="hint"
+          disabled={!ready || !r.hints || !!hinted || locked}
+          onClick={reveal}
+          aria-label={'Hint, ' + r.hints + ' remaining'}
+        >
+          <Lightbulb />
+          <span>{r.hints ? 'Hint' : 30 - (seconds % 30) + 's'}</span>
+          <sup>{r.hints}</sup>
+        </button>
+      </footer>
+    </section>
+  )
+}
