@@ -79,7 +79,7 @@ test('Phase 11: ? shortcuts sheet, Binondo bonus differences, Career Rank, and C
   // 4. Verify Profile Career Rank, Case 02 tab, and Case Archive one-click replay launch.
   await press('Profile and medals')
   await expect(page.getByText('Detective Career Rank')).toBeVisible()
-  await expect(page.getByText(/4 \/ 90 ★ \(Case 01: 1\/45 · Case 02: 3\/45\)/)).toBeVisible()
+  await expect(page.getByText(/4 \/ 135 ★ \(Case 01: 1\/45 · Case 02: 3\/45/)).toBeVisible()
 
   await page.getByRole('tab', { name: 'Case 02 · Binondo' }).click()
   await expect(page.getByText('Binondo Ledger Commendation')).toBeVisible()

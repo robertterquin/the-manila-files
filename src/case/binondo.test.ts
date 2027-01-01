@@ -75,7 +75,7 @@ test('Case 02 Binondo reaches the ending across all eight chapter action orders 
         expect(closed.closed).toBe(true)
         expect(binondoEarnedStars(closed)).toBe(6)
         expect(seasonMasteryStars(null, closed)).toBe(6)
-        expect(seasonMaxStars).toBe(90)
+        expect(seasonMaxStars).toBe(135)
       }
 })
 

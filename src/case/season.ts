@@ -1,9 +1,11 @@
 import { maxMasteryStars } from './bonus'
 import { binondoMaxMasteryStars } from './binondoBonus'
 import { binondoEarnedStars, type BinondoState } from './binondo'
+import { intramurosMaxMasteryStars } from './intramurosBonus'
+import { intramurosEarnedStars, type IntramurosState } from './intramuros'
 import { earnedStars, type FileState } from './investigation'
 
-export type CaseId = 'quiapo' | 'binondo'
+export type CaseId = 'quiapo' | 'binondo' | 'intramuros'
 
 export const seasonCases = [
   {
@@ -25,10 +27,28 @@ export const seasonCases = [
     premise:
       'Follow the reused J-184 repair slip across the Pasig River after an auto-supply bookkeeper dies auditing duplicate fleet invoices.',
   },
+  {
+    id: 'intramuros' as const,
+    code: 'Case 03 · Intramuros',
+    title: 'Selyo ng Lungsod',
+    district: 'Intramuros',
+    photo: './art/records.webp',
+    maxStars: intramurosMaxMasteryStars,
+    premise:
+      'Trace the municipal fleet seal behind the phantom garages after a senior archivist dies inside the Intramuros permit vault.',
+  },
 ] as const
 
 export const seasonMaxStars = seasonCases.reduce((sum, c) => sum + c.maxStars, 0)
 
-export function seasonMasteryStars(case1: FileState | null, case2: BinondoState | null) {
-  return (case1 ? earnedStars(case1) : 0) + (case2 ? binondoEarnedStars(case2) : 0)
+export function seasonMasteryStars(
+  case1: FileState | null,
+  case2: BinondoState | null,
+  case3: IntramurosState | null = null,
+) {
+  return (
+    (case1 ? earnedStars(case1) : 0) +
+    (case2 ? binondoEarnedStars(case2) : 0) +
+    (case3 ? intramurosEarnedStars(case3) : 0)
+  )
 }

@@ -20,6 +20,13 @@ const quickClues: Record<CaseId, readonly string[]> = {
     'Spare key #3 in counting room',
     'Corridor clock −6 min offset',
   ],
+  intramuros: [
+    'Franchise F-412 · Unauthorized die #09',
+    'Strip P-908 · Approval R.N. · V-02',
+    'Tomas left courtyard at 1:29 AM',
+    'Dual registry skim ₱145,000 (R.N.)',
+    'Vault clock +5 min slow offset',
+  ],
 }
 
 function loadNote(caseId: CaseId) {

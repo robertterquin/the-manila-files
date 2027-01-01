@@ -100,7 +100,7 @@ export const challengeMeta: Record<ChallengeId, ChallengeMeta> = {
 export type ChallengeMap = Record<string, ChallengeId[]>
 
 export const challengeStorageKey = 'manila-files:challenges:v1'
-export const totalSeasonChallengeRibbons = 12 * challengeIds.length
+export const totalSeasonChallengeRibbons = 18 * challengeIds.length
 
 export function challengeKey(caseId: CaseId, scene: string) {
   return `${caseId}:${scene}`

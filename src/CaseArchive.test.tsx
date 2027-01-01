@@ -62,7 +62,7 @@ describe('CaseArchive', () => {
       root.render(<CaseArchive file={file} case2={case2} onLaunchReplay={onLaunchReplay} />)
     })
 
-    expect(host.textContent).toContain('4 / 36 ribbons earned')
+    expect(host.textContent).toContain('4 / 54 ribbons earned')
     expect(host.querySelectorAll('.archive-row')).toHaveLength(12)
     expect(host.querySelectorAll('.ribbon-chip.earned')).toHaveLength(4)
 

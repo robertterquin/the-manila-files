@@ -70,7 +70,7 @@ describe('career ranks and replay challenges', () => {
       elapsed: 48_000,
     })
     expect(first.newlyUnlocked).toEqual(['clean-sweep', 'no-hints', 'night-shift'])
-    expect(countChallengeRibbons(first.all)).toEqual({ earned: 3, total: 36 })
+    expect(countChallengeRibbons(first.all)).toEqual({ earned: 3, total: 54 })
 
     // Replaying with the same performance never duplicates ribbons.
     const repeat = recordChallengeRun('quiapo', 'terminal', {
@@ -80,7 +80,7 @@ describe('career ranks and replay challenges', () => {
       elapsed: 50_000,
     })
     expect(repeat.newlyUnlocked).toEqual([])
-    expect(countChallengeRibbons(repeat.all)).toEqual({ earned: 3, total: 36 })
+    expect(countChallengeRibbons(repeat.all)).toEqual({ earned: 3, total: 54 })
 
     const binondo = recordChallengeRun('binondo', 'storefront', {
       queue: [],
@@ -89,7 +89,7 @@ describe('career ranks and replay challenges', () => {
       elapsed: 70_000,
     })
     expect(binondo.newlyUnlocked).toEqual(['clean-sweep'])
-    expect(countChallengeRibbons(binondo.all)).toEqual({ earned: 4, total: 36 })
+    expect(countChallengeRibbons(binondo.all)).toEqual({ earned: 4, total: 54 })
 
     store.set(challengeStorageKey, '{bad-json')
     expect(loadChallenges()).toEqual({})

@@ -32,9 +32,10 @@ export const districts = [
   {
     id: 'intramuros',
     name: 'Intramuros',
-    status: 'locked',
-    caseCode: 'Case 03 · Locked',
-    summary: 'Future district in Season 01 · After Dark.',
+    status: 'active',
+    caseCode: 'Case 03 · Selyo ng Lungsod',
+    summary:
+      'Trace the municipal fleet seal behind the J-184 billing ring to the Intramuros permits annex.',
   },
   {
     id: 'tondo',
