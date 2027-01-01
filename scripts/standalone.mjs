@@ -80,6 +80,10 @@ if (
     'elena',
     'noel',
     'rosa',
+    'courtyardcam',
+    'vaultcam',
+    'intramurosend',
+    'recordsdiff',
   ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
 ) {
   throw new Error('Incomplete offline bundle')
