@@ -1,8 +1,27 @@
-import { useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Link2, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Link2,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react'
 import { sound } from './audio'
 
-export function WaybillAuditEvidence() {
+type AuditProps = {
+  onLinkedChange?: (linked: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
+}
+
+export function WaybillAuditEvidence({
+  onLinkedChange,
+  onContinue,
+  continueLabel = 'Next: Question Cardo',
+}: AuditProps = {}) {
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
@@ -12,120 +31,145 @@ export function WaybillAuditEvidence() {
     (picked.includes('genuine') && picked.includes('forged')) ||
     (picked.includes('alert') && (picked.includes('genuine') || picked.includes('forged')))
 
+  useEffect(() => {
+    onLinkedChange?.(linked)
+  }, [linked, onLinkedChange])
+
   return (
-    <section className="paper-layout" aria-label="Pier 14 waybill W-714 comparison">
-      <figure className="paper-exhibit">
-        <figcaption>Genuine North Harbor gate pass</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Manila Port Authority</strong>
+    <section className="audit-desk-stack" aria-label="Pier 14 waybill W-714 comparison">
+      <div className={'link-banner audit-top-prompt' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <div className="audit-top-prompt-copy">
+          <Link2 size={15} />
+          <span>
+            {linked
+              ? 'Counterfeit gate clearance linked · Waybill W-714 reused Intramuros Die #09 to sneak chassis container CH-414 past Mang Cardo.'
+              : 'Step 1: Tap both gate stamps below (or the Precinct Alert) to prove Waybill W-714 is counterfeit.'}
+          </span>
+        </div>
+        {linked && onContinue && (
+          <button type="button" className="audit-next-cta" onClick={onContinue}>
+            {continueLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="audit-pair-grid">
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Authentic reference</span>
+                <h4>Manila Port Authority</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">Genuine</span>
+            </div>
             <button
               type="button"
               className={
-                'exhibit-field' +
+                'exhibit-field audit-stamp-btn' +
                 (picked.includes('genuine') ? ' selected' : '') +
                 (linked && picked.includes('genuine') ? ' linked' : '')
               }
               aria-pressed={picked.includes('genuine')}
               onClick={() => togglePick('genuine')}
             >
-              PPA Seal #14 · Verified gate stamp
+              <span>PPA Seal #14 · Verified gate stamp</span>
+              {linked && picked.includes('genuine') && (
+                <span className="stamp-state-tag is-verified">
+                  <Check size={11} aria-hidden="true" /> Verified
+                </span>
+              )}
             </button>
-          </header>
-          <dl>
-            <div>
-              <dt>Cargo class</dt>
-              <dd>Commercial foodstuffs</dd>
+            <dl>
+              <div>
+                <dt>Cargo class</dt>
+                <dd>Commercial foodstuffs</dd>
+              </div>
+              <div>
+                <dt>Weighbridge</dt>
+                <dd>Logged &amp; weighed</dd>
+              </div>
+              <div>
+                <dt>Clearance</dt>
+                <dd>Customs counter signed</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Genuine North Harbor gate pass</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Recovered exhibit</span>
+                <h4>Del Rosario Freight Rush Pass</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">W-714</span>
             </div>
-            <div>
-              <dt>Weighbridge</dt>
-              <dd>Logged &amp; weighed</dd>
-            </div>
-            <div>
-              <dt>Clearance</dt>
-              <dd>Customs counter signed</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Flatbed NCB-814 waybill W-714 (Pier 14 gatehouse)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Del Rosario Freight Rush Pass</strong>
             <button
               type="button"
               className={
-                'exhibit-field' +
+                'exhibit-field audit-stamp-btn' +
                 (picked.includes('forged') ? ' selected' : '') +
-                (linked && picked.includes('forged') ? ' linked' : '')
+                (linked && picked.includes('forged') ? ' linked is-flagged' : '')
               }
               aria-pressed={picked.includes('forged')}
               onClick={() => togglePick('forged')}
             >
-              Intramuros Die #09 · Bypass sticker
+              <span>Intramuros Die #09 · Bypass sticker</span>
+              {linked && picked.includes('forged') && (
+                <span className="stamp-state-tag is-flagged">
+                  <AlertTriangle size={11} aria-hidden="true" /> Forged
+                </span>
+              )}
             </button>
-          </header>
-          <dl>
-            <div>
-              <dt>Entry time</dt>
-              <dd>1:52 AM · Plate NCB-814</dd>
-            </div>
-            <div>
-              <dt>Container</dt>
-              <dd>CH-414 (Surplus jeepney chassis)</dd>
-            </div>
-            <div>
-              <dt>Network ref</dt>
-              <dd>J-184 / B-409 / F-412</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Intramuros bulletin · Seized die notice</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Precinct Inter-District Alert</strong>
-            <span>Season 01 Cross-Link</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Flagged stamp</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('alert') ? ' selected' : '') +
-                    (linked && picked.includes('alert') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('alert')}
-                  onClick={() => togglePick('alert')}
-                >
-                  Die #09 is unauthorized (Navarro ring)
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Gate watchman</dt>
-              <dd>Mang Cardo Magtanggol</dd>
-            </div>
-            <div>
-              <dt>Destination</dt>
-              <dd>Customs Bay 7 → Berth 4</dd>
-            </div>
-          </dl>
-        </div>
-      </figure>
-      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
-        <Link2 size={15} />
-        <span>
-          {linked
-            ? 'Counterfeit gate clearance linked · Waybill W-714 reused Intramuros Die #09 to sneak chassis container CH-414 past Mang Cardo.'
-            : 'Tap both gate stamps or the Precinct Inter-District Alert to link the counterfeit Die #09 bypass sticker.'}
-        </span>
+            <dl>
+              <div>
+                <dt>Entry</dt>
+                <dd>1:52 AM · Plate NCB-814</dd>
+              </div>
+              <div>
+                <dt>Container</dt>
+                <dd>CH-414 (Jeepney chassis)</dd>
+              </div>
+              <div>
+                <dt>Network ref</dt>
+                <dd>J-184 / B-409 / F-412</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Flatbed NCB-814 · Pier 14 gatehouse</p>
+          </div>
+        </figure>
       </div>
+
+      <aside className="paper-intel-bar" aria-label="Precinct Inter-District Alert">
+        <div className="paper-intel-head">
+          <span className="paper-intel-badge">
+            <ShieldAlert size={13} aria-hidden="true" /> Precinct Inter-District Alert
+          </span>
+          <span className="paper-intel-meta">
+            Season 01 Cross-Link · Bay 7 → Berth 4 · Watchman: Mang Cardo
+          </span>
+        </div>
+        <button
+          type="button"
+          className={
+            'exhibit-field' +
+            (picked.includes('alert') ? ' selected' : '') +
+            (linked && picked.includes('alert') ? ' linked is-alert-match' : '')
+          }
+          aria-pressed={picked.includes('alert')}
+          onClick={() => togglePick('alert')}
+        >
+          <span>Flagged stamp: Die #09 is unauthorized (Navarro ring)</span>
+          {linked && picked.includes('alert') && (
+            <span className="stamp-state-tag is-alert">
+              <AlertTriangle size={11} aria-hidden="true" /> Match
+            </span>
+          )}
+        </button>
+      </aside>
     </section>
   )
 }
@@ -257,7 +301,11 @@ export function TornSealEvidence({ tapControls = false }: { tapControls?: boolea
   )
 }
 
-export function DualManifestEvidence() {
+export function DualManifestEvidence({
+  onLinkedChange,
+  onContinue,
+  continueLabel = 'Next: Interview staff',
+}: AuditProps = {}) {
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => {
     sound('paper', true, 0.55)
@@ -266,106 +314,127 @@ export function DualManifestEvidence() {
   const linked =
     picked.includes('original') && (picked.includes('forged') || picked.includes('skim'))
 
+  useEffect(() => {
+    onLinkedChange?.(linked)
+  }, [linked, onLinkedChange])
+
   return (
-    <section className="paper-layout charges-layout" aria-label="Dual customs manifest comparison">
-      <figure className="paper-exhibit">
-        <figcaption>Original cargo manifest M-414 (Gerry Ocampo)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Container CH-414 · Actual inspection</strong>
-            <span>Prepared by Gerry Ocampo · 1 Feb 2025</span>
-          </header>
-          <dl>
-            <div>
-              <dt>Inspected cargo valuation</dt>
-              <dd>
-                <button
-                  type="button"
-                  className={
-                    'exhibit-field' +
-                    (picked.includes('original') ? ' selected' : '') +
-                    (linked && picked.includes('original') ? ' linked' : '')
-                  }
-                  aria-pressed={picked.includes('original')}
-                  onClick={() => togglePick('original')}
-                >
-                  4 forged-plate chassis · ₱480,000.00
-                </button>
-              </dd>
-            </div>
-            <div>
-              <dt>Season 01 paper trail</dt>
-              <dd>Quiapo J-184 · Binondo B-409 · Intramuros F-412</dd>
-            </div>
-          </dl>
+    <section className="audit-desk-stack" aria-label="Dual customs manifest comparison">
+      <div className={'link-banner audit-top-prompt' + (linked ? ' is-linked' : '')} aria-live="polite">
+        <div className="audit-top-prompt-copy">
+          <Link2 size={15} />
+          <span>
+            {linked
+              ? 'Smuggling ring linked · ₱480,000 genuine chassis valuation downgraded to ₱160,000 scrap iron (₱320,000 concealed under C.D.R.).'
+              : 'Step 1: Tap ₱480,000.00 on Gerry’s original M-414 manifest and ₱160,000.00 or ₱320,000.00 hidden on Clarissa’s M-414-R filing.'}
+          </span>
         </div>
-      </figure>
-      <figure className="paper-exhibit">
-        <figcaption>Swapped customs filing M-414-R (Del Rosario Brokerage)</figcaption>
-        <div className="case-paper">
-          <header>
-            <strong>Customs Export Filing</strong>
-            <span>Signed by Atty. Clarissa Del Rosario (C.D.R.)</span>
-          </header>
-          <table>
-            <thead>
-              <tr>
-                <th>Entry</th>
-                <th>Valuation</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Declared scrap iron</td>
-                <td>
+        {linked && onContinue && (
+          <button type="button" className="audit-next-cta" onClick={onContinue}>
+            {continueLabel} <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="audit-pair-grid">
+        <figure className="paper-exhibit">
+          <div className="case-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-authentic">Original manifest</span>
+                <h4>Container CH-414 · Actual inspection</h4>
+              </div>
+              <span className="paper-role-pill is-authentic">M-414</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Inspected valuation</dt>
+                <dd>
                   <button
                     type="button"
                     className={
                       'exhibit-field' +
-                      (picked.includes('forged') ? ' selected' : '') +
-                      (linked && picked.includes('forged') ? ' linked' : '')
+                      (picked.includes('original') ? ' selected' : '') +
+                      (linked && picked.includes('original') ? ' linked' : '')
                     }
-                    aria-pressed={picked.includes('forged')}
-                    onClick={() => togglePick('forged')}
+                    aria-pressed={picked.includes('original')}
+                    onClick={() => togglePick('original')}
                   >
-                    ₱160,000.00
+                    4 forged-plate chassis · ₱480,000.00
                   </button>
-                </td>
-              </tr>
-              <tr>
-                <td>Undeclared syndicate chassis</td>
-                <td>
-                  <button
-                    type="button"
-                    className={
-                      'exhibit-field' +
-                      (picked.includes('skim') ? ' selected' : '') +
-                      (linked && picked.includes('skim') ? ' linked' : '')
-                    }
-                    aria-pressed={picked.includes('skim')}
-                    onClick={() => togglePick('skim')}
-                  >
-                    ₱320,000.00 hidden
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <th>Vessel</th>
-                <td>MV Lakambini · Berth 4 (2:30 AM tide)</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </figure>
-      <div className={'link-banner' + (linked ? ' is-linked' : '')} aria-live="polite">
-        <Link2 size={15} />
-        <span>
-          {linked
-            ? 'Smuggling ring linked · ₱480,000 genuine chassis valuation downgraded to ₱160,000 scrap iron (₱320,000 concealed under C.D.R.).'
-            : 'Tap ₱480,000.00 on Gerry’s original M-414 manifest and ₱160,000.00 or ₱320,000.00 hidden on Clarissa’s M-414-R filing to link the scheme.'}
-        </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Season 01 trail</dt>
+                <dd>Quiapo J-184 · Binondo B-409 · Intramuros F-412</dd>
+              </div>
+            </dl>
+            <p className="paper-source-foot">Prepared by Gerry Ocampo · 1 Feb 2025</p>
+          </div>
+        </figure>
+
+        <figure className="paper-exhibit">
+          <div className="case-paper is-suspect-paper">
+            <div className="paper-card-top">
+              <div>
+                <span className="paper-role-eyebrow is-suspect">Swapped filing</span>
+                <h4>Customs Export Filing</h4>
+              </div>
+              <span className="paper-role-pill is-suspect">M-414-R</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Entry</th>
+                  <th>Valuation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Declared scrap iron</td>
+                  <td>
+                    <button
+                      type="button"
+                      className={
+                        'exhibit-field' +
+                        (picked.includes('forged') ? ' selected' : '') +
+                        (linked && picked.includes('forged') ? ' linked is-flagged' : '')
+                      }
+                      aria-pressed={picked.includes('forged')}
+                      onClick={() => togglePick('forged')}
+                    >
+                      ₱160,000.00
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Undeclared chassis</td>
+                  <td>
+                    <button
+                      type="button"
+                      className={
+                        'exhibit-field' +
+                        (picked.includes('skim') ? ' selected' : '') +
+                        (linked && picked.includes('skim') ? ' linked is-flagged' : '')
+                      }
+                      aria-pressed={picked.includes('skim')}
+                      onClick={() => togglePick('skim')}
+                    >
+                      ₱320,000.00 hidden
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th>Vessel</th>
+                  <td>MV Lakambini · Berth 4 (2:30 AM tide)</td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="paper-source-foot">Signed by Atty. Clarissa Del Rosario (C.D.R.)</p>
+          </div>
+        </figure>
       </div>
     </section>
   )

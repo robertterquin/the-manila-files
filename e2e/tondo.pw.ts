@@ -49,6 +49,9 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
     'Container CH-414 was released under initials “C.D.R.” and linked to Berth 4 override RFID P-01',
   )
   await press(/Audit waybill W-714 & interview Cardo/)
+  await press(/PPA Seal #14/)
+  await press(/Intramuros Die #09/)
+  await press(/Next: Question Cardo/)
   await press('Ask about flatbed truck NCB-814 at 1:52 AM')
   await expect(page.getByText(/waved it past the weighbridge/)).toBeVisible()
   await press('Waybill W-714 reused counterfeit Intramuros Die #09 to bypass gate inspection')
@@ -88,6 +91,7 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
   await expect(page.getByText(/ML-25-0201 unlocked/)).toBeVisible()
   await press('Verify clock alignment')
   await press(/Reconcile dual manifests & interview staff/)
+  await page.getByRole('tab', { name: /Question staff & answer/ }).click()
   await press('Ask Gerry about the ₱320,000 manifest swap')
   await page.getByRole('tab', { name: /Capt\. Arturo Valenzuela/ }).click()
   await press('Ask about the 2:12 AM Harbor Star searchlight & VHF call')

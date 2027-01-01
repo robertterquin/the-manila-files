@@ -85,6 +85,7 @@ import { TondoLab } from './TondoLab'
 import { TondoTimeline } from './CaseTimeline'
 import { AnimatedPoints, MasteryStars } from './ResultsTally'
 import { ChapterBanner, useMilestoneBanner } from './ChapterBanner'
+import { AuditWorkbench } from './AuditWorkbench'
 import {
   loadSuspectTags,
   saveSuspectTags,
@@ -222,6 +223,7 @@ export function TondoCase({
   const [offset, setOffset] = useState(0)
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
+  const [auditLinked, setAuditLinked] = useState<Record<string, boolean>>({})
   const hub = () => write({ ...f, stage: 'hub' })
   const { milestone, dismissMilestone } = useMilestoneBanner(
     'tondo',
@@ -460,21 +462,109 @@ export function TondoCase({
 
   if (f.stage === 'action' && f.action) {
     const a = tondoActions[f.action]
+    const findingBlock = (
+      <>
+        <LiaHintToggle
+          key={f.action}
+          plainGoal={tondoActionGuides[f.action].plainGoal}
+          hint={tondoActionGuides[f.action].hint}
+        />
+        <p>{a.question}</p>
+        {f.action === 'berthSync' ? (
+          <button
+            className="primary"
+            onClick={() => {
+              if (!tondoAligned(offset)) {
+                setWrong(true)
+                return
+              }
+              write(solveTondoAction(f, 'plus7'))
+            }}
+          >
+            Verify clock alignment <ArrowRight size={16} />
+          </button>
+        ) : (
+          a.options.map(([id, label]) => (
+            <button
+              key={id}
+              className="choice row"
+              onClick={() => {
+                const next = solveTondoAction(f, id)
+                setWrong(next === f)
+                if (next !== f) write(next)
+              }}
+            >
+              {label}
+              <ArrowRight size={16} />
+            </button>
+          ))
+        )}
+        <p
+          className="fine"
+          role={f.action === 'berthSync' ? undefined : 'status'}
+          aria-live="polite"
+        >
+          {wrong ? a.feedback : 'Retries and reviews are free.'}
+        </p>
+      </>
+    )
+    const isTwoStep = f.action === 'waybill' || f.action === 'manifest'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
           <div className="label">Case 04 / Evidence review</div>
           <h2>{a.title}</h2>
           {f.action === 'waybill' && (
-            <>
-              <WaybillAuditEvidence />
-              <CardoInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="waybill"
+              step1Label="Compare gate passes"
+              step2Label="Question Cardo & answer"
+              linked={!!auditLinked.waybill}
+              linkedSummary="Waybill W-714 reused seized Intramuros Die #09."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <WaybillAuditEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, waybill: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <CardoInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
+          )}
+          {f.action === 'manifest' && (
+            <AuditWorkbench
+              key="manifest"
+              step1Label="Compare manifests"
+              step2Label="Question staff & answer"
+              linked={!!auditLinked.manifest}
+              linkedSummary="₱480,000 chassis manifest M-414 swapped for ₱160,000 scrap filing M-414-R."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <DualManifestEvidence
+                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, manifest: v }))}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <BrokerageInterviews
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'seals' && <TornSealEvidence tapControls={prefs.tapControls} />}
           {f.action === 'cecil' && (
@@ -496,17 +586,6 @@ export function TondoCase({
               />
             </>
           )}
-          {f.action === 'manifest' && (
-            <>
-              <DualManifestEvidence />
-              <BrokerageInterviews
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
-          )}
           {f.action === 'berthSync' && (
             <>
               <TondoCamera mode="berthSync" offset={offset} onOffset={setOffset} />
@@ -521,48 +600,7 @@ export function TondoCase({
               )}
             </>
           )}
-          <LiaHintToggle
-            key={f.action}
-            plainGoal={tondoActionGuides[f.action].plainGoal}
-            hint={tondoActionGuides[f.action].hint}
-          />
-          <p>{a.question}</p>
-          {f.action === 'berthSync' ? (
-            <button
-              className="primary"
-              onClick={() => {
-                if (!tondoAligned(offset)) {
-                  setWrong(true)
-                  return
-                }
-                write(solveTondoAction(f, 'plus7'))
-              }}
-            >
-              Verify clock alignment <ArrowRight size={16} />
-            </button>
-          ) : (
-            a.options.map(([id, label]) => (
-              <button
-                key={id}
-                className="choice row"
-                onClick={() => {
-                  const next = solveTondoAction(f, id)
-                  setWrong(next === f)
-                  if (next !== f) write(next)
-                }}
-              >
-                {label}
-                <ArrowRight size={16} />
-              </button>
-            ))
-          )}
-          <p
-            className="fine"
-            role={f.action === 'berthSync' ? undefined : 'status'}
-            aria-live="polite"
-          >
-            {wrong ? a.feedback : 'Retries and reviews are free.'}
-          </p>
+          {!isTwoStep && findingBlock}
           <button className="quiet" onClick={hub}>
             Return to case board
           </button>

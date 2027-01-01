@@ -737,6 +737,9 @@
   display: grid;
   gap: 16px;
 }
+.audit-pane[hidden] {
+  display: none;
+}
 .audit-step-foot {
   display: flex;
   justify-content: flex-end;

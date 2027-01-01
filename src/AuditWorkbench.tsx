@@ -62,49 +62,47 @@ export function AuditWorkbench({
         </button>
       </div>
 
-      {step === 1 ? (
-        <div className="audit-pane" role="tabpanel" aria-label={step1Label}>
-          {exhibits(() => switchStep(2))}
-          {!linked && (
-            <div className="audit-step-foot">
-              <button
-                type="button"
-                className="audit-skip-btn"
-                onClick={() => switchStep(2)}
-              >
-                Continue to Step 2: {step2Label} <ArrowRight size={15} />
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="audit-pane" role="tabpanel" aria-label={step2Label}>
-          <div className={'audit-peek-bar' + (linked ? ' is-verified' : '')}>
-            <span>
-              {linked && linkedSummary ? (
-                <>
-                  <strong>Step 1 verified:</strong> {linkedSummary}
-                </>
-              ) : (
-                <>
-                  <strong>Step 2:</strong> Question the witness below, or peek back at the documents anytime.
-                </>
-              )}
-            </span>
+      <div className="audit-pane" role="tabpanel" aria-label={step1Label} hidden={step !== 1}>
+        {exhibits(() => switchStep(2))}
+        {!linked && (
+          <div className="audit-step-foot">
             <button
               type="button"
-              className="audit-peek-btn"
-              onClick={() => switchStep(1)}
+              className="audit-skip-btn"
+              onClick={() => switchStep(2)}
             >
-              <ArrowLeft size={13} /> View papers
+              Continue to Step 2: {step2Label} <ArrowRight size={15} />
             </button>
           </div>
-          {interview}
-          <section className="audit-finding-card" aria-label="Case finding">
-            {finding}
-          </section>
+        )}
+      </div>
+
+      <div className="audit-pane" role="tabpanel" aria-label={step2Label} hidden={step !== 2}>
+        <div className={'audit-peek-bar' + (linked ? ' is-verified' : '')}>
+          <span>
+            {linked && linkedSummary ? (
+              <>
+                <strong>Step 1 verified:</strong> {linkedSummary}
+              </>
+            ) : (
+              <>
+                <strong>Step 2:</strong> Question the witness below, or peek back at the documents anytime.
+              </>
+            )}
+          </span>
+          <button
+            type="button"
+            className="audit-peek-btn"
+            onClick={() => switchStep(1)}
+          >
+            <ArrowLeft size={13} /> View papers
+          </button>
         </div>
-      )}
+        {interview}
+        <section className="audit-finding-card" aria-label="Case finding">
+          {finding}
+        </section>
+      </div>
     </div>
   )
 }
