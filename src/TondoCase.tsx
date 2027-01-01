@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Check,
   FileText,
   FlaskConical,
@@ -46,7 +45,19 @@ import {
 import { bonusIds, bonusMastery } from './case/bonus'
 import { piergateDifferences, tondoBonusMeta } from './case/tondoBonus'
 import { challengeMeta, evaluateRoundChallenges, recordChallengeRun } from './case/career'
-import { openTondoNote, tondoJournal, tondoSuspects } from './case/tondoCast'
+import { tondoJournal, tondoSuspects } from './case/tondoCast'
+import {
+  tondoAccuseGroups,
+  tondoActionGuides,
+  tondoNextLead,
+  tondoStorySteps,
+} from './case/guided'
+import {
+  GuidedFindings,
+  LiaHintToggle,
+  NextLeadHero,
+  StoryProgressStrip,
+} from './GuidedBoard'
 import {
   tondoCenter,
   tondoHitTest,
@@ -438,6 +449,11 @@ export function TondoCase({
               )}
             </>
           )}
+          <LiaHintToggle
+            key={f.action}
+            plainGoal={tondoActionGuides[f.action].plainGoal}
+            hint={tondoActionGuides[f.action].hint}
+          />
           <p>{a.question}</p>
           {f.action === 'berthSync' ? (
             <button
@@ -515,48 +531,14 @@ export function TondoCase({
               {suspect === s.id && <Check />}
             </button>
           ))}
-          <fieldset className="findings">
-            <legend>Supporting findings ({findings.length}/3 selected)</legend>
-            {(
-              [
-                [
-                  'forklift',
-                  'Bong Pascual returned empty-handed to the repair shed at 2:10 AM before RFID P-01 unlocked Berth 4',
-                ],
-                ['slip', 'Dr. Soriano ruled the injury an accidental slip against a mooring bollard'],
-                [
-                  'berthSync',
-                  'Aligned cameras (+7 min) place Atty. Clarissa entering via RFID P-01 at 2:13 AM and exiting with red seal packet C-414 at 2:16 AM',
-                ],
-                [
-                  'ppa14',
-                  'Flatbed NCB-814 entered Gate 14 with a verified Manila Port Authority Seal #14',
-                ],
-                [
-                  'manifest',
-                  'Dual manifests prove Atty. Clarissa Del Rosario (C.D.R.) concealed ₱320,000 in forged-plate chassis linking J-184, B-409, and F-412',
-                ],
-                [
-                  'arturo',
-                  'Capt. Arturo Valenzuela left MV Lakambini’s bridge at 2:14 AM carrying override badge P-01',
-                ],
-              ] as const
-            ).map(([id, label]) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={findings.includes(id)}
-                  onChange={(e) => {
-                    setWrong(false)
-                    setFindings((old) =>
-                      e.target.checked ? [...old, id] : old.filter((v) => v !== id),
-                    )
-                  }}
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <GuidedFindings
+            groups={tondoAccuseGroups}
+            findings={findings}
+            onToggle={(id, checked) => {
+              setWrong(false)
+              setFindings((old) => (checked ? [...old, id] : old.filter((v) => v !== id)))
+            }}
+          />
           <button
             className="primary"
             disabled={!suspect}
@@ -717,8 +699,21 @@ export function TondoCase({
     )
   }
 
-  const note = openTondoNote(f)
+  const nextLead = tondoNextLead(f)
   const labUnlocked = tondoSolved(f, 'berthSync')
+
+  function runNextLead() {
+    if (nextLead.kind === 'search' && nextLead.scene) {
+      const done = tondoScoreFor(f, nextLead.scene) > 0
+      write(visitTondo(f, nextLead.scene, tondoRoundQueue(nextLead.scene, done)))
+    } else if (nextLead.kind === 'action' && nextLead.action) {
+      write(openTondoAction(f, nextLead.action))
+    } else if (nextLead.kind === 'accuse') {
+      write({ ...f, stage: 'accuse' })
+    } else if (nextLead.kind === 'ending') {
+      write({ ...f, stage: 'ending' })
+    }
+  }
   const entries = tondoJournal.filter((e) => e.unlocked(f))
   const pinnedEntries = entries.filter((e) => f.pinned.includes(e.id))
   const shownEntries =
@@ -780,14 +775,15 @@ export function TondoCase({
 
         {tab === 'scenes' && (
           <div key="scenes" className="tab-panel">
-            <div className="case-note">
-              <BookOpen size={18} />
-              <div>
-                <div className="label">Case note</div>
-                <strong>{note.question}</strong>
-                <span>{note.nextStep}</span>
-              </div>
-            </div>
+            <StoryProgressStrip steps={tondoStorySteps(f)} />
+            <NextLeadHero
+              lead={{
+                badge: nextLead.badge,
+                summary: nextLead.summary,
+                cta: nextLead.cta,
+                onAction: runNextLead,
+              }}
+            />
             <div className="chapter-grid">
               {tondoScenes.map((scene, i) => {
                 const locked = !tondoAvailable(f, scene)
