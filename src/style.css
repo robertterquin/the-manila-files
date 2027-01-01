@@ -4298,3 +4298,81 @@ dialog.wide-dialog {
   background: #102b1f;
   color: #8bf0bc;
 }
+
+/* Phase 9: Interactive Detective Field Notes drawer. */
+.notes-sheet {
+  display: grid;
+  gap: 16px;
+}
+.notes-milestones ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.notes-milestones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #b4c0c7;
+}
+.notes-milestones li.done {
+  color: #f6f4eb;
+}
+.note-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid #ffffff38;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.notes-milestones li.done .note-box {
+  border-color: var(--gold);
+  background: #ffcb3826;
+  color: var(--gold);
+}
+.notes-quick .present-chips {
+  margin-top: 8px;
+}
+.notes-quick .present-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.notes-pad-label {
+  display: grid;
+  gap: 8px;
+}
+.notes-clear {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  color: #aebac1;
+  font: 600 12px var(--font);
+  cursor: pointer;
+}
+.notes-clear:hover {
+  color: #ff9c92;
+}
+.notes-pad {
+  width: 100%;
+  resize: vertical;
+  min-height: 112px;
+  padding: 11px 12px;
+  border-radius: 5px;
+  border: 1px solid #ffffff30;
+  background: #080f15;
+  color: #f6f4eb;
+  font: 13px/1.6 var(--mono);
+}
+.notes-pad:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

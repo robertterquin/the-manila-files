@@ -14,6 +14,7 @@ import {
   MapPin,
   Maximize,
   Minimize,
+  NotebookPen,
   Pause,
   Play,
   RotateCcw,
@@ -32,6 +33,7 @@ import { BinondoSearch } from './BinondoSearch'
 import { BinondoCase } from './BinondoCase'
 import { ProfileView } from './ProfileView'
 import { AccountPanel } from './AccountPanel'
+import { FieldNotes } from './FieldNotes'
 import { abandonSearch, start, useCase, stars } from './case/investigation'
 import { binondoStars, startBinondo, useCase2 } from './case/binondo'
 import { binondoSceneFirst } from './case/binondoScenes'
@@ -52,6 +54,7 @@ type Panel =
   | 'pause'
   | 'profile'
   | 'medals'
+  | 'notes'
   | 'account'
   | 'files'
   | 'reset'
@@ -464,6 +467,14 @@ export function App() {
                   <ArrowLeft /> Main menu
                 </button>
                 <div className="flex gap-3 items-center">
+                  <button
+                    className="icon"
+                    aria-label="Field notes"
+                    title="Detective’s Field Notes"
+                    onClick={() => openPanel('notes')}
+                  >
+                    <NotebookPen />
+                  </button>
                   {file && (
                     <button
                       className="icon"
@@ -510,6 +521,14 @@ export function App() {
                   <ArrowLeft /> Main menu
                 </button>
                 <div className="flex gap-3 items-center">
+                  <button
+                    className="icon"
+                    aria-label="Field notes"
+                    title="Detective’s Field Notes"
+                    onClick={() => openPanel('notes')}
+                  >
+                    <NotebookPen />
+                  </button>
                   <button
                     className="icon"
                     aria-label="Profile and medals"
@@ -615,6 +634,14 @@ export function App() {
               {pendingCase === 'binondo' ? 'Open case 02' : 'Open case 01'} <ArrowRight />
             </button>
           </form>
+        </Sheet>
+      )}
+      {panel === 'notes' && (
+        <Sheet title="Detective’s field notes" close={() => setPanel(null)}>
+          <FieldNotes caseId={activeCase} case1={file} case2={case2} />
+          <button className="primary mt-4" onClick={() => setPanel(null)}>
+            Close notebook
+          </button>
         </Sheet>
       )}
       {panel === 'medals' && file && (
