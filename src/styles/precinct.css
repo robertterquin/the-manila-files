@@ -2523,3 +2523,111 @@ dialog:has(.notes-sheet) .sheet h2 {
   border-color: #b4a383;
   color: #5b4d3a;
 }
+
+/* Phase 29 (1/7): Republic Criminal Indictment Sheet with double-ruled respondent frame & crimson CTA. */
+.desk:has(.guided-findings) .body > h2 {
+  padding-bottom: 12px;
+  border-bottom: 2px solid #231e18;
+}
+.desk .suspect-choice {
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: #1a1611;
+}
+.desk .suspect-choice[aria-pressed='true'] {
+  background: linear-gradient(180deg, #fffbf0 0%, #f5ebd5 100%);
+  border: 4px double #9a8666;
+  color: #1a1611;
+  box-shadow: 0 5px 14px #20160a1f;
+}
+.desk .suspect-choice img {
+  border-radius: 2px;
+  border: 1px solid #968362;
+}
+.desk .suspect-name strong {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: #1a1611;
+}
+.desk .suspect-name small {
+  color: #594c3a;
+}
+.desk .guided-findings legend {
+  color: var(--stamp-red);
+}
+.desk .guided-group {
+  border-radius: 3px;
+  border: 1px solid #c5b492;
+  background: #ebe0c8;
+}
+.desk .guided-group.is-ready {
+  border-color: #26734f;
+  background: #e3f0e7;
+}
+.desk .guided-group.is-warn {
+  border-color: var(--stamp-red);
+  background: #f6e4df;
+}
+.desk .guided-step-badge {
+  border-radius: 2px;
+  background: #1c1814;
+  color: #f6eedc;
+}
+.desk .guided-group.is-ready .guided-step-badge {
+  background: var(--stamp-green);
+}
+.desk .guided-group-head strong {
+  color: #1a1611;
+}
+.desk .guided-group-head small {
+  color: #554735;
+}
+.desk .guided-step-ok {
+  background: var(--stamp-green);
+  color: #f3fbf6;
+}
+.desk .guided-options label {
+  border-radius: 3px;
+  border: 1px solid #c5b596;
+  background: #faf4e6;
+  color: #1e1a15;
+}
+.desk .guided-options label:hover {
+  border-color: #8e7a57;
+  background: #fffbf0;
+}
+.desk .guided-options label.is-checked {
+  border-color: #26734f;
+  background: #e4f0e7;
+  color: #113c28;
+  font-weight: 600;
+}
+.desk .guided-options input[type='checkbox'] {
+  accent-color: var(--stamp-green);
+}
+.desk:has(.guided-findings) .body > .primary {
+  color: #fdf6e9;
+  background: linear-gradient(180deg, #b53023 0%, #922015 100%);
+  border: 1px solid #6b150d;
+  box-shadow:
+    0 5px 14px #6b150d4d,
+    inset 0 1px 0 #ffe1d73d;
+}
+.desk:has(.guided-findings) .body > .primary:enabled:hover {
+  color: #fffaf0;
+  background: linear-gradient(180deg, #c43628 0%, #9e2318 100%);
+}
+.desk .lia-followup {
+  background: linear-gradient(180deg, #fcf4ee 0%, #f4e4db 100%);
+  border: 1px solid #c9867b;
+  border-radius: 3px;
+  color: #2b1d18;
+}
+.desk .lia-followup-head b {
+  color: var(--stamp-red);
+}
+.desk .lia-status {
+  color: #5b312a !important;
+}
