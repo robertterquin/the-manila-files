@@ -1287,3 +1287,125 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   border-color: var(--stamp-red);
   color: var(--stamp-red);
 }
+
+/* Phase 26 (6/6): Tactile Chapter Banner dispatch notice & Midnight Timeline parchment ledger. */
+.chapter-banner {
+  border-radius: 3px;
+  border: 1px solid #9d8b6b;
+  background: linear-gradient(180deg, #faf3e4 0%, #ede0c4 100%);
+  color: var(--paper-ink);
+  box-shadow:
+    0 18px 42px #00000080,
+    inset 0 1px 0 #ffffffd9;
+}
+.chapter-banner-icon {
+  border-radius: 3px;
+  border: 1px solid #b59a6e;
+  background: #e5d7b8;
+  color: var(--district-stamp, #8a5d0d);
+}
+.chapter-banner.is-lab .chapter-banner-icon {
+  border-color: var(--stamp-green);
+  background: #e1efe5;
+  color: #145236;
+}
+.chapter-banner.is-finale .chapter-banner-icon {
+  border-color: var(--stamp-red);
+  background: #f6dfdc;
+  color: var(--stamp-red);
+}
+.chapter-banner-copy small {
+  color: var(--district-stamp, #8a5d0d);
+}
+.chapter-banner.is-lab .chapter-banner-copy small {
+  color: #145236;
+}
+.chapter-banner.is-finale .chapter-banner-copy small {
+  color: var(--stamp-red);
+}
+.chapter-banner-copy h3 {
+  color: #1a1611;
+}
+.chapter-banner-copy p {
+  color: #4b3e2d;
+}
+.chapter-banner-close {
+  border-color: #c2b08e;
+  color: #5a4d3b;
+}
+.chapter-banner-close:hover {
+  border-color: var(--stamp-red);
+  color: var(--stamp-red);
+  background: #f6dfdc;
+}
+
+.desk .timeline-card {
+  background: linear-gradient(180deg, #faf4e5 0%, #f0e4ca 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px #20160a14;
+}
+.desk .timeline-head h3 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.desk .timeline-head h3 svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .timeline-progress {
+  color: var(--stamp-green);
+  background: #e1efe5;
+  border: 1px solid #2a755266;
+  border-radius: 2px;
+}
+.desk .timeline-node {
+  background: #fcf8ee;
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: #1f1a15;
+}
+.desk .timeline-node time {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .timeline-node.locked {
+  background: #e7dbc2;
+  border-color: #b4a383;
+}
+.desk .timeline-node.locked time,
+.desk .timeline-node.locked strong,
+.desk .timeline-lock {
+  color: #6b5c45;
+}
+.desk .timeline-node.active {
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: #f6eedc;
+  box-shadow: 0 4px 10px #120c062e;
+}
+.desk .timeline-node.active time {
+  color: var(--brass-light);
+}
+.desk .timeline-node.active strong {
+  color: #f6eedc;
+}
+.desk .timeline-detail {
+  background: #ebe0c8;
+  border: 1px solid #b5a382;
+  border-radius: 3px;
+}
+.desk .timeline-detail-text strong {
+  color: #1a1611;
+}
+.desk .timeline-detail-text p {
+  color: #3a3022;
+}
+.desk .timeline-jump {
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  border: 1px solid #0e0b08;
+  border-radius: 3px;
+  color: #f6eedc;
+}
+.desk .timeline-jump:hover {
+  background: linear-gradient(180deg, #352e26 0%, #221c16 100%);
+  color: var(--brass-light);
+}
