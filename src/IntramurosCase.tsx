@@ -503,7 +503,7 @@ export function IntramurosCase({
         </p>
       </>
     )
-    const isTwoStep = f.action === 'seal' || f.action === 'registry'
+    const isTwoStep = f.action === 'seal' || f.action === 'registry' || f.action === 'courtyardCam'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
@@ -575,24 +575,44 @@ export function IntramurosCase({
             />
           )}
           {f.action === 'courtyardCam' && (
-            <>
-              <IntramurosCamera
-                key="courtyard"
-                mode="courtyard"
-                paused={paused}
-                offset={offset}
-                onOffset={(next) => {
-                  setOffset(next)
-                  setWrong(false)
-                }}
-              />
-              <TomasInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="courtyardCam"
+              step1Label="Mark 2 CCTV frames"
+              step2Label="Question Tomas & answer"
+              peekLabel="View CCTV"
+              unverifiedPrompt="Question Tomas below, or peek back at the CCTV frames anytime."
+              linked={!!auditLinked.courtyardCam}
+              linkedSummary="Tomas dropped off booklets at 1:22 AM and rode out on his scooter at 1:29 AM."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <IntramurosCamera
+                  key="courtyard"
+                  mode="courtyard"
+                  paused={paused}
+                  offset={offset}
+                  onOffset={(next) => {
+                    setOffset(next)
+                    setWrong(false)
+                  }}
+                  onMarkedComplete={(v) =>
+                    setAuditLinked((cur) =>
+                      cur.courtyardCam === v ? cur : { ...cur, courtyardCam: v },
+                    )
+                  }
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <TomasInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'vaultSync' && (
             <>

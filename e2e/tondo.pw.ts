@@ -74,6 +74,8 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
   await press(/Review apron CCTV & interview Bong/)
   await press('Mark crate delivery')
   await press('Next Pier 14 event')
+  await press(/^Mark /)
+  await press(/Next: Question Bong/)
   await press('Ask what Capt. Danny did when crate CH-414 arrived')
   await expect(page.getByText(/pulled red seal tag C-414/)).toBeVisible()
   await press('Mention Aling Cecil saw you return before 2:11 AM')

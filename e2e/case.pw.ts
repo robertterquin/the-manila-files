@@ -76,6 +76,8 @@ test('complete every chapter, review evidence without a second payment, and subm
   await press('Mark departure (12:08 AM)')
   await press(/Jeep returns/)
   await expect(page.getByText(/key handover through Rudy/)).toBeVisible()
+  await press('Mark return & exit (12:19 AM)')
+  await press(/Next: Question Migs/)
   await press('Ask why Nestor stayed beside the jeep')
   await expect(page.getByText(/waiting for someone from the garage/)).toBeVisible()
   await press('Mention Tess saw a driver waiting outside')

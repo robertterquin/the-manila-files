@@ -68,6 +68,8 @@ test('open Case 02 Binondo from districts map, solve all three chapters, and unl
   await press(/Review alley CCTV & interview Jun/)
   await press('Mark delivery arrival')
   await press('Next Binondo event')
+  await press(/^Mark /)
+  await press(/Next: Question Jun/)
   await press('Ask why Ernie stayed in the stockroom')
   await expect(page.getByText(/fleet accountant was coming at 1:15 AM/)).toBeVisible()
   await press('Mention Sally saw your khaki vest')

@@ -5,6 +5,8 @@ import { sound } from './audio'
 export function AuditWorkbench({
   step1Label = 'Compare papers',
   step2Label,
+  peekLabel = 'View papers',
+  unverifiedPrompt = 'Question the witness below, or peek back at the documents anytime.',
   linked = false,
   linkedSummary,
   exhibits,
@@ -15,6 +17,8 @@ export function AuditWorkbench({
 }: {
   step1Label?: string
   step2Label: string
+  peekLabel?: string
+  unverifiedPrompt?: string
   linked?: boolean
   linkedSummary?: string
   exhibits: (goToStep2: () => void) => ReactNode
@@ -129,7 +133,7 @@ export function AuditWorkbench({
               </>
             ) : (
               <>
-                <strong>Step 2:</strong> Question the witness below, or peek back at the documents anytime.
+                <strong>Step 2:</strong> {unverifiedPrompt}
               </>
             )}
           </span>
@@ -138,7 +142,7 @@ export function AuditWorkbench({
             className="audit-peek-btn"
             onClick={() => switchStep(1)}
           >
-            <ArrowLeft size={13} /> View papers
+            <ArrowLeft size={13} /> {peekLabel}
           </button>
         </div>
         {interview}

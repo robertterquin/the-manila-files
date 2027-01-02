@@ -92,6 +92,7 @@ test('unlock and complete all three bonus stages, verify Profile mastery and aud
   await press(/Interview Tess/)
   await press('Nestor’s order and request for extra broth')
   await press(/Compare street and counter records/)
+  await press(/Continue to Step 2: Question Migs/)
   await press('Migs drove the fare and left before the later encounter')
 
   // Chapter 3 searches + Stage 09 Time Attack (Relaxed mode).

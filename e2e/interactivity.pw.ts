@@ -108,6 +108,7 @@ test('Phase 7 tactile search, exhibit linking, Present Exhibit, CCTV tagging, Mi
   await tagBtn.click()
   await expect(page.getByRole('button', { name: 'TAGGED', exact: true })).toBeVisible()
   await expect(page.getByText('Marked driver frames (1 / 2)')).toBeVisible()
+  await press(/Continue to Step 2: Question Migs/)
   await press('Migs drove the fare and left before the later encounter')
 
   await location('Repair bay')

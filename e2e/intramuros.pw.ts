@@ -72,6 +72,8 @@ test('open Case 03 Intramuros from districts map, solve all three chapters, bonu
   await press(/Review courtyard CCTV & interview Tomas/)
   await press('Mark delivery arrival')
   await press('Next Intramuros event')
+  await press(/^Mark /)
+  await press(/Next: Question Tomas/)
   await press('Ask why Mang Arturo stayed in the courtyard')
   await expect(page.getByText(/second-floor official at 1:35 AM/)).toBeVisible()
   await press('Mention Rosa saw your denim jacket')

@@ -154,6 +154,7 @@ export function InvestigationDesk({
   const [suspect, setSuspect] = useState('')
   const [findings, setFindings] = useState<string[]>([])
   const [chargesLinked, setChargesLinked] = useState(false)
+  const [streetMarked, setStreetMarked] = useState(false)
   const [tab, setTab] = useState<HubTab>('scenes')
   const [boardMode, setBoardMode] = useBoardMode()
   const hub = () => write({ ...f, stage: 'hub' })
@@ -202,7 +203,7 @@ export function InvestigationDesk({
         </p>
       </>
     )
-    const isTwoStep = f.action === 'charges'
+    const isTwoStep = f.action === 'charges' || f.action === 'street'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
@@ -231,19 +232,35 @@ export function InvestigationDesk({
             <TessInterview file={f} write={write} translation={translation} still={still} />
           )}
           {f.action === 'street' && (
-            <>
-              <CameraReview
-                key="street"
-                mode="street"
-                paused={paused}
-                offset={offset}
-                onOffset={(next) => {
-                  setOffset(next)
-                  setWrong(false)
-                }}
-              />
-              <MigsInterview file={f} write={write} translation={translation} still={still} />
-            </>
+            <AuditWorkbench
+              key="street"
+              step1Label="Mark 2 CCTV frames"
+              step2Label="Question Migs & answer"
+              peekLabel="View CCTV"
+              unverifiedPrompt="Question Migs below, or peek back at the CCTV frames anytime."
+              linked={streetMarked}
+              linkedSummary="TVN 642 left at 12:08 AM and Migs returned it on foot at 12:19 AM."
+              soundOn={soundOn}
+              sfxVolume={sfxVolume}
+              exhibits={(goStep2) => (
+                <CameraReview
+                  key="street"
+                  mode="street"
+                  paused={paused}
+                  offset={offset}
+                  onOffset={(next) => {
+                    setOffset(next)
+                    setWrong(false)
+                  }}
+                  onMarkedComplete={setStreetMarked}
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <MigsInterview file={f} write={write} translation={translation} still={still} />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'sync' && (
             <>

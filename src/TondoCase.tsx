@@ -511,7 +511,7 @@ export function TondoCase({
         </p>
       </>
     )
-    const isTwoStep = f.action === 'waybill' || f.action === 'manifest'
+    const isTwoStep = f.action === 'waybill' || f.action === 'manifest' || f.action === 'apronCam'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
@@ -583,24 +583,42 @@ export function TondoCase({
             />
           )}
           {f.action === 'apronCam' && (
-            <>
-              <TondoCamera
-                key="apron"
-                mode="apron"
-                paused={paused}
-                offset={offset}
-                onOffset={(next) => {
-                  setOffset(next)
-                  setWrong(false)
-                }}
-              />
-              <BongInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="apronCam"
+              step1Label="Mark 2 CCTV frames"
+              step2Label="Question Bong & answer"
+              peekLabel="View CCTV"
+              unverifiedPrompt="Question foreman Bong below, or peek back at the CCTV frames anytime."
+              linked={!!auditLinked.apronCam}
+              linkedSummary="Bong hauled crate CH-414 at 2:04 AM and returned empty-handed by 2:10 AM."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <TondoCamera
+                  key="apron"
+                  mode="apron"
+                  paused={paused}
+                  offset={offset}
+                  onOffset={(next) => {
+                    setOffset(next)
+                    setWrong(false)
+                  }}
+                  onMarkedComplete={(v) =>
+                    setAuditLinked((cur) => (cur.apronCam === v ? cur : { ...cur, apronCam: v }))
+                  }
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <BongInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'berthSync' && (
             <>

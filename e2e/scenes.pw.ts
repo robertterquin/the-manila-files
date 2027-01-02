@@ -99,6 +99,7 @@ test('pointer and touch taps accurately locate targets across scenes 2 through 6
   await press(/Interview Tess/)
   await press('Nestor’s order and request for extra broth')
   await press(/Compare street and counter records/)
+  await press(/Continue to Step 2: Question Migs/)
   await press('Migs drove the fare and left before the later encounter')
 
   // Scenes 5 & 6: Repair bay and Garage office.

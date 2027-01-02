@@ -469,7 +469,7 @@ export function BinondoCase({
         </p>
       </>
     )
-    const isTwoStep = f.action === 'audit' || f.action === 'books'
+    const isTwoStep = f.action === 'audit' || f.action === 'books' || f.action === 'delivery'
     return (
       <article className="desk exhibit-desk">
         <div className="body">
@@ -541,24 +541,42 @@ export function BinondoCase({
             />
           )}
           {f.action === 'delivery' && (
-            <>
-              <BinondoCamera
-                key="delivery"
-                mode="delivery"
-                paused={paused}
-                offset={offset}
-                onOffset={(next) => {
-                  setOffset(next)
-                  setWrong(false)
-                }}
-              />
-              <JunInterview
-                file={f}
-                write={write}
-                translation={prefs.translation}
-                still={prefs.still}
-              />
-            </>
+            <AuditWorkbench
+              key="delivery"
+              step1Label="Mark 2 CCTV frames"
+              step2Label="Question Jun & answer"
+              peekLabel="View CCTV"
+              unverifiedPrompt="Question courier Jun below, or peek back at the CCTV frames anytime."
+              linked={!!auditLinked.delivery}
+              linkedSummary="Jun unloaded at 1:02 AM and drove out of the estero alley at 1:08 AM."
+              soundOn={prefs.sound}
+              sfxVolume={prefs.sfxVolume}
+              exhibits={(goStep2) => (
+                <BinondoCamera
+                  key="delivery"
+                  mode="delivery"
+                  paused={paused}
+                  offset={offset}
+                  onOffset={(next) => {
+                    setOffset(next)
+                    setWrong(false)
+                  }}
+                  onMarkedComplete={(v) =>
+                    setAuditLinked((cur) => (cur.delivery === v ? cur : { ...cur, delivery: v }))
+                  }
+                  onContinue={goStep2}
+                />
+              )}
+              interview={
+                <JunInterview
+                  file={f}
+                  write={write}
+                  translation={prefs.translation}
+                  still={prefs.still}
+                />
+              }
+              finding={findingBlock}
+            />
           )}
           {f.action === 'alleySync' && (
             <>
