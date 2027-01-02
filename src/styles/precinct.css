@@ -3549,3 +3549,34 @@ dialog .sheet > * {
     transform: none;
   }
 }
+
+/* Phase 31 (1/6): Keep Case Opening Brief primary CTA cleanly above the fold on 1366x768 laptops. */
+.desk.opening-desk .body {
+  padding: clamp(18px, 2.2vw, 28px);
+}
+.desk.opening-desk .body h2 {
+  margin: 6px 0 10px;
+  font-size: clamp(26px, 3vw, 36px);
+}
+.desk.opening-desk .body p {
+  margin: 6px 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.desk.opening-desk .body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  font-size: 15.5px;
+  line-height: 1.42;
+}
+.desk.opening-desk .comfort-switch {
+  margin: 8px 0 12px;
+  padding: 10px 0;
+}
+.desk.opening-desk .body .primary {
+  min-height: 46px;
+}
+.desk.opening-desk .body .quiet {
+  min-height: 36px;
+  margin-top: 4px;
+}
