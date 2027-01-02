@@ -138,6 +138,7 @@ export function TessInterview({
               type="button"
               className="choice row"
               onClick={() => {
+                setPresented(null)
                 setSelected(2)
                 write(setTessInterview(file, { tone: 'respectful', heard: 2 }))
               }}
@@ -153,7 +154,7 @@ export function TessInterview({
                 type="button"
                 className="choice row"
                 aria-label={q.ask}
-                aria-pressed={selected === i}
+                aria-pressed={!presented && selected === i}
                 key={q.ask}
                 onClick={() => pickQuestion(i)}
               >
@@ -170,6 +171,7 @@ export function TessInterview({
                   type="button"
                   className="tone-btn"
                   onClick={() => {
+                    setPresented(null)
                     setSelected(2)
                     write(setTessInterview(file, { tone: 'respectful', heard: 2 }))
                   }}
@@ -179,7 +181,10 @@ export function TessInterview({
                 <button
                   type="button"
                   className="tone-btn warn"
-                  onClick={() => write(setTessInterview(file, { tone: 'pressed' }))}
+                  onClick={() => {
+                    setPresented(null)
+                    write(setTessInterview(file, { tone: 'pressed' }))
+                  }}
                 >
                   Press: Insist on an exact minute
                 </button>

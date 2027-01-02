@@ -287,6 +287,7 @@ export function RosaInterview({
               type="button"
               className="choice row"
               onClick={() => {
+                setPresented(null)
                 setSelected(0)
                 write({
                   ...file,
@@ -331,6 +332,7 @@ export function RosaInterview({
                   type="button"
                   className="tone-btn"
                   onClick={() => {
+                    setPresented(null)
                     setSelected(0)
                     write({
                       ...file,
@@ -344,7 +346,10 @@ export function RosaInterview({
                 <button
                   type="button"
                   className="tone-btn warn"
-                  onClick={() => write({ ...file, rosaTone: 'pressed' })}
+                  onClick={() => {
+                    setPresented(null)
+                    write({ ...file, rosaTone: 'pressed' })
+                  }}
                 >
                   Press: Insist on exact clock seconds
                 </button>

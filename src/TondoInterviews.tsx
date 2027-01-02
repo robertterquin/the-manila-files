@@ -291,6 +291,7 @@ export function CecilInterview({
               type="button"
               className="choice row"
               onClick={() => {
+                setPresented(null)
                 setSelected(0)
                 write({
                   ...file,
@@ -335,6 +336,7 @@ export function CecilInterview({
                   type="button"
                   className="tone-btn"
                   onClick={() => {
+                    setPresented(null)
                     setSelected(0)
                     write({
                       ...file,
@@ -348,7 +350,10 @@ export function CecilInterview({
                 <button
                   type="button"
                   className="tone-btn warn"
-                  onClick={() => write({ ...file, cecilTone: 'pressed' })}
+                  onClick={() => {
+                    setPresented(null)
+                    write({ ...file, cecilTone: 'pressed' })
+                  }}
                 >
                   Press: Demand the exact minute
                 </button>

@@ -19,7 +19,12 @@ export function PresentShelf({
   onPresent: (item: PresentOption) => void
 }) {
   const [open, setOpen] = useState(Boolean(activeId))
-  const expanded = open || Boolean(activeId)
+  const [prevActiveId, setPrevActiveId] = useState(activeId)
+  if (activeId !== prevActiveId) {
+    setPrevActiveId(activeId)
+    if (activeId) setOpen(true)
+  }
+  const expanded = open
 
   return (
     <section className="present-shelf" aria-label="Present exhibit">

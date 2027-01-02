@@ -281,6 +281,7 @@ export function SallyInterview({
               type="button"
               className="choice row"
               onClick={() => {
+                setPresented(null)
                 setSelected(0)
                 write({
                   ...file,
@@ -325,6 +326,7 @@ export function SallyInterview({
                   type="button"
                   className="tone-btn"
                   onClick={() => {
+                    setPresented(null)
                     setSelected(0)
                     write({
                       ...file,
@@ -338,7 +340,10 @@ export function SallyInterview({
                 <button
                   type="button"
                   className="tone-btn warn"
-                  onClick={() => write({ ...file, sallyTone: 'pressed' })}
+                  onClick={() => {
+                    setPresented(null)
+                    write({ ...file, sallyTone: 'pressed' })
+                  }}
                 >
                   Press: Insist on an exact timestamp
                 </button>
