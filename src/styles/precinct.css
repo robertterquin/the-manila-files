@@ -69,3 +69,82 @@
   background: linear-gradient(180deg, #faf2e2 0%, #eee1c6 100%);
   border-color: #c4ab84;
 }
+
+/* Embossed precinct buttons. Soft depth only: never a hard offset block. */
+.btn-ink,
+.btn-brass,
+.btn-crimson {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition:
+    transform 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    filter 0.15s var(--ease-out);
+}
+.btn-ink:hover:enabled,
+.btn-brass:hover:enabled,
+.btn-crimson:hover:enabled {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+.btn-ink {
+  color: #f6eedc;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  border: 1px solid #0e0b08;
+  box-shadow:
+    0 4px 12px #120c063d,
+    inset 0 1px 0 #fff5dc24;
+}
+.btn-brass {
+  color: #19140c;
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass) 100%);
+  border: 1px solid var(--brass-dark);
+  box-shadow:
+    0 6px 18px #00000061,
+    inset 0 1px 0 #fff8d78c;
+}
+.btn-crimson {
+  color: #fdf6e9;
+  background: linear-gradient(180deg, #b53023 0%, #922015 100%);
+  border: 1px solid #6b150d;
+  box-shadow:
+    0 4px 12px #6b150d4d,
+    inset 0 1px 0 #ffe1d73d;
+}
+
+/* Distressed-ink rubber stamps (tinted by modifier). */
+.rubber-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 2px solid var(--stamp-red);
+  border-radius: 2px;
+  color: var(--stamp-red);
+  background: #faf5ebe6;
+  font: 800 10px/1.3 var(--data);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-3.2deg);
+  box-shadow: inset 0 0 0 1px #9f251a38;
+}
+.rubber-stamp.is-watch {
+  border-color: var(--stamp-amber);
+  color: var(--stamp-amber);
+  transform: rotate(2.2deg);
+}
+.rubber-stamp.is-verified {
+  border-color: var(--stamp-green);
+  color: #145236;
+  transform: rotate(-1.8deg);
+}
+.rubber-stamp.is-district {
+  border-color: var(--district-stamp, var(--brass-dark));
+  color: var(--district-stamp, var(--brass-dark));
+  transform: rotate(-2deg);
+}
