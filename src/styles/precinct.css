@@ -2189,3 +2189,107 @@ dialog::backdrop {
 .still .desk .witness-exhibit figure {
   transform: none;
 }
+
+/* Phase 28 (5/7): Present Exhibit shelf & Forensic Lab Report ruled cardstock sheets. */
+.desk .present-shelf,
+.sheet .present-shelf {
+  background: #e7dbc2;
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+}
+.desk .present-toggle,
+.sheet .present-toggle {
+  color: #2c2319;
+}
+.desk .present-toggle:hover,
+.desk .present-toggle[aria-expanded='true'],
+.sheet .present-toggle:hover,
+.sheet .present-toggle[aria-expanded='true'] {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .present-toggle-label svg,
+.sheet .present-toggle-label svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .present-toggle small,
+.sheet .present-toggle small {
+  color: #63543f;
+}
+.desk .present-chip,
+.sheet .present-chip {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #b5a382;
+  border-radius: 3px;
+  color: #1f1a15;
+}
+.desk .present-chip:hover,
+.sheet .present-chip:hover {
+  border-color: var(--district-stamp, #8a5d0d);
+  background: #fffcf5;
+}
+.desk .present-chip.active,
+.sheet .present-chip.active {
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: #f6eedc;
+}
+
+.desk .lab-locked,
+.desk .lab-report {
+  background: linear-gradient(180deg, #faf4e5 0%, #f0e4ca 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+  color: var(--paper-ink);
+  box-shadow: 0 4px 12px #20160a14;
+}
+.desk .lab-locked-head svg:first-child {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .lab-locked-head svg:last-child {
+  color: #6e5f48;
+}
+.desk .lab-portrait {
+  padding: 7px 7px 10px;
+  border: 1px solid #9a8a6e8c;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #faf7f0 0%, #f1eadc 100%);
+  box-shadow: 0 8px 18px #120c062e;
+}
+.desk .lab-portrait figcaption {
+  padding: 8px 3px 0;
+  color: #1a1611;
+}
+.desk .lab-portrait span {
+  color: #5b4d3a;
+}
+.desk .lab-meta dt {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .lab-meta dd {
+  color: #1f1a15;
+  font-weight: 600;
+}
+.desk .lab-box {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+}
+.desk .lab-box h4 {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .lab-box ul,
+.desk .lab-box li {
+  color: #2b2319;
+}
+.desk .lab-unlock-note {
+  background: #e3f0e7;
+  border: 1px solid #2a7552;
+  border-radius: 3px;
+  color: #13462f;
+}
+.desk .lab-unlock-note svg {
+  color: var(--stamp-green);
+}
+.desk .lab-unlock-note span {
+  color: #1d573d;
+}
