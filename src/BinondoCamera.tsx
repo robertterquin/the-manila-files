@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react'
-import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  BookmarkCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+} from 'lucide-react'
 import { sound } from './audio'
 import { clock, clockSyncHint } from './case/camera'
 
@@ -123,11 +133,17 @@ export function BinondoCamera({
   paused = false,
   offset,
   onOffset,
+  onMarkedComplete,
+  onContinue,
+  continueLabel = 'Next: Question Jun',
 }: {
   mode: 'delivery' | 'alleySync'
   paused?: boolean
   offset: number
   onOffset: (n: number) => void
+  onMarkedComplete?: (done: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
 }) {
   const moments = mode === 'delivery' ? deliveryMoments : syncMoments
   const [index, setIndex] = useState(0)
@@ -136,6 +152,14 @@ export function BinondoCamera({
   const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'delivery' ? ['alley'] : ['alley', 'back']
   const isMarked = marked.includes(current.minute)
+  const allMarked = mode === 'delivery' && marked.length >= 2
+  const onMarkedRef = useRef(onMarkedComplete)
+  useEffect(() => {
+    onMarkedRef.current = onMarkedComplete
+  }, [onMarkedComplete])
+  useEffect(() => {
+    onMarkedRef.current?.(allMarked)
+  }, [allMarked])
   const live = playing && !paused && index < moments.length - 1
   useEffect(() => {
     if (!live) return
@@ -299,20 +323,31 @@ export function BinondoCamera({
         {current.note}
       </blockquote>
       {mode === 'delivery' && (
-        <div className="frame-markers" role="group" aria-label="Mark key courier events">
+        <div
+          className={'frame-markers' + (allMarked ? ' is-complete' : '')}
+          role="group"
+          aria-label="Mark key courier events"
+        >
           <div>
             <strong>Marked courier frames ({marked.length} / 2)</strong>
             <small>Mark Jun’s 1:02 AM drop-off and 1:08 AM departure before interviewing him.</small>
           </div>
-          <button
-            type="button"
-            className={'mark-btn' + (isMarked ? ' marked' : '')}
-            aria-pressed={isMarked}
-            onClick={toggleMark}
-          >
-            <BookmarkCheck size={16} />
-            {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
-          </button>
+          <div className="frame-markers-actions">
+            <button
+              type="button"
+              className={'mark-btn' + (isMarked ? ' marked' : '')}
+              aria-pressed={isMarked}
+              onClick={toggleMark}
+            >
+              <BookmarkCheck size={16} />
+              {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
+            </button>
+            {allMarked && onContinue && (
+              <button type="button" className="audit-next-cta" onClick={onContinue}>
+                {continueLabel} <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       )}
       {mode === 'alleySync' && (

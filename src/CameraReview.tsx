@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react'
-import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  BookmarkCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Pause,
+  Minus,
+  Plus,
+} from 'lucide-react'
 import { sound } from './audio'
 import {
   aligned,
@@ -93,11 +103,17 @@ export function CameraReview({
   paused,
   offset,
   onOffset,
+  onMarkedComplete,
+  onContinue,
+  continueLabel = 'Next: Question Migs',
 }: {
   mode: 'street' | 'sync'
   paused: boolean
   offset: number
   onOffset: (offset: number) => void
+  onMarkedComplete?: (done: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
 }) {
   const events = mode === 'street' ? streetReview : garageReview
   const [index, setIndex] = useState(0)
@@ -107,6 +123,14 @@ export function CameraReview({
   const live = playing && !paused && index < events.length - 1
   const canMark = mode === 'street' && (current.minute === 8 || current.minute === 19)
   const isMarked = marked.includes(current.minute)
+  const allMarked = mode === 'street' && marked.length >= 2
+  const onMarkedRef = useRef(onMarkedComplete)
+  useEffect(() => {
+    onMarkedRef.current = onMarkedComplete
+  }, [onMarkedComplete])
+  useEffect(() => {
+    onMarkedRef.current?.(allMarked)
+  }, [allMarked])
   function toggleMark(minute: number) {
     sound('shutter', true, 0.55)
     setMarked((old) => (old.includes(minute) ? old.filter((m) => m !== minute) : [...old, minute]))
@@ -208,31 +232,42 @@ export function CameraReview({
         {current.note}
       </blockquote>
       {mode === 'street' && (
-        <div className="frame-markers" role="group" aria-label="Mark key driver events">
+        <div
+          className={'frame-markers' + (allMarked ? ' is-complete' : '')}
+          role="group"
+          aria-label="Mark key driver events"
+        >
           <div>
             <strong>Marked driver frames ({marked.length} / 2)</strong>
             <small>
               Mark TVN 642 leaving at 12:08 AM and Migs’s return &amp; exit at 12:19 AM to confront
-              Migs below.
+              Migs.
             </small>
           </div>
-          {canMark && (
-            <button
-              type="button"
-              className={'mark-btn' + (isMarked ? ' marked' : '')}
-              aria-pressed={isMarked}
-              onClick={() => toggleMark(current.minute)}
-            >
-              <BookmarkCheck size={16} />
-              {current.minute === 8
-                ? isMarked
-                  ? 'Departure marked (12:08 AM)'
-                  : 'Mark departure (12:08 AM)'
-                : isMarked
-                  ? 'Return & exit marked (12:19 AM)'
-                  : 'Mark return & exit (12:19 AM)'}
-            </button>
-          )}
+          <div className="frame-markers-actions">
+            {canMark && (
+              <button
+                type="button"
+                className={'mark-btn' + (isMarked ? ' marked' : '')}
+                aria-pressed={isMarked}
+                onClick={() => toggleMark(current.minute)}
+              >
+                <BookmarkCheck size={16} />
+                {current.minute === 8
+                  ? isMarked
+                    ? 'Departure marked (12:08 AM)'
+                    : 'Mark departure (12:08 AM)'
+                  : isMarked
+                    ? 'Return & exit marked (12:19 AM)'
+                    : 'Mark return & exit (12:19 AM)'}
+              </button>
+            )}
+            {allMarked && onContinue && (
+              <button type="button" className="audit-next-cta" onClick={onContinue}>
+                {continueLabel} <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       )}
       {mode === 'sync' && (

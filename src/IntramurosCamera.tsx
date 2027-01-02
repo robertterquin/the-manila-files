@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react'
-import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  BookmarkCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+} from 'lucide-react'
 import { sound } from './audio'
 import { clock, clockSyncHint } from './case/camera'
 
@@ -123,11 +133,17 @@ export function IntramurosCamera({
   paused = false,
   offset,
   onOffset,
+  onMarkedComplete,
+  onContinue,
+  continueLabel = 'Next: Question Tomas',
 }: {
   mode: 'courtyard' | 'vaultSync'
   paused?: boolean
   offset: number
   onOffset: (n: number) => void
+  onMarkedComplete?: (done: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
 }) {
   const moments = mode === 'courtyard' ? courtyardMoments : vaultSyncMoments
   const [index, setIndex] = useState(0)
@@ -136,6 +152,14 @@ export function IntramurosCamera({
   const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'courtyard' ? ['courtyard'] : ['courtyard', 'vault']
   const isMarked = marked.includes(current.minute)
+  const allMarked = mode === 'courtyard' && marked.length >= 2
+  const onMarkedRef = useRef(onMarkedComplete)
+  useEffect(() => {
+    onMarkedRef.current = onMarkedComplete
+  }, [onMarkedComplete])
+  useEffect(() => {
+    onMarkedRef.current?.(allMarked)
+  }, [allMarked])
   const live = playing && !paused && index < moments.length - 1
 
   useEffect(() => {
@@ -301,20 +325,31 @@ export function IntramurosCamera({
         {current.note}
       </blockquote>
       {mode === 'courtyard' && (
-        <div className="frame-markers" role="group" aria-label="Mark key delivery events">
+        <div
+          className={'frame-markers' + (allMarked ? ' is-complete' : '')}
+          role="group"
+          aria-label="Mark key delivery events"
+        >
           <div>
             <strong>Marked delivery frames ({marked.length} / 2)</strong>
             <small>Mark Tomas’s 1:22 AM arrival and 1:29 AM scooter exit before interviewing him.</small>
           </div>
-          <button
-            type="button"
-            className={'mark-btn' + (isMarked ? ' marked' : '')}
-            aria-pressed={isMarked}
-            onClick={toggleMark}
-          >
-            <BookmarkCheck size={16} />
-            {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
-          </button>
+          <div className="frame-markers-actions">
+            <button
+              type="button"
+              className={'mark-btn' + (isMarked ? ' marked' : '')}
+              aria-pressed={isMarked}
+              onClick={toggleMark}
+            >
+              <BookmarkCheck size={16} />
+              {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
+            </button>
+            {allMarked && onContinue && (
+              <button type="button" className="audit-next-cta" onClick={onContinue}>
+                {continueLabel} <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       )}
       {mode === 'vaultSync' && (

@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react'
-import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  BookmarkCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+} from 'lucide-react'
 import { sound } from './audio'
 import { clock, clockSyncHint } from './case/camera'
 
@@ -123,11 +133,17 @@ export function TondoCamera({
   paused = false,
   offset,
   onOffset,
+  onMarkedComplete,
+  onContinue,
+  continueLabel = 'Next: Question Bong',
 }: {
   mode: 'apron' | 'berthSync'
   paused?: boolean
   offset: number
   onOffset: (n: number) => void
+  onMarkedComplete?: (done: boolean) => void
+  onContinue?: () => void
+  continueLabel?: string
 }) {
   const moments = mode === 'apron' ? apronMoments : berthSyncMoments
   const [index, setIndex] = useState(0)
@@ -136,6 +152,14 @@ export function TondoCamera({
   const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'apron' ? ['apron'] : ['apron', 'berth']
   const isMarked = marked.includes(current.minute)
+  const allMarked = mode === 'apron' && marked.length >= 2
+  const onMarkedRef = useRef(onMarkedComplete)
+  useEffect(() => {
+    onMarkedRef.current = onMarkedComplete
+  }, [onMarkedComplete])
+  useEffect(() => {
+    onMarkedRef.current?.(allMarked)
+  }, [allMarked])
   const live = playing && !paused && index < moments.length - 1
 
   useEffect(() => {
@@ -301,20 +325,31 @@ export function TondoCamera({
         {current.note}
       </blockquote>
       {mode === 'apron' && (
-        <div className="frame-markers" role="group" aria-label="Mark key forklift events">
+        <div
+          className={'frame-markers' + (allMarked ? ' is-complete' : '')}
+          role="group"
+          aria-label="Mark key forklift events"
+        >
           <div>
             <strong>Marked forklift frames ({marked.length} / 2)</strong>
             <small>Mark Bong’s 2:04 AM crate drop and 2:10 AM return before interviewing him.</small>
           </div>
-          <button
-            type="button"
-            className={'mark-btn' + (isMarked ? ' marked' : '')}
-            aria-pressed={isMarked}
-            onClick={toggleMark}
-          >
-            <BookmarkCheck size={16} />
-            {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
-          </button>
+          <div className="frame-markers-actions">
+            <button
+              type="button"
+              className={'mark-btn' + (isMarked ? ' marked' : '')}
+              aria-pressed={isMarked}
+              onClick={toggleMark}
+            >
+              <BookmarkCheck size={16} />
+              {isMarked ? 'Marked' : 'Mark ' + current.title.toLowerCase()}
+            </button>
+            {allMarked && onContinue && (
+              <button type="button" className="audit-next-cta" onClick={onContinue}>
+                {continueLabel} <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       )}
       {mode === 'berthSync' && (
