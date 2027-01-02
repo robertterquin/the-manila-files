@@ -2865,3 +2865,92 @@ dialog:has(.notes-sheet) .sheet h2 {
   border-color: #0e0b08;
   color: #f6eedc;
 }
+
+/* Phase 29 (4/7): Season 01 Syndicate Red-String Corkboard with warm timber frame & pinned cream cards. */
+.syndicate-head h4 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.syndicate-head h4 svg {
+  color: var(--stamp-red);
+}
+.syndicate-pill {
+  border-radius: 2px;
+  border: 2px solid var(--stamp-red);
+  background: #faf5ebe6;
+  color: var(--stamp-red);
+  transform: rotate(-1.5deg);
+}
+.corkboard-canvas {
+  border-radius: 4px;
+  border: 2px solid #594330;
+  background:
+    radial-gradient(circle at 24% 26%, #f2cd8714, transparent 55%),
+    radial-gradient(circle at 78% 72%, #00000052, transparent 62%),
+    #2d2219;
+  box-shadow: inset 0 2px 16px #00000080;
+}
+.cork-node {
+  border-radius: 2px;
+  border: 1px solid #241e17;
+  background: linear-gradient(180deg, #faf4e5 0%, #efe4cc 100%);
+  color: #1c1814;
+  box-shadow: 0 8px 18px #00000073;
+}
+.cork-node:hover,
+.cork-node.is-selected {
+  border-color: var(--brass-light);
+  box-shadow:
+    0 10px 24px #00000099,
+    0 0 0 2px var(--brass-light);
+}
+.cork-node.is-locked {
+  background: #dfd3b8e6;
+  border: 1px dashed #6b5b43;
+}
+.cork-node strong {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.cork-node small {
+  color: #8a5d0d;
+}
+.cork-node.is-locked small {
+  color: #5b4d3a;
+}
+.cork-thumb {
+  border: 1px solid #b5a382;
+  border-radius: 2px;
+  background: #231c15;
+}
+.syndicate-detail {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #b9937e;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px #20160a14;
+}
+.syndicate-detail h5 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.syndicate-detail p {
+  color: #362c20 !important;
+}
+.syndicate-code {
+  border-radius: 2px;
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: var(--brass-light);
+}
+.syndicate-links li {
+  border-radius: 2px;
+  border: 1px dashed #a89676;
+  background: #ebe0c8;
+  color: #5b4d3a;
+}
+.syndicate-links li.is-active {
+  border-style: solid;
+  border-color: var(--stamp-red);
+  background: #f6dfdc;
+  color: #7c180f;
+}
