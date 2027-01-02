@@ -224,4 +224,58 @@
   color: #e4eaed;
 }
 
+/* Phase 30 (5/9): GPU-only outdoor Manila rain drizzle & indoor tungsten dust motes inside crime scenes. */
+.scene-rain-zone,
+.scene-dust-zone {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-rain-drop {
+  position: absolute;
+  top: -12%;
+  width: 1.4px;
+  background: linear-gradient(180deg, transparent, #e2ebf052, transparent);
+  transform: rotate(11deg);
+  animation: scene-rain-fall linear infinite;
+}
+@keyframes scene-rain-fall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(11deg);
+  }
+  to {
+    transform: translate3d(-48px, 640px, 0) rotate(11deg);
+  }
+}
+.scene-dust-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe094cc, #ffe09400 72%);
+  animation: scene-dust-drift ease-in-out infinite alternate;
+}
+@keyframes scene-dust-drift {
+  0% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  50% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0.18;
+    transform: translate3d(20px, -28px, 0) scale(1.22);
+  }
+}
+.still .scene-rain-zone,
+.still .scene-dust-zone {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-rain-zone,
+  .scene-dust-zone {
+    display: none;
+  }
+}
+
 

@@ -299,6 +299,52 @@ const lampGlows: Partial<Record<AtmosphereScene, GlowSpec>> = {
   brokerage: { cx: 812, cy: 422, w: 220, h: 175, color: 'rgba(116, 240, 134, 0.19)' },
 }
 
+// Outdoor night scenes receive subtle angled Manila monsoon rain streaks (GPU-only).
+const rainZones: Partial<Record<AtmosphereScene, RectSpec>> = {
+  terminal: { x: 0, y: 0, w: 940, h: 720 },
+  alley: { x: 0, y: 0, w: 1672, h: 860 },
+  courtyard: { x: 0, y: 0, w: 1672, h: 860 },
+  piergate: { x: 0, y: 0, w: 740, h: 860 },
+  dockyard: { x: 0, y: 0, w: 1672, h: 840 },
+  berth: { x: 0, y: 0, w: 1672, h: 840 },
+}
+
+// Indoor lamp-lit rooms receive slow drifting tungsten dust motes.
+const dustScenes = new Set<AtmosphereScene>([
+  'office',
+  'warehouse',
+  'chambers',
+  'vault',
+  'brokerage',
+  'annex',
+  'counting',
+  'records',
+  'storefront',
+  'stockroom',
+])
+
+const rainDrops = [
+  [7, 52, 0.88, 0.0],
+  [16, 44, 1.02, 0.3],
+  [25, 58, 0.8, 0.62],
+  [35, 48, 0.96, 0.18],
+  [46, 56, 0.84, 0.48],
+  [57, 46, 1.06, 0.1],
+  [68, 60, 0.78, 0.42],
+  [79, 50, 0.94, 0.72],
+  [90, 46, 0.86, 0.24],
+] as const
+
+const dustSpecs = [
+  [18, 28, 5, 5.4, 0.0],
+  [34, 62, 4, 6.2, 1.3],
+  [49, 34, 6, 5.8, 0.7],
+  [63, 52, 4, 6.6, 2.2],
+  [76, 26, 5, 5.2, 1.6],
+  [84, 64, 6, 6.8, 0.5],
+  [28, 46, 4, 5.6, 2.8],
+] as const
+
 function reducedMotion() {
   return (
     typeof window !== 'undefined' &&
@@ -607,6 +653,55 @@ function AmbientGlow({ spec }: { spec: GlowSpec }) {
   )
 }
 
+function SceneRain({ rect }: { rect: RectSpec }) {
+  return (
+    <span
+      className="scene-rain-zone"
+      aria-hidden="true"
+      style={{
+        left: `${(rect.x / width) * 100}%`,
+        top: `${(rect.y / height) * 100}%`,
+        width: `${(rect.w / width) * 100}%`,
+        height: `${(rect.h / height) * 100}%`,
+      }}
+    >
+      {rainDrops.map(([left, len, dur, delay], idx) => (
+        <i
+          key={idx}
+          className="scene-rain-drop"
+          style={{
+            left: `${left}%`,
+            height: `${len}px`,
+            animationDuration: `${dur}s`,
+            animationDelay: `-${delay}s`,
+          }}
+        />
+      ))}
+    </span>
+  )
+}
+
+function DustMotes() {
+  return (
+    <span className="scene-dust-zone" aria-hidden="true">
+      {dustSpecs.map(([left, top, sz, dur, delay], idx) => (
+        <i
+          key={idx}
+          className="scene-dust-mote"
+          style={{
+            left: `${left}%`,
+            top: `${top}%`,
+            width: `${sz}px`,
+            height: `${sz}px`,
+            animationDuration: `${dur}s`,
+            animationDelay: `-${delay}s`,
+          }}
+        />
+      ))}
+    </span>
+  )
+}
+
 export function SceneAtmosphere({
   scene,
   active,
@@ -621,8 +716,12 @@ export function SceneAtmosphere({
   const crt = crtScreens[scene]
   const steam = steamSpecs[scene]
   const glow = lampGlows[scene]
+  const rain = rainZones[scene]
+  const hasDust = dustScenes.has(scene)
   return (
     <>
+      {rain && <SceneRain rect={rain} />}
+      {hasDust && <DustMotes />}
       {glow && <AmbientGlow spec={glow} />}
       {steam && <BrothSteam rect={steam} />}
       {crt && <CrtMonitor rect={crt} />}
