@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 export type LoupePos = { x: number; y: number; u: number; v: number }
 
@@ -20,6 +20,7 @@ export function useSearchViewport({
   onPinchStart?: () => void
 }) {
   const pinch = useRef<{ dist: number; zoom: number } | null>(null)
+  const pendingFocus = useRef<{ x: number; y: number } | null>(null)
   const zoomRef = useRef(1)
   const hintRef = useRef(onHint)
   hintRef.current = onHint
@@ -69,6 +70,18 @@ export function useSearchViewport({
     return () => window.removeEventListener('keydown', onKey)
   }, [paused, ready])
 
+  useLayoutEffect(() => {
+    const target = pendingFocus.current
+    const el = image.current
+    if (!target || !viewport || !el || typeof viewport.scrollTo !== 'function') return
+    pendingFocus.current = null
+    viewport.scrollTo({
+      left: el.parentElement!.offsetLeft + target.x * el.clientWidth - viewport.clientWidth / 2,
+      top: el.parentElement!.offsetTop + target.y * el.clientHeight - viewport.clientHeight / 2,
+      behavior: 'instant',
+    })
+  }, [zoom, viewport, image])
+
   function focusAt(x: number, y: number) {
     const v = viewport
     const img = image.current
@@ -90,10 +103,8 @@ export function useSearchViewport({
     }
     const x = (v.scrollLeft + v.clientWidth / 2 - img.parentElement!.offsetLeft) / img.clientWidth
     const y = (v.scrollTop + v.clientHeight / 2 - img.parentElement!.offsetTop) / img.clientHeight
+    pendingFocus.current = { x, y }
     setZoom(clamped)
-    requestAnimationFrame(() => {
-      if (image.current) focusAt(x, y)
-    })
   }
   resizeRef.current = resize
 
@@ -114,16 +125,8 @@ export function useSearchViewport({
       const rect = img.getBoundingClientRect()
       const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
       const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+      pendingFocus.current = { x, y }
       setZoom(next)
-      requestAnimationFrame(() => {
-        if (!image.current) return
-        const el = image.current
-        viewport.scrollTo({
-          left: el.parentElement!.offsetLeft + x * el.clientWidth - viewport.clientWidth / 2,
-          top: el.parentElement!.offsetTop + y * el.clientHeight - viewport.clientHeight / 2,
-          behavior: 'instant',
-        })
-      })
     }
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
