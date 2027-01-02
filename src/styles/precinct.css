@@ -1124,3 +1124,166 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     margin-top: 8px;
   }
 }
+
+/* Phase 26 (5/6): Full Precinct Board cardstock location cards, bonus slips & Evidence Journal. */
+.location-card,
+.bonus-card {
+  color: var(--paper-ink);
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 12px #20160a18,
+    inset 0 1px 0 #ffffffd9;
+}
+.location-card.is-active {
+  border-color: var(--district-stamp, #8a5d0d);
+  box-shadow:
+    0 6px 18px #20160a24,
+    inset 0 2px 0 var(--district-stamp, #8a5d0d);
+}
+.location-card:not(.is-locked):hover,
+.bonus-card:not(.is-locked):hover {
+  border-color: var(--district-stamp, #8a5d0d);
+  box-shadow: 0 10px 22px #20160a26;
+}
+.location-card.is-locked,
+.bonus-card.is-locked {
+  background: #e6dac0cc;
+  border: 1px dashed #a99674;
+  box-shadow: none;
+}
+.location-card.is-locked h3,
+.bonus-card.is-locked h3 {
+  color: #4a3e2e;
+}
+.card-media {
+  margin: 8px 8px 0;
+  border-radius: 2px;
+  border: 1px solid #b4a487;
+}
+.card-media::after {
+  background: linear-gradient(180deg, #0a080640 0%, transparent 45%, #0a080666 100%);
+}
+.card-badge {
+  border-radius: 2px;
+  backdrop-filter: none;
+  border-width: 1.5px;
+  border-style: solid;
+}
+.card-badge.is-active {
+  background: #faf5ebf2;
+  color: var(--stamp-red);
+  border-color: var(--stamp-red);
+}
+.card-badge.is-cleared {
+  background: #e3f0e7f2;
+  color: #145236;
+  border-color: var(--stamp-green);
+}
+.card-badge.is-locked {
+  background: #f2e8d2ee;
+  color: #5a4d3b;
+  border-color: #9e8c6b;
+}
+.location-info h3,
+.bonus-card h3 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.bonus-sub {
+  color: #544634;
+}
+.location-info .choice,
+.bonus-card .choice {
+  background: #ebe0c8;
+  border-color: #b5a382;
+  color: #1e1913;
+}
+.location-info .choice:not(:disabled):hover,
+.bonus-card .choice:not(:disabled):hover {
+  background: #1d1813;
+  border-color: #120e0b;
+  color: #f6eedc;
+}
+.location-info .choice:disabled,
+.bonus-card .choice:disabled {
+  background: #dfd3b8;
+  border-color: #b9a888;
+  color: #6b5c45;
+  opacity: 0.9;
+}
+
+/* Evidence Journal cards, filter chips & Pinboard on Manila stock. */
+.desk .pinboard {
+  background: linear-gradient(180deg, #faf2e0 0%, #efe2c4 100%);
+  border: 1px solid #b59a6e;
+  border-radius: 3px;
+}
+.desk .pinboard ul,
+.desk .pinboard li {
+  color: #251e15;
+}
+.desk .filter-chip {
+  background: #e4d7ba;
+  border: 1px solid #b6a380;
+  border-radius: 3px;
+  color: #463a2a;
+}
+.desk .filter-chip:hover {
+  background: #efe3c8;
+  color: #1c1610;
+  border-color: #8f7d5d;
+}
+.desk .filter-chip.active {
+  background: #1c1814;
+  border-color: #120e0b;
+  color: #f6eedc;
+}
+.desk .journal-card {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  box-shadow: 0 3px 10px #20160a14;
+}
+.desk .journal-card.pinned {
+  border-color: var(--stamp-red);
+}
+.desk .journal-card h3 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.desk .journal-card p {
+  color: #362c20;
+}
+.desk .kind-observation {
+  background: #e1efe5;
+  color: #145236;
+  border: 1px solid #2a755266;
+}
+.desk .kind-record {
+  background: #e1ecf2;
+  color: #16495c;
+  border: 1px solid #1a5c6666;
+}
+.desk .kind-inference {
+  background: #f5ead2;
+  color: #7d520c;
+  border: 1px solid #96640d66;
+}
+.desk .pin-btn {
+  background: #ebe0c8;
+  border: 1px solid #b6a380;
+  color: #3a3022;
+  border-radius: 3px;
+}
+.desk .pin-btn:hover {
+  background: #f6eedb;
+  border-color: var(--stamp-red);
+  color: var(--stamp-red);
+}
+.desk .pin-btn[aria-pressed='true'] {
+  background: #f6dfdc;
+  border-color: var(--stamp-red);
+  color: var(--stamp-red);
+}
