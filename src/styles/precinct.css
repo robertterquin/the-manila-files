@@ -3304,3 +3304,63 @@ dialog .sheet > * {
     transform: none;
   }
 }
+
+/* Phase 30 (4/9): Search gameplay juice — brass target-lock reticle & red-pencil notepad entry sweep. */
+.find-ring {
+  border: 2.5px solid var(--brass-light);
+  box-shadow:
+    0 0 22px #ecc04da6,
+    inset 0 0 12px #fff5c855;
+}
+.find-ring::after {
+  border: 1.5px solid #fff2bdcc;
+}
+.tray .objects button {
+  position: relative;
+  overflow: hidden;
+  animation: pencil-slot-in 0.34s var(--ease-out) both;
+}
+.tray .objects button::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b52b1e, #8f1d13);
+  transform-origin: left center;
+  transform: rotate(-1.2deg) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.24s var(--ease-out),
+    opacity 0.2s ease;
+}
+.tray .objects button:hover::after,
+.tray .objects button:focus-visible::after {
+  transform: rotate(-1.2deg) scaleX(1);
+  opacity: 0.78;
+}
+@keyframes pencil-slot-in {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+    color: var(--stamp-red);
+  }
+  55% {
+    color: #5f2219;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.still .tray .objects button {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray .objects button {
+    animation: none;
+  }
+}
