@@ -3518,3 +3518,34 @@ dialog .sheet > * {
     animation: none !important;
   }
 }
+
+/* Phase 30 (9/9): Slow documentary Ken Burns drift on opening briefs & CASE CLOSED epilogues. */
+.desk.opening-desk .photo {
+  overflow: hidden;
+}
+.desk.opening-desk .photo img,
+.desk.ending-desk .ending-scene img {
+  clip-path: inset(0);
+  animation: ken-burns-drift 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ken-burns-drift {
+  from {
+    transform: scale(1.055) translate3d(-0.8%, 0, 0);
+  }
+  to {
+    transform: scale(1) translate3d(0.8%, -0.4%, 0);
+  }
+}
+.still .desk.opening-desk .photo img,
+.still .desk.ending-desk .ending-scene img {
+  animation: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.opening-desk .photo img,
+  .desk.ending-desk .ending-scene img {
+    animation: none;
+    transform: none;
+  }
+}
