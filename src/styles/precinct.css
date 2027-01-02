@@ -3690,12 +3690,20 @@ dialog .sheet > * {
   align-items: center;
   gap: 6px;
 }
-.audit-peek-btn.is-notes {
+.audit-notes-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 3px;
+  border: 1px solid #a89572;
   background: #fcf8ee;
-  border-color: #a89572;
   color: #2b2319;
+  font: 700 12px/1.2 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
 }
-.audit-peek-btn.is-notes:hover {
+.audit-notes-btn:hover {
   background: #fffcf5;
   border-color: var(--district-stamp, #8a5d0d);
   color: var(--district-stamp, #8a5d0d);

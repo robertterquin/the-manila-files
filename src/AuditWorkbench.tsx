@@ -140,7 +140,7 @@ export function AuditWorkbench({
           <div className="audit-peek-actions">
             <button
               type="button"
-              className="audit-peek-btn is-notes"
+              className="audit-notes-btn"
               onClick={() => window.dispatchEvent(new Event('manila:open-notes'))}
             >
               <NotebookPen size={13} /> Check notes
