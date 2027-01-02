@@ -342,3 +342,24 @@
   border: 2px solid var(--stamp-red);
   color: var(--stamp-red);
 }
+
+/* District map chart: warm recessed instrument bay. */
+.manila-cartography {
+  border: 1px solid #6b5b43;
+  background: radial-gradient(60% 60% at 50% 45%, #1d1a16 0%, #12100d 100%);
+  box-shadow: inset 0 2px 14px #000000a6;
+}
+.map-water-label,
+.map-river-label {
+  fill: #8ec0d1;
+}
+.map-water-label.is-sub {
+  font-size: 6.5px;
+  fill: #5e8a99;
+  letter-spacing: 0.12em;
+}
+.map-compass-n {
+  font: 800 7px var(--mono);
+  fill: #d9c496;
+  stroke: none;
+}
