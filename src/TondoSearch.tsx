@@ -80,6 +80,7 @@ export function TondoSearch({
   )
   const finishTimer = useRef<number | null>(null)
   const [ready, setReady] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
@@ -95,6 +96,9 @@ export function TondoSearch({
       paused,
       still: prefs.still,
       onHint: () => reveal(),
+      onPinchStart: () => {
+        drag.current = null
+      },
     })
   const [label, setLabel] = useState<TondoTarget | null>(null)
   const [hinted, setHinted] = useState<TondoTarget | null>(null)
@@ -110,13 +114,19 @@ export function TondoSearch({
     .join(':')
 
   useEffect(() => {
+    const img = image.current
+    if (img && img.complete && img.naturalWidth > 0) setReady(true)
+  }, [photo])
+
+  useEffect(() => {
     if (paused || !ready) return
     let before = performance.now()
     const tick = () => {
       const now = performance.now()
       const f = useCase4.getState().file
       if (f?.stage === 'search' && !document.hidden) {
-        const next = advanceTondoRound(f.round, now - before)
+        const dt = Math.min(250, now - before)
+        const next = advanceTondoRound(f.round, dt)
         write(
           updateTondoRound(f, next),
           Math.floor(next.elapsed / 5000) !== Math.floor(f.round.elapsed / 5000),
@@ -124,8 +134,17 @@ export function TondoSearch({
       }
       before = now
     }
+    const flush = () => {
+      const saved = useCase4.getState().file
+      if (saved?.stage === 'search') write(saved)
+    }
     const id = window.setInterval(tick, 100)
-    return () => window.clearInterval(id)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
   }, [ready, paused, write])
 
   useEffect(() => {
@@ -165,8 +184,9 @@ export function TondoSearch({
   }, [])
 
   function reveal() {
+    if (!ready || paused || locked || finishing || hinted || !active.length) return
     const next = hintTondoRound(r)
-    if (next === r || hinted || !active.length) return
+    if (next === r) return
     write(updateTondoRound(file, next))
     const id = active[0],
       p = tondoCenter(id)
@@ -208,7 +228,8 @@ export function TondoSearch({
       setFinishing(true)
       finishTimer.current = window.setTimeout(() => {
         finishTimer.current = null
-        write(updateTondoRound(file, next))
+        const latest = useCase4.getState().file
+        if (latest?.stage === 'search') write(updateTondoRound(latest, next))
       }, 240)
       return
     }
@@ -252,8 +273,8 @@ export function TondoSearch({
         <div className="field-tip" role="note" aria-label="Detective Lia field tip">
           <img src="./art/lia.webp" alt="" />
           <span>
-            <b>Det. Lia · Tip:</b> Scroll or pinch to zoom · Press <kbd>L</kbd> for the Loupe · Press{' '}
-            <kbd>H</kbd> for a hint · Chain finds within 4s for ×6.
+            <b>Det. Lia · Tip:</b> Scroll or pinch to zoom · Press <kbd>L</kbd> for the Loupe · Tap
+            any tray label for a close-up · Chain finds within 4s for ×6.
           </span>
           <button
             type="button"
@@ -291,11 +312,19 @@ export function TondoSearch({
               <img
                 alt={tondoSceneNames[file.scene] + ' Tondo Pier 14 search photograph'}
                 draggable={false}
-                onLoad={() => setReady(true)}
+                onLoad={() => {
+                  setReady(true)
+                  setLoadFailed(false)
+                }}
+                onError={() => setLoadFailed(true)}
                 ref={image}
                 src={photo}
                 onPointerDown={(e) => {
-                  if (!e.isPrimary || e.button !== 0) return
+                  if (!e.isPrimary) {
+                    drag.current = null
+                    return
+                  }
+                  if (e.button !== 0) return
                   setLabel(null)
                   const v = viewport!
                   drag.current = {
@@ -332,8 +361,10 @@ export function TondoSearch({
                 onPointerLeave={() => setLoupePos(null)}
                 onPointerCancel={() => {
                   drag.current = null
+                  setLoupePos(null)
                 }}
                 onPointerUp={(e) => {
+                  if (e.pointerType === 'touch') setLoupePos(null)
                   if (!e.isPrimary) return
                   const d = drag.current
                   drag.current = null
@@ -456,9 +487,11 @@ export function TondoSearch({
         )}
         {(locked || !ready) && (
           <div className="notice" role="status">
-            {!ready
-              ? 'Loading scene…'
-              : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
+            {loadFailed
+              ? 'Could not load scene photo.'
+              : !ready
+                ? 'Loading scene…'
+                : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
           </div>
         )}
       </div>

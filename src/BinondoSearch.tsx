@@ -85,6 +85,7 @@ export function BinondoSearch({
   )
   const finishTimer = useRef<number | null>(null)
   const [ready, setReady] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [ring, setRing] = useState<{ x: number; y: number; key: number } | null>(null)
@@ -100,6 +101,9 @@ export function BinondoSearch({
       paused,
       still: prefs.still,
       onHint: () => reveal(),
+      onPinchStart: () => {
+        drag.current = null
+      },
     })
   const [label, setLabel] = useState<BinondoTarget | null>(null)
   const [hinted, setHinted] = useState<BinondoTarget | null>(null)
@@ -115,13 +119,19 @@ export function BinondoSearch({
     .join(':')
 
   useEffect(() => {
+    const img = image.current
+    if (img && img.complete && img.naturalWidth > 0) setReady(true)
+  }, [photo])
+
+  useEffect(() => {
     if (paused || !ready) return
     let before = performance.now()
     const tick = () => {
       const now = performance.now()
       const f = useCase2.getState().file
       if (f?.stage === 'search' && !document.hidden) {
-        const next = advanceBinondoRound(f.round, now - before)
+        const dt = Math.min(250, now - before)
+        const next = advanceBinondoRound(f.round, dt)
         write(
           updateBinondoRound(f, next),
           Math.floor(next.elapsed / 5000) !== Math.floor(f.round.elapsed / 5000),
@@ -129,8 +139,17 @@ export function BinondoSearch({
       }
       before = now
     }
+    const flush = () => {
+      const saved = useCase2.getState().file
+      if (saved?.stage === 'search') write(saved)
+    }
     const id = window.setInterval(tick, 100)
-    return () => window.clearInterval(id)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
   }, [ready, paused, write])
 
   useEffect(() => {
@@ -167,8 +186,9 @@ export function BinondoSearch({
   }, [hinted])
 
   function reveal() {
+    if (!ready || paused || locked || finishing || hinted || !active.length) return
     const next = hintBinondoRound(r)
-    if (next === r || hinted || !active.length) return
+    if (next === r) return
     write(updateBinondoRound(file, next))
     const id = active[0],
       p = binondoCenter(id)
@@ -216,7 +236,8 @@ export function BinondoSearch({
       setFinishing(true)
       finishTimer.current = window.setTimeout(() => {
         finishTimer.current = null
-        write(updateBinondoRound(file, next))
+        const latest = useCase2.getState().file
+        if (latest?.stage === 'search') write(updateBinondoRound(latest, next))
       }, 240)
       return
     }
@@ -297,11 +318,19 @@ export function BinondoSearch({
               <img
                 alt={binondoSceneNames[file.scene] + ' Binondo search photograph'}
                 draggable={false}
-                onLoad={() => setReady(true)}
+                onLoad={() => {
+                  setReady(true)
+                  setLoadFailed(false)
+                }}
+                onError={() => setLoadFailed(true)}
                 ref={image}
                 src={photo}
                 onPointerDown={(e) => {
-                  if (!e.isPrimary || e.button !== 0) return
+                  if (!e.isPrimary) {
+                    drag.current = null
+                    return
+                  }
+                  if (e.button !== 0) return
                   setLabel(null)
                   const v = viewport!
                   drag.current = {
@@ -332,8 +361,10 @@ export function BinondoSearch({
                 onPointerLeave={() => setLoupePos(null)}
                 onPointerCancel={() => {
                   drag.current = null
+                  setLoupePos(null)
                 }}
                 onPointerUp={(e) => {
+                  if (e.pointerType === 'touch') setLoupePos(null)
                   if (!e.isPrimary) return
                   const d = drag.current
                   drag.current = null
@@ -456,9 +487,11 @@ export function BinondoSearch({
         )}
         {(locked || !ready) && (
           <div className="notice" role="status">
-            {!ready
-              ? 'Loading scene…'
-              : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
+            {loadFailed
+              ? 'Could not load scene photo.'
+              : !ready
+                ? 'Loading scene…'
+                : 'Slow down · ' + Math.ceil((r.frozenUntil - r.elapsed) / 1000) + 's'}
           </div>
         )}
       </div>

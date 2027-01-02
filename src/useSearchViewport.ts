@@ -9,6 +9,7 @@ export function useSearchViewport({
   paused,
   still,
   onHint,
+  onPinchStart,
 }: {
   viewport: HTMLDivElement | null
   image: RefObject<HTMLImageElement | null>
@@ -16,11 +17,15 @@ export function useSearchViewport({
   paused: boolean
   still: boolean
   onHint?: () => void
+  onPinchStart?: () => void
 }) {
   const pinch = useRef<{ dist: number; zoom: number } | null>(null)
   const zoomRef = useRef(1)
   const hintRef = useRef(onHint)
   hintRef.current = onHint
+  const pinchStartRef = useRef(onPinchStart)
+  pinchStartRef.current = onPinchStart
+  const resizeRef = useRef<(scale: number) => void>(() => {})
   const [zoom, setZoom] = useState(1)
   const [loupeOn, setLoupeOn] = useState(false)
   const [loupePos, setLoupePos] = useState<LoupePos | null>(null)
@@ -40,7 +45,7 @@ export function useSearchViewport({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (paused || e.ctrlKey || e.metaKey || e.altKey) return
+      if (paused || !ready || e.ctrlKey || e.metaKey || e.altKey) return
       const target = e.target as HTMLElement | null
       const tag = target?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable)
@@ -52,17 +57,17 @@ export function useSearchViewport({
         hintRef.current?.()
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault()
-        setZoom((z) => Math.max(1, Math.min(3, Math.round((z + 0.5) * 4) / 4)))
+        resizeRef.current(zoomRef.current + 0.5)
       } else if (e.key === '-' || e.key === '_') {
         e.preventDefault()
-        setZoom((z) => Math.max(1, Math.min(3, Math.round((z - 0.5) * 4) / 4)))
+        resizeRef.current(zoomRef.current - 0.5)
       } else if (e.key === '0') {
-        setZoom(1)
+        resizeRef.current(1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paused])
+  }, [paused, ready])
 
   function focusAt(x: number, y: number) {
     const v = viewport
@@ -79,7 +84,7 @@ export function useSearchViewport({
     const clamped = Math.max(1, Math.min(3, Math.round(scale * 4) / 4))
     const v = viewport
     const img = image.current
-    if (!v || !img) {
+    if (!v || !img || !img.clientWidth || !img.clientHeight) {
       setZoom(clamped)
       return
     }
@@ -90,6 +95,7 @@ export function useSearchViewport({
       if (image.current) focusAt(x, y)
     })
   }
+  resizeRef.current = resize
 
   useEffect(() => {
     if (!viewport || !ready || paused) return
@@ -121,6 +127,8 @@ export function useSearchViewport({
     }
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
+        pinchStartRef.current?.()
+        setLoupePos(null)
         const [a, b] = [e.touches[0], e.touches[1]]
         pinch.current = {
           dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
@@ -147,11 +155,13 @@ export function useSearchViewport({
     viewport.addEventListener('touchstart', onTouchStart, { passive: true })
     viewport.addEventListener('touchmove', onTouchMove, { passive: false })
     viewport.addEventListener('touchend', onTouchEnd)
+    viewport.addEventListener('touchcancel', onTouchEnd)
     return () => {
       viewport.removeEventListener('wheel', onWheel)
       viewport.removeEventListener('touchstart', onTouchStart)
       viewport.removeEventListener('touchmove', onTouchMove)
       viewport.removeEventListener('touchend', onTouchEnd)
+      viewport.removeEventListener('touchcancel', onTouchEnd)
     }
   }, [viewport, image, ready, paused])
 
