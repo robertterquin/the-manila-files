@@ -758,10 +758,21 @@ export function App() {
             <p className="home-guide" aria-label="How a case works">
               Search scenes, compare clues, and name the culprit across four rainy Manila districts.
             </p>
-            <button className="primary menu-start" onClick={resume}>
-              <Play fill="currentColor" size={19} />
-              {activeProfile ? 'Continue' : 'Start investigation'}
-              <ChevronRight className="ml-auto" size={21} />
+            <button
+              className="primary menu-start"
+              aria-label={activeProfile ? 'Continue' : 'Start investigation'}
+              onClick={resume}
+            >
+              <Play fill="currentColor" size={18} />
+              <span className="menu-start-copy">
+                <strong>{activeProfile ? 'Continue' : 'Start investigation'}</strong>
+                <small aria-hidden="true">
+                  {activeProfile
+                    ? `Det. ${activeProfile.name} · ${seasonMasteryStars(file, case2, case3, case4)} / 180 ★ · ${careerRank(seasonMasteryStars(file, case2, case3, case4)).title}`
+                    : 'Case 01 Quiapo · Play free in browser'}
+                </small>
+              </span>
+              <ChevronRight className="ml-auto" size={20} />
             </button>
             <div className="links">
               <button onClick={() => openPanel('files')}>
