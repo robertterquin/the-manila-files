@@ -2,7 +2,7 @@
 .mini-stars {
   display: inline-flex;
   gap: 2px;
-  color: #5b666d;
+  color: #74848e;
 }
 .mini-stars .lit {
   fill: var(--gold);
@@ -205,12 +205,10 @@ dialog.wide-dialog {
   flex-direction: column;
   padding: 13px;
   background: #0c141a;
-  border: 1px dashed var(--line);
+  border: 1px dashed #39464f;
   border-radius: 5px;
-  opacity: 0.78;
 }
 .commend-card.unlocked {
-  opacity: 1;
   border-style: solid;
   border-color: var(--gold);
   background: #ffcb3810;

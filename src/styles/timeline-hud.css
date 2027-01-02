@@ -64,10 +64,14 @@
   line-height: 1.25;
 }
 .timeline-node.locked {
-  opacity: 0.6;
+  background: #0d151b;
+  border-style: dashed;
 }
 .timeline-node.locked time {
-  color: #8b99a1;
+  color: #9eb0ba;
+}
+.timeline-node.locked strong {
+  color: #c5d1d8;
 }
 .timeline-node.active {
   border-color: var(--gold);
@@ -78,7 +82,7 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  color: #8b99a1;
+  color: #9eb0ba;
 }
 .timeline-detail {
   margin-top: 12px;
@@ -170,15 +174,15 @@
   z-index: 2;
   padding: 3px 7px;
   border-radius: 3px;
-  background: #060b10cc;
-  border: 1px solid #ffffff1c;
+  background: #060b10e6;
+  border: 1px solid #ffffff24;
   font: 700 10px var(--mono);
   letter-spacing: 0.08em;
-  color: #e6eef2;
+  color: #eef4f7;
   pointer-events: none;
 }
 .camera-hud b {
-  color: #f35b5b;
+  color: #ff7b7b;
   margin-right: 4px;
 }
 .frame-tag {

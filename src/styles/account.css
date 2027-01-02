@@ -21,6 +21,10 @@
   cursor: pointer;
   position: relative;
 }
+.import-label:focus-within {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
 .import-label input[type='file'] {
   position: absolute;
   inset: 0;

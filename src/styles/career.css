@@ -172,7 +172,11 @@
   border-radius: 5px;
 }
 .archive-row.is-locked {
-  opacity: 0.72;
+  background: #091016;
+  border-style: dashed;
+}
+.archive-row.is-locked img {
+  filter: grayscale(0.45) brightness(0.75);
 }
 .archive-row img {
   width: 76px;
@@ -202,9 +206,9 @@
   gap: 3px;
   padding: 2px 7px;
   border-radius: 99px;
-  border: 1px dashed #3a464e;
+  border: 1px dashed #4a5963;
   background: #091015;
-  color: #87969e;
+  color: #9baab3;
   font: 700 10px var(--mono);
 }
 .ribbon-chip.earned {
@@ -232,8 +236,10 @@
   color: #0b1014;
 }
 .archive-launch:disabled {
-  border-color: var(--line);
-  color: #7d8b93;
+  opacity: 1;
+  background: #0d151b;
+  border-color: #344149;
+  color: #9aa8b0;
   cursor: not-allowed;
 }
 

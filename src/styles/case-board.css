@@ -5,9 +5,18 @@
 .large-text .sheet p,
 .large-text .body p,
 .large-text blockquote,
-.large-text .choice {
+.large-text .choice,
+.large-text .guided-options label,
+.large-text .notes-pad,
+.large-text .suspect-facts,
+.large-text .lab-box ul {
   font-size: 1.08rem;
   line-height: 1.65;
+}
+.large-text .case-paper,
+.large-text .receipt-slip,
+.large-text .audit-stamp-btn {
+  font-size: 14px;
 }
 .large-text .objects button {
   font-size: clamp(16px, 1.7vw, 23px);

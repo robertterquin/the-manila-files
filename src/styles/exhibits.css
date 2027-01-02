@@ -37,7 +37,7 @@
 }
 .location-card.is-locked,
 .bonus-card.is-locked {
-  opacity: 0.78;
+  border-color: #2f3b43;
 }
 .card-media {
   position: relative;
@@ -90,9 +90,9 @@
   border: 1px solid #3bb27388;
 }
 .card-badge.is-locked {
-  background: #0b1116d6;
-  color: #9ba8af;
-  border: 1px solid #ffffff26;
+  background: #0b1116e6;
+  color: #b2c0c8;
+  border: 1px solid #ffffff30;
 }
 .location-info {
   padding: 0.85rem;
@@ -1025,6 +1025,9 @@
   background: #ffcb382b;
   color: #fff8df;
   box-shadow: 0 0 0 2px #ffcb3833;
+}
+.paper-intel-bar .exhibit-field.selected::before {
+  background: transparent;
 }
 .paper-intel-bar .exhibit-field.linked.is-alert-match {
   border: 1.5px solid #f59e0b;

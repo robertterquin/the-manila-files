@@ -652,7 +652,12 @@ export function App() {
           ref={homeRef}
           className="home"
           onPointerMove={(e) => {
-            if (prefs.still || !homeRef.current) return
+            if (
+              prefs.still ||
+              !homeRef.current ||
+              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+            )
+              return
             const rect = homeRef.current.getBoundingClientRect()
             if (!rect.width || !rect.height) return
             const nx = (e.clientX - rect.left) / rect.width - 0.5

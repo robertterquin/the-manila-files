@@ -92,12 +92,12 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
-  opacity: 0.56;
-  transition: opacity 0.2s ease;
 }
-.story-step.is-done,
-.story-step.is-active {
-  opacity: 1;
+.story-step:not(.is-done):not(.is-active) .story-copy strong {
+  color: #bccad2;
+}
+.story-step:not(.is-done):not(.is-active) .story-copy small {
+  color: #9eb0ba;
 }
 .story-dot {
   flex-shrink: 0;
@@ -201,7 +201,6 @@
 .location-card.is-locked,
 .bonus-card.is-locked {
   align-self: start;
-  opacity: 0.68;
   background: #0c1319;
   border-style: dashed;
 }
@@ -214,7 +213,7 @@
 .bonus-card.is-locked h3 {
   font-size: 14px;
   margin: 4px 0 8px;
-  color: #b7c3ca;
+  color: #c5d1d8;
 }
 .location-card.is-locked .choice:last-child,
 .bonus-card.is-locked .choice:last-child {

@@ -160,6 +160,11 @@
 .still .combo-float {
   display: none;
 }
+@media (prefers-reduced-motion: reduce) {
+  .combo-float {
+    display: none;
+  }
+}
 
 .daily-bar {
   gap: 12px;

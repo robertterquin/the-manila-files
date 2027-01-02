@@ -40,11 +40,15 @@ button {
   touch-action: manipulation;
 }
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.58;
   cursor: default;
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 4px;
 }
@@ -312,10 +316,10 @@ h3 {
   width: 20px;
   height: 20px;
 }
-.icon:hover,
+.icon:not(:disabled):hover,
 .zoom button:hover:enabled,
-.choice:hover,
-.folder:hover {
+.choice:not(:disabled):hover,
+.folder:not(:disabled):hover {
   background: #242a2df0;
   color: var(--gold);
   border-color: var(--gold);
@@ -573,7 +577,7 @@ h3 svg {
 .switch i {
   position: relative;
   flex-shrink: 0;
-  background: #555d62;
+  background: #65727a;
   border-radius: 24px;
   width: 40px;
   height: 23px;
@@ -1413,12 +1417,16 @@ blockquote em {
     height: 17px;
   }
 }
-.still * {
+.still *,
+.still *::before,
+.still *::after {
   transition: none !important;
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }
