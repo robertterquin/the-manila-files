@@ -3093,3 +3093,50 @@ dialog:has(.notes-sheet) .sheet h2 {
 .still .daily-menu-btn:hover {
   transform: none;
 }
+
+/* Phase 30 (1/9): Fix contrast on Profile career-total chip and paper-surface button icons. */
+.sheet .route-chip,
+.desk .route-chip {
+  background: #e2d3b1;
+  border: 1px solid #b9a57f;
+  border-radius: 3px;
+  color: #1f1a15;
+}
+.sheet .route-chip .label,
+.desk .route-chip .label {
+  color: #7d520c;
+}
+.desk .choice svg,
+.sheet .choice svg {
+  color: #8a5d0d;
+}
+.desk .choice:not(:disabled):hover svg,
+.sheet .choice:not(:disabled):hover svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .location-info .choice:not(:disabled):hover svg,
+.desk .bonus-card .choice:not(:disabled):hover svg {
+  color: var(--brass-light);
+}
+.desk .choice:disabled svg,
+.sheet .choice:disabled svg {
+  color: #6b5c45;
+}
+.desk .choice .lucide-check,
+.sheet .choice .lucide-check {
+  color: var(--stamp-green);
+}
+.desk .location-info .choice:not(:disabled):hover .lucide-check,
+.desk .bonus-card .choice:not(:disabled):hover .lucide-check {
+  color: #8bf0bc;
+}
+.desk .choice[aria-pressed='true'] svg {
+  color: var(--stamp-green);
+}
+.desk .mini-stars .lit {
+  fill: #c48814;
+  color: #8a5d0d;
+}
+.desk .mini-stars {
+  color: #bda984;
+}
