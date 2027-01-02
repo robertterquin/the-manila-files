@@ -3140,3 +3140,58 @@ dialog:has(.notes-sheet) .sheet h2 {
 .desk .mini-stars {
   color: #bda984;
 }
+
+/* Phase 30 (2/9): Deeper aged Manila folder stock, inline pressed-hemp fiber grain & tungsten desk lamp breathing. */
+.desk,
+dialog,
+dialog:has(.district-map-wrap) {
+  background:
+    radial-gradient(110% 90% at 50% 32%, #fffaf066 0%, #c4af843d 100%),
+    linear-gradient(178deg, #e9dcc0 0%, #dfd0ad 58%, #d4c196 100%);
+  border-color: #96815c;
+  box-shadow:
+    6px 6px 0 -1px #ad9971,
+    0 22px 54px #00000088,
+    inset 0 1px 0 #fffcf4b8,
+    inset 0 0 34px #7860382e;
+}
+.desk,
+dialog .sheet {
+  position: relative;
+}
+.desk::after,
+dialog .sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.058;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.desk > *,
+dialog .sheet > * {
+  position: relative;
+  z-index: 1;
+}
+.case-view::before {
+  animation: desk-lamp-breathe 6.2s ease-in-out infinite alternate;
+}
+@keyframes desk-lamp-breathe {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.still .case-view::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-view::before {
+    animation: none;
+  }
+}
