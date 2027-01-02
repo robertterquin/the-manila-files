@@ -601,3 +601,17 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   background: #d5c7a6;
   border-color: #a99674;
 }
+
+/* Fit tweaks: stamps stay rectangular and phone pins stay clear of each other. */
+.daily-menu-btn small.rubber-stamp {
+  border-radius: 2px;
+  padding: 2px 9px;
+}
+@media (max-width: 480px) {
+  .map-pin {
+    padding: 3px 7px;
+  }
+  .map-pin .map-pin-dot {
+    display: none;
+  }
+}
