@@ -8,23 +8,39 @@ function data(name, mime) {
   return 'data:' + mime + ';base64,' + readFileSync(join(dist, name)).toString('base64')
 }
 
+const artCache = new Map()
+function artData(name) {
+  if (!artCache.has(name)) {
+    artCache.set(name, data('art/' + name + '.webp', 'image/webp'))
+  }
+  return artCache.get(name)
+}
+
 const page = read('index.html')
 const jsPath = page.match(/<script[^>]+src="\.\/([^"]+)"/)?.[1]
 const cssPath = page.match(/rel="stylesheet"[^>]*href="\.\/([^"]+)"/)?.[1]
 if (!jsPath || !cssPath) throw new Error('Expected one script and one stylesheet from Vite')
 
-const script = read(jsPath)
-  .replaceAll(/\.\/art\/([a-z]+)\.webp/g, (_, name) => data('art/' + name + '.webp', 'image/webp'))
+// Deduplicate repeated ./art/<name>.webp string literals into one shared lookup map
+// instead of duplicating ~192 copies of 68 base64 WebP payloads (~53 MB -> ~18 MB).
+const artTable = {}
+const rawScript = read(jsPath)
+  .replaceAll(/(['"`])\.\/art\/([a-z0-9_-]+)\.webp\1/g, (_, _quote, name) => {
+    if (!(name in artTable)) artTable[name] = artData(name)
+    return '__MF_ART__[' + JSON.stringify(name) + ']'
+  })
+  .replaceAll(/\.\/art\/([a-z0-9_-]+)\.webp/g, (_, name) => artData(name))
   .replaceAll(/<\/script/gi, '<\\/script')
+const script = 'const __MF_ART__=' + JSON.stringify(artTable) + ';\n' + rawScript
 const css = read(cssPath)
   .replaceAll(
     /url\(['"]?\.\/(.*?\.woff2)['"]?\)/g,
     (_, font) => 'url(' + data('assets/' + font, 'font/woff2') + ')',
   )
-  .replaceAll('../art/quiapo.webp', data('art/quiapo.webp', 'image/webp'))
+  .replaceAll(/\.\.\/art\/([a-z0-9_-]+)\.webp/g, (_, name) => artData(name))
 const html = page
   .replace(/<script[^>]*><\/script>/, '')
-  .replace(/<link rel="preload"[^>]+>/, '')
+  .replaceAll(/<link rel="preload"[^>]+>/g, '')
   .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + css + '</style>')
   .replace('./mark.svg', data('mark.svg', 'image/svg+xml'))
   .replace('</body>', () => '<script type="module">' + script + '</script></body>')
@@ -100,9 +116,10 @@ if (
     'berthcam',
     'piergatediff',
     'tondoend',
-  ].every((name) => html.includes(data('art/' + name + '.webp', 'image/webp')))
+  ].every((name) => html.includes(artData(name)))
 ) {
   throw new Error('Incomplete offline bundle')
 }
 writeFileSync(join(dist, 'The-Manila-Files.html'), html)
-console.log('Standalone pilot written to dist/The-Manila-Files.html')
+const mb = (Buffer.byteLength(html, 'utf8') / (1024 * 1024)).toFixed(2)
+console.log(`Standalone pilot written to dist/The-Manila-Files.html (${mb} MB, ${Object.keys(artTable).length} unique art assets)`)
