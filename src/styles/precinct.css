@@ -415,3 +415,43 @@
   stroke-opacity: 1;
   filter: none;
 }
+
+/* District files sheet: the whole dialog becomes a stacked Manila folio. */
+dialog:has(.district-map-wrap) {
+  background: linear-gradient(178deg, #f2e9d5 0%, #e7dbc0 58%, #decea9 100%);
+  color: var(--paper-ink);
+  border: 1px solid #a89572;
+  border-radius: 4px;
+  box-shadow:
+    6px 6px 0 -1px #baa67e,
+    0 28px 80px #000000b3;
+}
+dialog:has(.district-map-wrap) .sheet h2 {
+  color: var(--paper-ink);
+}
+dialog:has(.district-map-wrap) .sheet > header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #b7a584;
+}
+dialog:has(.district-map-wrap) .sheet .icon {
+  color: #2b2418;
+  background: #e2d4b4;
+  border-color: #a89572;
+}
+dialog:has(.district-map-wrap) .sheet .icon:hover {
+  color: var(--stamp-red);
+  background: #ecdfc3;
+  border-color: var(--stamp-red);
+}
+dialog:has(.district-map-wrap) .sheet .quiet {
+  color: #4b3e2d;
+}
+.district-map-wrap .story-order-note {
+  color: #3f3424;
+  background: #e3d7bb;
+  border: 1px solid #c3b290;
+  border-radius: 3px;
+}
+.district-map-wrap .story-order-note strong {
+  color: var(--stamp-red);
+}
