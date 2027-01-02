@@ -627,10 +627,10 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   filter: blur(12px) sepia(0.28) saturate(0.84) brightness(0.76);
 }
 .case-view .bar {
-  background: #120e0bf2;
+  background: #120e0bf7;
   border-bottom: 1px solid #32281e;
   box-shadow: 0 4px 16px #00000059;
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
 }
 .case-view .bar .quiet {
   color: #dfd2b8;
@@ -1418,6 +1418,7 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   background: #14100d;
   border-bottom: 1px solid #342a20;
   box-shadow: 0 4px 16px #00000066;
+  backdrop-filter: none;
 }
 .playground .bar h2 {
   color: #f5eddb;
@@ -1464,9 +1465,10 @@ dialog:has(.district-map-wrap) .sheet .quiet {
 .clue-toast,
 .notice,
 .flash {
-  background: #16110df2;
+  background: #16110df7;
   border-color: #8c6d36;
   color: #f4ecda;
+  backdrop-filter: none;
 }
 .detail span,
 .clue-toast small {
@@ -1478,10 +1480,11 @@ dialog:has(.district-map-wrap) .sheet .quiet {
 
 /* Phase 27 (2/6): Cast-brass optical loupe, zoom controls & pan slider. */
 .zoom button {
-  background: #18130ef2;
+  background: #18130ef5;
   border: 1px solid #6a573f;
   border-radius: 5px;
   color: #efe3cc;
+  backdrop-filter: none;
   box-shadow:
     0 4px 12px #00000066,
     inset 0 1px 0 #ffe9b91c;
@@ -1540,6 +1543,7 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     linear-gradient(180deg, #f9f3e5 0%, #efe4cc 100%);
   border-top: 2px solid #9a8665;
   box-shadow: 0 -6px 20px #00000059;
+  backdrop-filter: none;
 }
 .tray.just-found {
   box-shadow:
@@ -1742,7 +1746,8 @@ dialog {
     inset 0 1px 0 #fffdf6cc;
 }
 dialog::backdrop {
-  background: #0d0a07cc;
+  background: #0d0a07d9;
+  backdrop-filter: none;
 }
 .sheet > header {
   padding-bottom: 12px;

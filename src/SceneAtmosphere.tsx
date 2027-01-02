@@ -550,7 +550,11 @@ function BehindCageFan({
     let raf = 0
 
     const renderFrame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000))
+      if (now - last < 33) {
+        raf = window.requestAnimationFrame(renderFrame)
+        return
+      }
+      const dt = Math.min(0.08, Math.max(0.004, (now - last) / 1000))
       last = now
       if (!document.hidden) {
         angle = (angle + spec.speed * dt) % (Math.PI * 2)
