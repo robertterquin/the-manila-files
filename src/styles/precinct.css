@@ -1852,3 +1852,91 @@ dialog::backdrop {
 .shortcut-tip svg {
   color: #8a5d0d;
 }
+
+/* Phase 28 (1/7): AuditWorkbench Step 1 / Step 2 Manila folder tabs, peek bar & finding card. */
+.audit-stepper {
+  gap: 6px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid #a89572;
+  border-radius: 0;
+  background: transparent;
+}
+.audit-step-btn {
+  border-radius: 7px 10px 0 0;
+  border: 1px solid #9d8b6b;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #d7c7a6 0%, #c6b48f 100%);
+  color: #4f4331;
+}
+.audit-step-btn:hover {
+  color: #1f1912;
+  background: linear-gradient(180deg, #e5d7ba 0%, #d4c4a2 100%);
+}
+.audit-step-btn.is-active {
+  color: #1a1611;
+  background: linear-gradient(180deg, #fbf6ea 0%, #f3ebd7 100%);
+  border-color: #9d8b6b;
+  transform: translateY(1px);
+  box-shadow: 0 -3px 8px #00000018;
+}
+.audit-step-num {
+  background: #00000014;
+  color: #3a3022;
+}
+.audit-step-btn.is-active .audit-step-num {
+  background: #1c1814;
+  color: #f6eedc;
+}
+.audit-step-btn.is-done .audit-step-num {
+  background: var(--stamp-green);
+  color: #f3fbf6;
+}
+.audit-skip-btn {
+  border-radius: 4px;
+  border: 1px solid #0e0b08;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  color: #f6eedc;
+  box-shadow: 0 3px 10px #120c062e;
+}
+.audit-skip-btn:hover {
+  color: var(--brass-light);
+  border-color: #0e0b08;
+  filter: brightness(1.08);
+}
+.audit-peek-bar {
+  border-radius: 3px;
+  border: 1px solid #bfa982;
+  background: #e7dbc2;
+  color: #2b2319;
+}
+.audit-peek-bar strong {
+  color: var(--district-stamp, #8a5d0d);
+}
+.audit-peek-bar.is-verified {
+  border-color: #2a7552;
+  background: #e3f0e7;
+  color: #13462f;
+}
+.audit-peek-bar.is-verified strong {
+  color: #145236;
+}
+.audit-peek-btn {
+  border-radius: 3px;
+  border: 1px solid #0e0b08;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  color: #f6eedc;
+}
+.audit-peek-btn:hover {
+  background: linear-gradient(180deg, #352e26 0%, #221c16 100%);
+  color: var(--brass-light);
+}
+.audit-finding-card {
+  border-radius: 3px;
+  border: 1px solid #c5b492;
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  box-shadow: 0 4px 12px #20160a14;
+}
+.audit-finding-card h3 {
+  color: #1a1611;
+}
