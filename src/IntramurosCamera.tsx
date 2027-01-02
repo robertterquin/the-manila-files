@@ -130,7 +130,7 @@ export function IntramurosCamera({
   const moments = mode === 'courtyard' ? courtyardMoments : vaultSyncMoments
   const [index, setIndex] = useState(0)
   const [marked, setMarked] = useState<number[]>([])
-  const current = moments[index]
+  const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'courtyard' ? ['courtyard'] : ['courtyard', 'vault']
   const isMarked = marked.includes(current.minute)
 

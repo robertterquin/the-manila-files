@@ -539,7 +539,15 @@ export function BinondoCase({
           )}
           {f.action === 'delivery' && (
             <>
-              <BinondoCamera mode="delivery" offset={offset} onOffset={setOffset} />
+              <BinondoCamera
+                key="delivery"
+                mode="delivery"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               <JunInterview
                 file={f}
                 write={write}
@@ -550,7 +558,15 @@ export function BinondoCase({
           )}
           {f.action === 'alleySync' && (
             <>
-              <BinondoCamera mode="alleySync" offset={offset} onOffset={setOffset} />
+              <BinondoCamera
+                key="alleySync"
+                mode="alleySync"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               {binondoAligned(offset) && (
                 <div className="lab-unlock-note">
                   <FlaskConical size={18} />

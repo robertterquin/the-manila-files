@@ -573,7 +573,15 @@ export function IntramurosCase({
           )}
           {f.action === 'courtyardCam' && (
             <>
-              <IntramurosCamera mode="courtyard" offset={offset} onOffset={setOffset} />
+              <IntramurosCamera
+                key="courtyard"
+                mode="courtyard"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               <TomasInterview
                 file={f}
                 write={write}
@@ -584,7 +592,15 @@ export function IntramurosCase({
           )}
           {f.action === 'vaultSync' && (
             <>
-              <IntramurosCamera mode="vaultSync" offset={offset} onOffset={setOffset} />
+              <IntramurosCamera
+                key="vaultSync"
+                mode="vaultSync"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               {intramurosAligned(offset) && (
                 <div className="lab-unlock-note">
                   <FlaskConical size={18} />

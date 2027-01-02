@@ -581,7 +581,15 @@ export function TondoCase({
           )}
           {f.action === 'apronCam' && (
             <>
-              <TondoCamera mode="apron" offset={offset} onOffset={setOffset} />
+              <TondoCamera
+                key="apron"
+                mode="apron"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               <BongInterview
                 file={f}
                 write={write}
@@ -592,7 +600,15 @@ export function TondoCase({
           )}
           {f.action === 'berthSync' && (
             <>
-              <TondoCamera mode="berthSync" offset={offset} onOffset={setOffset} />
+              <TondoCamera
+                key="berthSync"
+                mode="berthSync"
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               {tondoAligned(offset) && (
                 <div className="lab-unlock-note">
                   <FlaskConical size={18} />

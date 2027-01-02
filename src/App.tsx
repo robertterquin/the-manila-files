@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Award,
@@ -237,6 +237,7 @@ export function App() {
   const [error, setError] = useState('')
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(loadCloudSession)
   const homeRef = useRef<HTMLElement>(null)
+  const shortcutsFromPause = useRef(false)
   const inCase =
     !home &&
     (activeCase === 'tondo'
@@ -360,6 +361,7 @@ export function App() {
       if (next.stage === 'search') {
         write(next)
         setActiveCase('quiapo')
+        setProfileInitialTab('quiapo')
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -372,6 +374,7 @@ export function App() {
       if (next.stage === 'search') {
         writeCase2(next)
         setActiveCase('binondo')
+        setProfileInitialTab('quiapo')
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -384,6 +387,7 @@ export function App() {
       if (next.stage === 'search') {
         writeCase3(next)
         setActiveCase('intramuros')
+        setProfileInitialTab('quiapo')
         pushGuard('case')
         setHome(false)
         setPanel(null)
@@ -396,11 +400,17 @@ export function App() {
       if (next.stage === 'search') {
         writeCase4(next)
         setActiveCase('tondo')
+        setProfileInitialTab('quiapo')
         pushGuard('case')
         setHome(false)
         setPanel(null)
       }
     }
+  }
+  const closeShortcuts = () => {
+    const returnPause = shortcutsFromPause.current && (inCase || dailyOpen)
+    shortcutsFromPause.current = false
+    setPanel(returnPause ? 'pause' : null)
   }
   const dismiss = () =>
     setPanel(
@@ -428,8 +438,11 @@ export function App() {
           return
         e.preventDefault()
         if (panel === 'shortcuts') {
-          setPanel(null)
+          const returnPause = shortcutsFromPause.current && (inCase || dailyOpen)
+          shortcutsFromPause.current = false
+          setPanel(returnPause ? 'pause' : null)
         } else if (!panel || panel === 'pause') {
+          shortcutsFromPause.current = panel === 'pause'
           pushGuard('panel:shortcuts')
           setPanel('shortcuts')
         }
@@ -437,7 +450,14 @@ export function App() {
     }
     const back = () => {
       if (panel) {
-        setPanel(inCase && (panel === 'help' || panel === 'settings') ? 'pause' : null)
+        if (panel === 'medals') setProfileInitialTab('quiapo')
+        if (panel === 'shortcuts') {
+          const returnPause = shortcutsFromPause.current && (inCase || dailyOpen)
+          shortcutsFromPause.current = false
+          setPanel(returnPause ? 'pause' : null)
+          return
+        }
+        setPanel((inCase || dailyOpen) && (panel === 'help' || panel === 'settings') ? 'pause' : null)
         return
       }
       if (dailyOpen) {
@@ -451,7 +471,7 @@ export function App() {
           setPanel(tondoScoreFor(case4, 'piergate') > 0 ? 'abandon' : 'pause')
           return
         }
-        if (['action', 'bonus', 'accuse', 'ending'].includes(case4.stage)) {
+        if (['results', 'action', 'bonus', 'accuse', 'ending'].includes(case4.stage)) {
           writeCase4({ ...case4, stage: 'hub' })
           return
         }
@@ -464,7 +484,7 @@ export function App() {
           setPanel(intramurosScoreFor(case3, 'records') > 0 ? 'abandon' : 'pause')
           return
         }
-        if (['action', 'bonus', 'accuse', 'ending'].includes(case3.stage)) {
+        if (['results', 'action', 'bonus', 'accuse', 'ending'].includes(case3.stage)) {
           writeCase3({ ...case3, stage: 'hub' })
           return
         }
@@ -477,7 +497,7 @@ export function App() {
           setPanel(binondoScoreFor(case2, 'storefront') > 0 ? 'abandon' : 'pause')
           return
         }
-        if (['action', 'bonus', 'accuse', 'ending'].includes(case2.stage)) {
+        if (['results', 'action', 'bonus', 'accuse', 'ending'].includes(case2.stage)) {
           writeCase2({ ...case2, stage: 'hub' })
           return
         }
@@ -491,7 +511,9 @@ export function App() {
         return
       }
       if (
-        ['action', 'bonus', 'accuse', 'log', 'interview', 'report', 'ending'].includes(file.stage)
+        ['results', 'action', 'bonus', 'accuse', 'log', 'interview', 'report', 'ending'].includes(
+          file.stage,
+        )
       ) {
         write({ ...file, stage: 'hub' })
         return
@@ -521,8 +543,13 @@ export function App() {
       setError('Full screen is unavailable in this browser.')
     }
   }
-  const todayDispatch = dailyDispatch()
-  const dailyHistory = loadDailyHistory()
+  const todayDispatch = useMemo(() => dailyDispatch(), [])
+  const dailyHistory = useMemo(
+    () => loadDailyHistory(),
+    // Re-read daily history only when returning from Daily Dispatch or opening Home.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dailyOpen, home],
+  )
   const todayDailyRecord = dailyHistory.records[todayDispatch.dateKey]
   const activeAmbience = panel
     ? 'silent'
@@ -724,6 +751,7 @@ export function App() {
         <>
           {searching ? (
             <TondoSearch
+              key={case4.scene}
               file={case4}
               write={writeCase4}
               prefs={prefs}
@@ -732,7 +760,7 @@ export function App() {
             />
           ) : (
             <section
-              key={'c4-' + case4.stage}
+              key={`c4-${case4.stage}-${case4.action ?? ''}-${case4.bonusStage ?? ''}`}
               className="case-view case-tondo"
               data-district="tondo"
             >
@@ -793,6 +821,7 @@ export function App() {
         <>
           {searching ? (
             <IntramurosSearch
+              key={case3.scene}
               file={case3}
               write={writeCase3}
               prefs={prefs}
@@ -801,7 +830,7 @@ export function App() {
             />
           ) : (
             <section
-              key={'c3-' + case3.stage}
+              key={`c3-${case3.stage}-${case3.action ?? ''}-${case3.bonusStage ?? ''}`}
               className="case-view case-intramuros"
               data-district="intramuros"
             >
@@ -859,6 +888,7 @@ export function App() {
         <>
           {searching ? (
             <BinondoSearch
+              key={case2.scene}
               file={case2}
               write={writeCase2}
               prefs={prefs}
@@ -867,7 +897,7 @@ export function App() {
             />
           ) : (
             <section
-              key={'c2-' + case2.stage}
+              key={`c2-${case2.stage}-${case2.action ?? ''}-${case2.bonusStage ?? ''}`}
               className="case-view case-binondo"
               data-district="binondo"
             >
@@ -925,6 +955,7 @@ export function App() {
         <>
           {searching ? (
             <SearchScene
+              key={file.scene ?? 'terminal'}
               file={file}
               write={write}
               prefs={prefs}
@@ -932,7 +963,11 @@ export function App() {
               pause={() => openPanel('pause')}
             />
           ) : (
-            <section key={file.stage} className="case-view case-quiapo" data-district="quiapo">
+            <section
+              key={`c1-${file.stage}-${file.action ?? ''}-${file.bonusStage ?? ''}`}
+              className="case-view case-quiapo"
+              data-district="quiapo"
+            >
               <img
                 className="case-backdrop"
                 src={file.stage === 'ending' ? './art/ending.webp' : './art/quiapo.webp'}
@@ -956,7 +991,10 @@ export function App() {
                     className="icon"
                     aria-label="Profile and medals"
                     title="Profile and medals"
-                    onClick={() => openPanel('medals')}
+                    onClick={() => {
+                      setProfileInitialTab('quiapo')
+                      openPanel('medals')
+                    }}
                   >
                     <Award />
                   </button>
@@ -1049,9 +1087,10 @@ export function App() {
         </Sheet>
       )}
       {panel === 'reset' && (
-        <Sheet title="Restart this case?" close={() => setPanel('files')}>
+        <Sheet title="Reset all progress?" close={() => setPanel('files')}>
           <p>
-            This will erase the detective profile, scores and case progress saved in this browser.
+            This will erase your detective profile, all four Season 01 cases, suspect tags, field
+            notes, and challenge ribbons saved in this browser.
           </p>
           <button
             className="primary"
@@ -1060,6 +1099,15 @@ export function App() {
               writeCase2(null)
               writeCase3(null)
               writeCase4(null)
+              saveChallenges({})
+              try {
+                window.localStorage.removeItem('manila-suspect-tags')
+                for (const id of ['quiapo', 'binondo', 'intramuros', 'tondo']) {
+                  window.localStorage.removeItem('manila-field-notes-' + id)
+                }
+              } catch {
+                /* Ignore storage restrictions. */
+              }
               setActiveCase('quiapo')
               setHome(true)
               setPanel(null)
@@ -1101,9 +1149,9 @@ export function App() {
         </Sheet>
       )}
       {panel === 'shortcuts' && (
-        <Sheet title="Keyboard shortcuts" wide close={() => setPanel(null)}>
+        <Sheet title="Keyboard shortcuts" wide close={closeShortcuts}>
           <ShortcutSheet />
-          <button className="primary mt-4" onClick={() => setPanel(null)}>
+          <button className="primary mt-4" onClick={closeShortcuts}>
             <Check />
             Got it
           </button>
@@ -1250,7 +1298,13 @@ export function App() {
             <Settings />
             Settings
           </button>
-          <button className="quiet" onClick={() => setPanel('shortcuts')}>
+          <button
+            className="quiet"
+            onClick={() => {
+              shortcutsFromPause.current = true
+              setPanel('shortcuts')
+            }}
+          >
             <Keyboard />
             Keyboard shortcuts (?)
           </button>

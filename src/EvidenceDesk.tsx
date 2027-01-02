@@ -232,13 +232,31 @@ export function InvestigationDesk({
           )}
           {f.action === 'street' && (
             <>
-              <CameraReview mode="street" paused={paused} offset={offset} onOffset={setOffset} />
+              <CameraReview
+                key="street"
+                mode="street"
+                paused={paused}
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               <MigsInterview file={f} write={write} translation={translation} still={still} />
             </>
           )}
           {f.action === 'sync' && (
             <>
-              <CameraReview mode="sync" paused={paused} offset={offset} onOffset={setOffset} />
+              <CameraReview
+                key="sync"
+                mode="sync"
+                paused={paused}
+                offset={offset}
+                onOffset={(next) => {
+                  setOffset(next)
+                  setWrong(false)
+                }}
+              />
               {aligned(offset) && (
                 <div className="lab-unlock-note">
                   <FlaskConical size={18} />

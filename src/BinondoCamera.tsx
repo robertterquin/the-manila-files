@@ -130,7 +130,7 @@ export function BinondoCamera({
   const moments = mode === 'delivery' ? deliveryMoments : syncMoments
   const [index, setIndex] = useState(0)
   const [marked, setMarked] = useState<number[]>([])
-  const current = moments[index]
+  const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'delivery' ? ['alley'] : ['alley', 'back']
   const isMarked = marked.includes(current.minute)
   const toggleMark = () => {

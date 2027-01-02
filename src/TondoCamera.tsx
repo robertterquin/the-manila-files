@@ -130,7 +130,7 @@ export function TondoCamera({
   const moments = mode === 'apron' ? apronMoments : berthSyncMoments
   const [index, setIndex] = useState(0)
   const [marked, setMarked] = useState<number[]>([])
-  const current = moments[index]
+  const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'apron' ? ['apron'] : ['apron', 'berth']
   const isMarked = marked.includes(current.minute)
 
