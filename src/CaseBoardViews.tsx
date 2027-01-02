@@ -12,7 +12,13 @@ const TAG_STORAGE = 'manila-suspect-tags'
 
 export function loadSuspectTags(): Record<string, SuspectTag> {
   try {
-    return JSON.parse(window.localStorage.getItem(TAG_STORAGE) || '{}')
+    const raw = JSON.parse(window.localStorage.getItem(TAG_STORAGE) || '{}')
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+    const out: Record<string, SuspectTag> = {}
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (v === 'prime' || v === 'watch' || v === 'cleared') out[k] = v
+    }
+    return out
   } catch {
     return {}
   }

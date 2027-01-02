@@ -53,7 +53,7 @@ export function CaseArchive({
   case4,
   onLaunchReplay,
 }: {
-  file: FileState
+  file: FileState | null
   case2?: BinondoState | null
   case3?: IntramurosState | null
   case4?: TondoState | null
@@ -70,7 +70,7 @@ export function CaseArchive({
       scene,
       name: sceneNames[scene],
       photo: photos[scene],
-      cleared: scoreFor(file, scene) > 0,
+      cleared: file ? scoreFor(file, scene) > 0 : false,
     })),
     ...binondoScenes.map((scene) => ({
       caseId: 'binondo' as const,

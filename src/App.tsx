@@ -140,7 +140,23 @@ const booleanSettings: readonly [BooleanSetting, string][] = [
 ]
 function preferences(): SettingsState {
   try {
-    return { ...defaults, ...JSON.parse(window.localStorage.getItem('manila-settings') || '{}') }
+    const raw = JSON.parse(window.localStorage.getItem('manila-settings') || '{}')
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults
+    const r = raw as Record<string, unknown>
+    const clamp = (v: unknown, fb: number) =>
+      typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fb
+    return {
+      sound: typeof r.sound === 'boolean' ? r.sound : defaults.sound,
+      translation: typeof r.translation === 'boolean' ? r.translation : defaults.translation,
+      local: typeof r.local === 'boolean' ? r.local : defaults.local,
+      still: typeof r.still === 'boolean' ? r.still : defaults.still,
+      reducedGore: typeof r.reducedGore === 'boolean' ? r.reducedGore : defaults.reducedGore,
+      largeText: typeof r.largeText === 'boolean' ? r.largeText : defaults.largeText,
+      tapControls: typeof r.tapControls === 'boolean' ? r.tapControls : defaults.tapControls,
+      audioCues: typeof r.audioCues === 'boolean' ? r.audioCues : defaults.audioCues,
+      musicVolume: clamp(r.musicVolume, defaults.musicVolume),
+      sfxVolume: clamp(r.sfxVolume, defaults.sfxVolume),
+    }
   } catch {
     return defaults
   }
@@ -200,8 +216,19 @@ export function App() {
   const { file: case2, write: writeCase2 } = useCase2()
   const { file: case3, write: writeCase3 } = useCase3()
   const { file: case4, write: writeCase4 } = useCase4()
-  const [activeCase, setActiveCase] = useState<CaseId>('quiapo')
-  const [profileInitialTab, setProfileInitialTab] = useState<'quiapo' | 'syndicate'>('quiapo')
+  const [activeCase, setActiveCase] = useState<CaseId>(() =>
+    useCase.getState().file
+      ? 'quiapo'
+      : useCase4.getState().file
+        ? 'tondo'
+        : useCase3.getState().file
+          ? 'intramuros'
+          : useCase2.getState().file
+            ? 'binondo'
+            : 'quiapo',
+  )
+  const activeProfile = file ?? case2 ?? case3 ?? case4
+  const [profileInitialTab, setProfileInitialTab] = useState<CaseId | 'syndicate'>('quiapo')
   const [home, setHome] = useState(true)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
@@ -535,12 +562,15 @@ export function App() {
       >
         <Cloud />
       </button>
-      {file && (
+      {activeProfile && (
         <button
           aria-label="Profile and medals"
           title="Profile and medals"
           className="icon"
-          onClick={() => openPanel('medals')}
+          onClick={() => {
+            setProfileInitialTab(activeCase)
+            openPanel('medals')
+          }}
         >
           <Award />
         </button>
@@ -636,7 +666,7 @@ export function App() {
             </div>
             <button className="primary menu-start" onClick={resume}>
               <Play fill="currentColor" size={19} />
-              {file ? 'Continue' : 'Start investigation'}
+              {activeProfile ? 'Continue' : 'Start investigation'}
               <ChevronRight className="ml-auto" size={21} />
             </button>
             <div className="links">
@@ -676,9 +706,9 @@ export function App() {
             </span>
             <span className="guest">
               <i />
-              {file ? (
+              {activeProfile ? (
                 <>
-                  Det. {file.name} ·{' '}
+                  Det. {activeProfile.name} ·{' '}
                   <span className="rank-pill-foot">
                     {careerRank(seasonMasteryStars(file, case2, case3, case4)).title}
                   </span>
@@ -725,19 +755,17 @@ export function App() {
                   >
                     <NotebookPen />
                   </button>
-                  {file && (
-                    <button
-                      className="icon"
-                      aria-label="Profile and medals"
-                      title="Profile and medals"
-                      onClick={() => {
-                        setProfileInitialTab('quiapo')
-                        openPanel('medals')
-                      }}
-                    >
-                      <Award />
-                    </button>
-                  )}
+                  <button
+                    className="icon"
+                    aria-label="Profile and medals"
+                    title="Profile and medals"
+                    onClick={() => {
+                      setProfileInitialTab('tondo')
+                      openPanel('medals')
+                    }}
+                  >
+                    <Award />
+                  </button>
                   <span className="stars">
                     <Star />
                     {tondoStars(case4)}
@@ -752,14 +780,10 @@ export function App() {
                 write={writeCase4}
                 prefs={prefs}
                 togglePref={toggle}
-                onOpenSyndicate={
-                  file
-                    ? () => {
-                        setProfileInitialTab('syndicate')
-                        openPanel('medals')
-                      }
-                    : undefined
-                }
+                onOpenSyndicate={() => {
+                  setProfileInitialTab('syndicate')
+                  openPanel('medals')
+                }}
                 paused={!!panel}
               />
             </section>
@@ -800,16 +824,17 @@ export function App() {
                   >
                     <NotebookPen />
                   </button>
-                  {file && (
-                    <button
-                      className="icon"
-                      aria-label="Profile and medals"
-                      title="Profile and medals"
-                      onClick={() => openPanel('medals')}
-                    >
-                      <Award />
-                    </button>
-                  )}
+                  <button
+                    className="icon"
+                    aria-label="Profile and medals"
+                    title="Profile and medals"
+                    onClick={() => {
+                      setProfileInitialTab('intramuros')
+                      openPanel('medals')
+                    }}
+                  >
+                    <Award />
+                  </button>
                   <span className="stars">
                     <Star />
                     {intramurosStars(case3)}
@@ -865,16 +890,17 @@ export function App() {
                   >
                     <NotebookPen />
                   </button>
-                  {file && (
-                    <button
-                      className="icon"
-                      aria-label="Profile and medals"
-                      title="Profile and medals"
-                      onClick={() => openPanel('medals')}
-                    >
-                      <Award />
-                    </button>
-                  )}
+                  <button
+                    className="icon"
+                    aria-label="Profile and medals"
+                    title="Profile and medals"
+                    onClick={() => {
+                      setProfileInitialTab('binondo')
+                      openPanel('medals')
+                    }}
+                  >
+                    <Award />
+                  </button>
                   <span className="stars">
                     <Star />
                     {binondoStars(case2)}
@@ -964,7 +990,7 @@ export function App() {
           </button>
         </Sheet>
       )}
-      {panel === 'medals' && file && (
+      {panel === 'medals' && activeProfile && (
         <Sheet
           title="Detective record &amp; medals"
           wide

@@ -395,6 +395,14 @@ export function diagnoseBinondoAccusation(
   }
 }
 
+function validScoreMap(raw: unknown, allowed: readonly string[]): boolean {
+  if (raw === undefined) return true
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  return Object.entries(raw as Record<string, unknown>).every(
+    ([k, v]) => allowed.includes(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0,
+  )
+}
+
 export function decodeBinondo(raw: string | null): BinondoState | null {
   try {
     const f = JSON.parse(raw ?? 'null') as BinondoState
@@ -409,15 +417,44 @@ export function decodeBinondo(raw: string | null): BinondoState | null {
       return null
     if (f.portrait !== undefined && !portraitIds.includes(f.portrait)) return null
     if (!Array.isArray(f.paid) || !Array.isArray(f.solved)) return null
+    if (new Set(f.paid).size !== f.paid.length || new Set(f.solved).size !== f.solved.length)
+      return null
     if (f.paid.some((id) => !binondoActionIds.includes(id))) return null
     if (f.solved.some((id) => !binondoActionIds.includes(id) || !f.paid.includes(id))) return null
+    if (
+      !f.sceneScores ||
+      !validScoreMap(f.sceneScores, binondoScenes) ||
+      !validScoreMap(f.sceneBest, binondoScenes) ||
+      !validScoreMap(f.bonusScores, bonusIds) ||
+      !validScoreMap(f.bonusBest, bonusIds)
+    )
+      return null
+    if (
+      !Array.isArray(f.victorHeard) ||
+      !Array.isArray(f.sallyHeard) ||
+      !Array.isArray(f.junHeard) ||
+      !Array.isArray(f.annexHeard) ||
+      !Array.isArray(f.pinned)
+    )
+      return null
     if (f.stage === 'action' && (!f.action || !f.paid.includes(f.action))) return null
     if (f.bonusStage !== undefined && !bonusIds.includes(f.bonusStage)) return null
-    if (f.stage === 'bonus' && (!f.bonusStage || !bonusIds.includes(f.bonusStage))) return null
+    if (f.stage === 'bonus' && (!f.bonusStage || !binondoBonusAvailable(f, f.bonusStage)))
+      return null
     if ((f.closed || ['accuse', 'ending'].includes(f.stage)) && !binondoCanAccuse(f)) return null
     if (binondoStars(f) < 0) return null
-    if (!f.round || !Array.isArray(f.round.queue) || !Array.isArray(f.round.found)) return null
-    return f
+    if (
+      !f.round ||
+      !Array.isArray(f.round.queue) ||
+      !Array.isArray(f.round.found) ||
+      typeof f.round.elapsed !== 'number' ||
+      !Number.isFinite(f.round.elapsed) ||
+      typeof f.round.points !== 'number' ||
+      !Number.isFinite(f.round.points) ||
+      (f.stage === 'search' && f.round.queue.length === 0)
+    )
+      return null
+    return { ...f, sceneBest: f.sceneBest ?? {} }
   } catch {
     return null
   }

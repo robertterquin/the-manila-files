@@ -9,7 +9,7 @@ import {
   saveCloudSession,
   type CloudSession,
 } from './case/cloud'
-import { earnedStars, useCase } from './case/investigation'
+import { earnedStars, start, useCase } from './case/investigation'
 import { useCase2 } from './case/binondo'
 import { countChallengeRibbons, loadChallenges, saveChallenges } from './case/career'
 import { useCase3 } from './case/intramuros'
@@ -50,9 +50,13 @@ export function AccountPanel({
   } | null>(null)
   const configured = isCloudConfigured()
   const challenges = loadChallenges()
-  const localSnapshot: SaveEnvelope | null = envelope
+  const donor = file ?? case2 ?? case3 ?? case4
+  const baseEnvelope =
+    envelope ??
+    (donor ? createEnvelope(start(donor.name, donor.portrait ?? 'det-1'), 0) : null)
+  const localSnapshot: SaveEnvelope | null = baseEnvelope
     ? {
-        ...envelope,
+        ...baseEnvelope,
         ...(case2 ? { case2 } : {}),
         ...(case3 ? { case3 } : {}),
         ...(case4 ? { case4 } : {}),
@@ -292,8 +296,8 @@ export function AccountPanel({
       <div className="sync-block">
         <div className="label">Local save backup · Multi-case IndexedDB + JSON</div>
         <p>
-          {file && localSnapshot
-            ? `Det. ${file.name} · Revision ${localSnapshot.revision} · ${localSeasonStars} / ${seasonMaxStars} Season 01 stars · ${localRibbons.earned} ribbons saved locally.`
+          {donor && localSnapshot
+            ? `Det. ${donor.name} · Revision ${localSnapshot.revision} · ${localSeasonStars} / ${seasonMaxStars} Season 01 stars · ${localRibbons.earned} ribbons saved locally.`
             : 'No local save yet. Start an investigation or import a previous JSON backup.'}
         </p>
         <div className="backup-actions">

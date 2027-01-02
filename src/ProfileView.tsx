@@ -17,6 +17,7 @@ import {
   binondoEarnedStars,
   binondoSceneNames,
   binondoScoreFor,
+  binondoStars,
   type BinondoScene,
   type BinondoState,
 } from './case/binondo'
@@ -30,6 +31,7 @@ import {
   intramurosEarnedStars,
   intramurosSceneNames,
   intramurosScoreFor,
+  intramurosStars,
   type IntramurosScene,
   type IntramurosState,
 } from './case/intramuros'
@@ -43,6 +45,7 @@ import {
   tondoEarnedStars,
   tondoSceneNames,
   tondoScoreFor,
+  tondoStars,
   type TondoScene,
   type TondoState,
 } from './case/tondo'
@@ -128,7 +131,7 @@ export function ProfileView({
   onLaunchReplay,
   onUpdateProfile,
 }: {
-  file: FileState
+  file: FileState | null
   case2?: BinondoState | null
   case3?: IntramurosState | null
   case4?: TondoState | null
@@ -138,24 +141,66 @@ export function ProfileView({
   onLaunchReplay?: (caseId: CaseId, scene: string) => void
   onUpdateProfile?: (name: string, portrait: PortraitId) => void
 }) {
+  const donor = file ?? case2 ?? case3 ?? case4
+  const detectiveName = donor?.name ?? 'Cruz'
+  const detectivePortrait: PortraitId = donor?.portrait ?? 'det-1'
   const [tab, setTab] = useState<ProfileTab>(initialTab)
   const [editing, setEditing] = useState(false)
   const [savedNotice, setSavedNotice] = useState(false)
-  const [editName, setEditName] = useState(file.name)
-  const [editPortrait, setEditPortrait] = useState<PortraitId>(file.portrait ?? 'det-1')
+  const [editName, setEditName] = useState(detectiveName)
+  const [editPortrait, setEditPortrait] = useState<PortraitId>(detectivePortrait)
   useEffect(() => {
     if (!savedNotice) return
     const t = window.setTimeout(() => setSavedNotice(false), 2400)
     return () => window.clearTimeout(t)
   }, [savedNotice])
-  const badge = detectivePortraits[file.portrait ?? 'det-1']
-  const totalMastery = earnedStars(file)
+  const badge = detectivePortraits[detectivePortrait]
+  const totalMastery = file ? earnedStars(file) : 0
   const case2Mastery = case2 ? binondoEarnedStars(case2) : 0
   const case3Mastery = case3 ? intramurosEarnedStars(case3) : 0
   const case4Mastery = case4 ? tondoEarnedStars(case4) : 0
-  const unspent = stars(file)
+  const unspent = file ? stars(file) : 0
   const careerStars = seasonMasteryStars(file, case2, case3, case4)
   const rank = careerRankProgress(careerStars)
+  const headerStats =
+    tab === 'binondo'
+      ? {
+          label: 'Case 02 Mastery',
+          earned: case2Mastery,
+          max: binondoMaxMasteryStars,
+          avail: case2 ? binondoStars(case2) : 0,
+        }
+      : tab === 'intramuros'
+        ? {
+            label: 'Case 03 Mastery',
+            earned: case3Mastery,
+            max: intramurosMaxMasteryStars,
+            avail: case3 ? intramurosStars(case3) : 0,
+          }
+        : tab === 'tondo'
+          ? {
+              label: 'Case 04 Mastery',
+              earned: case4Mastery,
+              max: tondoMaxMasteryStars,
+              avail: case4 ? tondoStars(case4) : 0,
+            }
+          : tab === 'syndicate' || tab === 'archive'
+            ? {
+                label: 'Season Mastery',
+                earned: careerStars,
+                max: seasonMaxStars,
+                avail:
+                  unspent +
+                  (case2 ? binondoStars(case2) : 0) +
+                  (case3 ? intramurosStars(case3) : 0) +
+                  (case4 ? tondoStars(case4) : 0),
+              }
+            : {
+                label: 'Case 01 Mastery',
+                earned: totalMastery,
+                max: maxMasteryStars,
+                avail: unspent,
+              }
 
   return (
     <section className="profile-view" aria-label="Detective profile and commendations">
@@ -168,15 +213,15 @@ export function ProfileView({
           <div>
             <div className="label">{badge.division}</div>
             <div className="profile-name-row">
-              <h3>Det. {file.name}</h3>
+              <h3>Det. {detectiveName}</h3>
               {onUpdateProfile && (
                 <button
                   type="button"
                   className="profile-edit-btn"
                   aria-expanded={editing}
                   onClick={() => {
-                    setEditName(file.name)
-                    setEditPortrait(file.portrait ?? 'det-1')
+                    setEditName(detectiveName)
+                    setEditPortrait(detectivePortrait)
                     setEditing((v) => !v)
                   }}
                 >
@@ -196,15 +241,15 @@ export function ProfileView({
         </div>
         <div className="profile-totals">
           <div>
-            <small className="label">Mastery</small>
+            <small className="label">{headerStats.label}</small>
             <strong>
-              {totalMastery} / {maxMasteryStars} <Star size={16} />
+              {headerStats.earned} / {headerStats.max} <Star size={16} />
             </strong>
           </div>
           <div>
             <small className="label">Available</small>
             <strong>
-              {unspent} <Star size={16} />
+              {headerStats.avail} <Star size={16} />
             </strong>
           </div>
         </div>
@@ -352,14 +397,18 @@ export function ProfileView({
               {quiapoNineStages.map((entry) => {
                 const title =
                   entry.kind === 'scene' ? sceneNames[entry.id] : bonusMeta[entry.id].title
-                const total =
-                  entry.kind === 'scene' ? scoreFor(file, entry.id) : bonusScoreFor(file, entry.id)
-                const best =
-                  entry.kind === 'scene'
+                const total = file
+                  ? entry.kind === 'scene'
+                    ? scoreFor(file, entry.id)
+                    : bonusScoreFor(file, entry.id)
+                  : 0
+                const best = file
+                  ? entry.kind === 'scene'
                     ? entry.id === 'terminal'
                       ? file.best
                       : (file.sceneBest?.[entry.id] ?? 0)
                     : (file.bonusBest?.[entry.id] ?? 0)
+                  : 0
                 const earned = entry.kind === 'scene' ? mastery(total) : bonusMastery(total)
                 return (
                   <li key={entry.num}>
