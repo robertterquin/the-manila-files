@@ -140,32 +140,40 @@ h3 {
   --district-soft: #ffcb3822;
   --district-border: #ffcb3866;
   --district-ink: #16140c;
+  --district-stamp: #8a5d0d;
+  --district-paper-bg: #8a5d0d16;
   --district-bar: linear-gradient(90deg, #e7ad1f 0%, #ffdb6e 100%);
-  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(255, 203, 56, 0.13) 0%, transparent 70%);
+  --district-wash: radial-gradient(64% 52% at 76% 6%, rgba(226, 174, 72, 0.18) 0%, transparent 68%);
 }
 [data-district='binondo'] {
   --district: #ff9c54;
   --district-soft: #ff8c4224;
   --district-border: #ff9c5470;
   --district-ink: #1a1008;
+  --district-stamp: #a6381e;
+  --district-paper-bg: #a6381e16;
   --district-bar: linear-gradient(90deg, #d95b38 0%, #ffb266 100%);
-  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(236, 98, 56, 0.16) 0%, transparent 70%);
+  --district-wash: radial-gradient(64% 52% at 76% 6%, rgba(218, 98, 54, 0.17) 0%, transparent 68%);
 }
 [data-district='intramuros'] {
   --district: #e2c179;
   --district-soft: #e2c17924;
   --district-border: #e2c17970;
   --district-ink: #19150b;
+  --district-stamp: #785c24;
+  --district-paper-bg: #785c2416;
   --district-bar: linear-gradient(90deg, #b89146 0%, #f0d89b 100%);
-  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(216, 179, 106, 0.15) 0%, transparent 70%);
+  --district-wash: radial-gradient(64% 52% at 76% 6%, rgba(196, 162, 88, 0.17) 0%, transparent 68%);
 }
 [data-district='tondo'] {
   --district: #6bd7e2;
   --district-soft: #56c8d424;
   --district-border: #6bd7e270;
   --district-ink: #07191d;
+  --district-stamp: #1a5c66;
+  --district-paper-bg: #1a5c6616;
   --district-bar: linear-gradient(90deg, #2e9aa8 0%, #8be8f2 100%);
-  --district-wash: radial-gradient(58% 44% at 72% 16%, rgba(74, 198, 214, 0.16) 0%, transparent 70%);
+  --district-wash: radial-gradient(64% 52% at 76% 6%, rgba(72, 164, 178, 0.16) 0%, transparent 68%);
 }
 .case-view::before {
   content: '';

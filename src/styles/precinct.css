@@ -615,3 +615,86 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     display: none;
   }
 }
+
+/* Phase 26 (1/6): Lamp-lit mahogany case desk & slim dark espresso top bar. */
+.case-view {
+  background:
+    radial-gradient(85% 68% at 14% 94%, #4a2a1447 0%, transparent 66%),
+    linear-gradient(180deg, #171310 0%, #110e0b 100%);
+}
+.case-view .case-backdrop {
+  opacity: 0.22;
+  filter: blur(12px) sepia(0.28) saturate(0.84) brightness(0.76);
+}
+.case-view .bar {
+  background: #120e0bf2;
+  border-bottom: 1px solid #32281e;
+  box-shadow: 0 4px 16px #00000059;
+  backdrop-filter: blur(8px);
+}
+.case-view .bar .quiet {
+  color: #dfd2b8;
+  font-size: 13px;
+  padding-inline: 8px;
+  border-radius: 4px;
+}
+.case-view .bar .quiet:hover {
+  color: var(--brass-light);
+  background: #231c15;
+}
+.case-view .bar .icon {
+  width: 36px;
+  height: 36px;
+  color: #efe5cf;
+  background: linear-gradient(180deg, #211a13f2 0%, #14100ce6 100%);
+  border: 1px solid #594732;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 #ffe9b91f;
+}
+.case-view .bar .icon svg {
+  width: 16px;
+  height: 16px;
+}
+.case-view .bar .icon:not(:disabled):hover {
+  color: var(--brass-light);
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #2c2319 0%, #1a140f 100%);
+}
+.case-view .bar .stars {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 5px;
+  background: #1b1510;
+  border: 1px solid #594732;
+  color: var(--brass-light);
+  font: 700 13px/1 var(--data);
+  gap: 6px;
+}
+.case-view .bar .stars svg {
+  width: 15px;
+  height: 15px;
+  color: var(--brass-light);
+}
+@media (max-width: 480px) {
+  .case-view .bar {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .case-view .bar .quiet {
+    font-size: 12px;
+    gap: 5px;
+    padding-inline: 4px;
+  }
+  .case-view .bar > div {
+    gap: 6px;
+  }
+  .case-view .bar .icon {
+    width: 34px;
+    height: 34px;
+  }
+  .case-view .bar .stars {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
