@@ -1940,3 +1940,87 @@ dialog::backdrop {
 .audit-finding-card h3 {
   color: #1a1611;
 }
+
+/* Phase 28 (2/7): Authentic vs. Forged exhibit slips, crooked stamps, linked banners & Intel bar. */
+.desk .paper-exhibit figcaption {
+  color: #4f4230;
+}
+.desk .case-paper {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  color: #1e1914;
+  box-shadow:
+    0 4px 12px #20160a1c,
+    inset 0 1px 0 #ffffffd9;
+}
+.desk .case-paper.is-suspect-paper {
+  background: linear-gradient(180deg, #faf2e2 0%, #eee1c6 100%);
+  border-color: #c4ab84;
+}
+.desk .paper-card-top h4 {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  color: #1a1611;
+}
+.desk .paper-role-pill.is-authentic {
+  padding: 2px 8px;
+  border: 2px solid var(--stamp-green);
+  border-radius: 2px;
+  background: #faf5ebe6;
+  color: #145236;
+  transform: rotate(-1.8deg);
+}
+.desk .paper-role-pill.is-suspect {
+  padding: 2px 8px;
+  border: 2px solid var(--stamp-red);
+  border-radius: 2px;
+  background: #faf5ebe6;
+  color: var(--stamp-red);
+  transform: rotate(-2.4deg);
+}
+.desk .audit-top-prompt,
+.desk .link-banner {
+  border-radius: 3px;
+  border: 1px solid #bfa982;
+  background: #e7dbc2;
+  color: #2b2319;
+}
+.desk .audit-top-prompt-copy svg,
+.desk .link-banner svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .audit-top-prompt.is-linked,
+.desk .link-banner.is-linked {
+  border-color: #2a7552;
+  background: #e3f0e7;
+  color: #13462f;
+}
+.desk .audit-top-prompt.is-linked .audit-top-prompt-copy svg,
+.desk .link-banner.is-linked svg {
+  color: var(--stamp-green);
+}
+.desk .audit-next-cta {
+  border-radius: 4px;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  border: 1px solid #0e0b08;
+  color: #f6eedc;
+  box-shadow: 0 3px 10px #120c062e;
+}
+.desk .audit-next-cta:hover {
+  color: var(--brass-light);
+}
+.desk .paper-intel-bar {
+  border-radius: 4px;
+  border: 1px solid #6b5b43;
+  background: radial-gradient(60% 60% at 50% 45%, #1d1a16 0%, #13100d 100%);
+  color: #f0e7d6;
+  box-shadow: inset 0 2px 12px #00000073;
+}
+.desk .paper-intel-badge {
+  background: #d49c2426;
+  border-color: #d49c2473;
+  color: var(--brass-light);
+}
+.desk .paper-intel-meta {
+  color: #c9bca4;
+}
