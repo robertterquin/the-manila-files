@@ -159,6 +159,8 @@ export function CaseDesk({ file: f, write, prefs, togglePref, home, onOpenCase2,
           reducedGore={prefs.reducedGore}
           tapControls={prefs.tapControls}
           still={prefs.still}
+          soundOn={prefs.sound}
+          sfxVolume={prefs.sfxVolume}
           onOpenCase2={onOpenCase2}
           paused={paused}
         />

@@ -83,7 +83,15 @@ import {
   type CloudSession,
 } from './case/cloud'
 import type { PortraitId } from './case/cast'
-import { ambienceCues, sceneAmbience, sound, stopAmbience, syncAmbience } from './audio'
+import {
+  ambienceCueFor,
+  sceneAmbience,
+  setMasterAudio,
+  sound,
+  stopAmbience,
+  syncAmbience,
+  unlockAudio,
+} from './audio'
 
 type Panel =
   | 'help'
@@ -239,6 +247,7 @@ export function App() {
     setPanel(next)
   }
   function savePrefs(next: SettingsState) {
+    setMasterAudio(next.sound, next.sfxVolume)
     setPrefs(next)
     try {
       window.localStorage.setItem('manila-settings', JSON.stringify(next))
@@ -247,7 +256,12 @@ export function App() {
     }
   }
   function toggle(k: BooleanSetting) {
-    savePrefs({ ...prefs, [k]: !prefs[k] })
+    const next = { ...prefs, [k]: !prefs[k] }
+    savePrefs(next)
+    if (k === 'sound' && next.sound && next.musicVolume > 0) {
+      unlockAudio()
+      syncAmbience(activeAmbience, next.sound, next.musicVolume)
+    }
   }
   function setVolume(k: 'musicVolume' | 'sfxVolume', value: number) {
     savePrefs({ ...prefs, [k]: Math.max(0, Math.min(1, value)) })
@@ -471,9 +485,12 @@ export function App() {
                 ? sceneAmbience(file.stage, file.scene, file.bonusStage)
                 : 'silent'
   useEffect(() => {
+    setMasterAudio(prefs.sound, prefs.sfxVolume)
+  }, [prefs.sound, prefs.sfxVolume])
+  useEffect(() => {
     syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
-    return () => stopAmbience()
   }, [activeAmbience, prefs.sound, prefs.musicVolume])
+  useEffect(() => () => stopAmbience(), [])
   useEffect(() => {
     if (error) {
       const id = setTimeout(() => setError(''), 4200)
@@ -532,6 +549,7 @@ export function App() {
       className={gameClass}
       onClickCapture={(e) => {
         if ((e.target as Element).closest('button')) {
+          if (prefs.sound && prefs.musicVolume > 0) unlockAudio()
           sound('click', prefs.sound, prefs.sfxVolume)
           syncAmbience(activeAmbience, prefs.sound, prefs.musicVolume)
         }
@@ -1194,7 +1212,13 @@ export function App() {
       )}
       {prefs.audioCues && activeAmbience !== 'silent' && (
         <div className="audio-cue" role="status" aria-live="polite">
-          <span>Audio · {ambienceCues[activeAmbience]}</span>
+          <span>
+            Audio ·{' '}
+            {ambienceCueFor(
+              activeAmbience,
+              dailyOpen ? todayDispatch.scene.district.toLowerCase() : activeCase,
+            )}
+          </span>
         </div>
       )}
       {error && (

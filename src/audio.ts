@@ -11,6 +11,20 @@ export const ambienceCues: Record<AmbienceScene, string> = {
   silent: '',
 }
 
+const districtStreetCues: Record<string, string> = {
+  quiapo: 'Distant Quiapo traffic, damp curb air, and sparse noir piano',
+  binondo: 'Rainy Binondo lantern alley, estero hum, and sparse noir piano',
+  intramuros: 'Quiet Intramuros cobblestones, plaza breeze, and sparse noir piano',
+  tondo: 'Pier 14 harbor tide, distant foghorn, and sparse noir piano',
+}
+
+export function ambienceCueFor(scene: AmbienceScene, district?: string): string {
+  if (scene === 'street' && district && districtStreetCues[district]) {
+    return districtStreetCues[district]
+  }
+  return ambienceCues[scene]
+}
+
 export function sceneAmbience(stage: string, scene?: string, bonusStage?: string): AmbienceScene {
   if (stage === 'bonus') {
     if (bonusStage === 'reconstruction') return 'diner'
@@ -57,16 +71,58 @@ let motifTimer: number | undefined
 let tickTimer: number | undefined
 let activeScene: AmbienceScene = 'silent'
 let activeMusicVol = 0
+let masterEnabled = true
+let masterSfxVol = 1
+let visibilityHooked = false
+
+export function setMasterAudio(enabled: boolean, sfxVolume: number) {
+  masterEnabled = Boolean(enabled)
+  masterSfxVol = clampVolume(sfxVolume)
+}
+
+function resolveAudioContextCtor(): (new () => AudioContext) | null {
+  if (typeof AudioContext !== 'undefined') return AudioContext
+  const w = globalThis as unknown as { webkitAudioContext?: new () => AudioContext }
+  return typeof w.webkitAudioContext === 'function' ? w.webkitAudioContext : null
+}
 
 function ensureContext(): AudioContext | null {
-  if (typeof AudioContext === 'undefined') return null
+  const Ctor = resolveAudioContextCtor()
+  if (!Ctor) return null
   try {
-    ctx ??= new AudioContext()
+    ctx ??= new Ctor()
     if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
     return ctx
   } catch {
     return null
   }
+}
+
+export function unlockAudio() {
+  ensureContext()
+}
+
+function handleVisibility() {
+  if (!bedGain || !ctx) return
+  try {
+    const now = ctx.currentTime
+    bedGain.gain.cancelScheduledValues(now)
+    bedGain.gain.setTargetAtTime(
+      document.hidden || activeScene === 'silent' || activeMusicVol <= 0
+        ? 0
+        : 0.032 * activeMusicVol,
+      now,
+      0.08,
+    )
+  } catch {
+    /* Ignore gain transition failures on suspended audio graphs. */
+  }
+}
+
+function attachVisibilityHook() {
+  if (visibilityHooked || typeof document === 'undefined') return
+  document.addEventListener('visibilitychange', handleVisibility)
+  visibilityHooked = true
 }
 
 function getNoiseBuffer(ac: AudioContext): AudioBuffer {
@@ -85,8 +141,9 @@ function getNoiseBuffer(ac: AudioContext): AudioBuffer {
 }
 
 export function sound(kind: SfxKind, enabled: boolean, volume = 0.8, streak = 1) {
-  const vol = clampVolume(volume)
-  if (!enabled || vol <= 0) return
+  if (!masterEnabled || !enabled) return
+  const vol = Math.min(clampVolume(volume), masterSfxVol)
+  if (vol <= 0) return
   const ac = ensureContext()
   if (!ac) return
   try {
@@ -148,7 +205,7 @@ export function sound(kind: SfxKind, enabled: boolean, volume = 0.8, streak = 1)
     }
     const duration = kind === 'miss' ? 0.08 : 0.05
     osc.type = kind === 'miss' ? 'triangle' : 'sine'
-    osc.frequency.value = kind === 'miss' ? 135 : 540
+    osc.frequency.setValueAtTime(kind === 'miss' ? 135 : 540, now)
     osc.frequency.exponentialRampToValueAtTime(60, now + duration)
     gain.gain.setValueAtTime(0.055 * vol, now)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
@@ -228,11 +285,40 @@ export function stopAmbience() {
     window.clearInterval(tickTimer)
     tickTimer = undefined
   }
-  if (bedGain && ctx) {
+  const src = bedSource
+  const filter = bedFilter
+  const gain = bedGain
+  bedSource = undefined
+  bedFilter = undefined
+  bedGain = undefined
+  if (gain && ctx) {
     try {
-      bedGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12)
+      const now = ctx.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(gain.gain.value, now)
+      gain.gain.linearRampToValueAtTime(0, now + 0.08)
     } catch {
       /* Ignore gain ramp failures. */
+    }
+  }
+  if (src) {
+    try {
+      src.stop(ctx ? ctx.currentTime + 0.09 : undefined)
+    } catch {
+      /* Ignore already-stopped source errors. */
+    }
+    try {
+      src.onended = () => {
+        try {
+          src.disconnect()
+          filter?.disconnect()
+          gain?.disconnect()
+        } catch {
+          /* Ignore disconnect errors. */
+        }
+      }
+    } catch {
+      /* Ignore onended errors. */
     }
   }
 }
@@ -245,10 +331,12 @@ export function syncAmbience(scene: AmbienceScene, enabled: boolean, musicVolume
   }
   // Only start ambient bed if AudioContext already exists from a prior user gesture.
   if (!ctx) return
+  attachVisibilityHook()
   activeScene = scene
   activeMusicVol = vol
   try {
     if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+    const now = ctx.currentTime
     if (!bedSource) {
       bedSource = ctx.createBufferSource()
       bedSource.buffer = getNoiseBuffer(ctx)
@@ -256,13 +344,16 @@ export function syncAmbience(scene: AmbienceScene, enabled: boolean, musicVolume
       bedFilter = ctx.createBiquadFilter()
       bedFilter.type = 'lowpass'
       bedGain = ctx.createGain()
-      bedGain.gain.value = 0.0001
+      bedGain.gain.setValueAtTime(0, now)
       bedSource.connect(bedFilter).connect(bedGain).connect(ctx.destination)
-      bedSource.start()
+      bedSource.start(now)
     }
     const cutoff = scene === 'diner' ? 420 : scene === 'garage' ? 240 : 320
-    bedFilter?.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.25)
-    bedGain?.gain.setTargetAtTime(0.032 * vol, ctx.currentTime, 0.25)
+    bedFilter?.frequency.cancelScheduledValues(now)
+    bedFilter?.frequency.setTargetAtTime(cutoff, now, 0.25)
+    bedGain?.gain.cancelScheduledValues(now)
+    const targetGain = typeof document !== 'undefined' && document.hidden ? 0 : 0.032 * vol
+    bedGain?.gain.setTargetAtTime(targetGain, now, 0.25)
     if (motifTimer === undefined) {
       motifTimer = window.setInterval(playNoirMotif, 9500)
     }

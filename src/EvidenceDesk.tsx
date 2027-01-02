@@ -132,6 +132,8 @@ type Props = {
   reducedGore?: boolean
   tapControls?: boolean
   still?: boolean
+  soundOn?: boolean
+  sfxVolume?: number
   onOpenCase2?: () => void
   paused: boolean
 }
@@ -142,6 +144,8 @@ export function InvestigationDesk({
   reducedGore = false,
   tapControls = false,
   still = false,
+  soundOn = true,
+  sfxVolume = 0.8,
   onOpenCase2,
   paused,
 }: Props) {
@@ -212,6 +216,8 @@ export function InvestigationDesk({
               step2Label="Question staff & answer"
               linked={chargesLinked}
               linkedSummary="Single ₱1,200 brake job J-184 was double-billed as ₱2,400 under Cora’s signature."
+              soundOn={soundOn}
+              sfxVolume={sfxVolume}
               exhibits={(goStep2) => (
                 <ChargeEvidence onLinkedChange={setChargesLinked} onContinue={goStep2} />
               )}
