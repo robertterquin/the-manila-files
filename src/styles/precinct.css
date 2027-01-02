@@ -2687,3 +2687,181 @@ dialog:has(.notes-sheet) .sheet h2 {
   border-radius: 3px;
   padding: 16px;
 }
+
+/* Phase 29 (3/7): Detective Profile cast-brass medallion, Career Rank card & Commendations folio. */
+.profile-hero {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px #20160a14;
+}
+.profile-badge {
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ecc04d 0%, #b58118 100%);
+  border: 2px solid #6e4c09;
+  color: #1c1408;
+  box-shadow:
+    0 4px 10px #6e4c0940,
+    inset 0 1px 0 #fff5c899;
+}
+.profile-id h3 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.profile-id span {
+  color: #5b4d3a;
+}
+.profile-edit-btn {
+  border-radius: 3px;
+  border: 1px solid #b5a382;
+  background: #ebe0c8;
+  color: #3a3022;
+}
+.profile-edit-btn:hover,
+.profile-edit-btn[aria-expanded='true'] {
+  border-color: #181410;
+  background: #1c1814;
+  color: #f6eedc;
+}
+.profile-edit-panel {
+  border-radius: 3px;
+  border: 1px solid #bfa982;
+  background: #ebe0c8;
+}
+.profile-saved-pill {
+  border-color: var(--stamp-green);
+  background: #e1efe5;
+  color: #145236;
+}
+.profile-totals strong {
+  color: #145236;
+}
+.profile-totals svg {
+  fill: #c48814;
+  color: #c48814;
+}
+.mastery-bar {
+  background: #d3c3a3;
+  border: 1px solid #b4a17e;
+}
+.mastery-bar i {
+  background: linear-gradient(90deg, #b58118 0%, #dca832 100%);
+}
+.career-rank-card {
+  background: linear-gradient(180deg, #faf2e2 0%, #eee1c6 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+}
+.rank-emblem {
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ecc04d 0%, #b58118 100%);
+  border: 2px solid #6e4c09;
+  color: #1c1408;
+  min-width: 56px;
+  height: 56px;
+}
+.career-rank-head h4 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.career-rank-head p {
+  color: #544634 !important;
+}
+.rank-next {
+  border-radius: 2px;
+  border: 1px solid #96640d66;
+  background: #faf5ebe6;
+  color: #7c560b;
+}
+.profile-tabs {
+  background: #dfd2b6;
+  border: 1px solid #b9a786;
+  border-radius: 3px;
+}
+.profile-tab {
+  color: #4c3f2e;
+  border-radius: 2px;
+}
+.profile-tab:hover {
+  color: #1a1611;
+  background: #ebe0c8;
+}
+.profile-tab.active {
+  color: #f4ecdb;
+  background: #1c1814;
+  border-color: #0e0b08;
+}
+.commend-card {
+  background: #e9dec4;
+  border: 1px dashed #b4a383;
+  border-radius: 3px;
+  color: #4a3e2e;
+}
+.commend-card.unlocked {
+  border: 1px solid #2a7552;
+  background: linear-gradient(180deg, #fcf8ee 0%, #edf5ef 100%);
+  color: #1a1611;
+}
+.commend-card header svg:first-child {
+  color: #8a5d0d;
+}
+.commend-card.unlocked header svg:first-child {
+  color: var(--stamp-green);
+}
+.commend-card h4 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.commend-card p {
+  color: #3a3022;
+}
+.commend-card .fine {
+  color: #5b4d3a;
+}
+.score-list li {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: #1a1611;
+}
+.score-num {
+  color: #8a5d0d;
+}
+.score-name small {
+  color: #5b4d3a;
+}
+.mini-stars {
+  color: #c2b293;
+}
+.mini-stars .lit {
+  fill: #d49c24;
+  color: #b58118;
+}
+.archive-head h4 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.archive-head h4 svg {
+  color: #8a5d0d;
+}
+.archive-legend {
+  background: #e7dbc2;
+  border: 1px solid #bfa982;
+}
+.archive-legend strong {
+  color: #8a5d0d;
+}
+.archive-legend span {
+  color: #4a3e2e;
+}
+.sheet .filter-chip {
+  background: #e4d7ba;
+  border: 1px solid #b6a380;
+  border-radius: 3px;
+  color: #463a2a;
+}
+.sheet .filter-chip.active {
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: #f6eedc;
+}
