@@ -51,10 +51,13 @@
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
   z-index: 4;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 4px 10px;
   padding: 8px 14px;
   background: #0c1419f2;
   border: 1px solid var(--gold);
@@ -62,7 +65,7 @@
   box-shadow: 0 8px 28px #000a;
   pointer-events: none;
   animation: enter 0.22s var(--ease-out);
-  white-space: nowrap;
+  text-align: center;
 }
 .clue-toast small {
   font: 700 10px var(--mono);

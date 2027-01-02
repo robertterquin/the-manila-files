@@ -162,8 +162,16 @@
 @media (max-width: 480px) {
   .map-pin {
     padding: 3px 6px 3px 4px;
+    gap: 4px;
+  }
+  .map-pin-dot {
+    width: 17px;
+    height: 17px;
   }
   .map-pin-label b {
     font-size: 10px;
+  }
+  .map-pin-label small {
+    font-size: 8.5px;
   }
 }

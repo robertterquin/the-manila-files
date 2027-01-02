@@ -1006,6 +1006,7 @@ blockquote em {
   bottom: 54px;
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
   gap: 15px;
@@ -1016,7 +1017,6 @@ blockquote em {
   box-shadow: 0 10px 32px #000a;
   padding: 8px 18px 8px 8px;
   pointer-events: none;
-  white-space: nowrap;
   animation: detail-pop 0.2s var(--ease-out) both;
 }
 @keyframes detail-pop {
@@ -1049,13 +1049,15 @@ blockquote em {
   bottom: 16%;
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  text-align: center;
   color: var(--gold);
   font-weight: 800;
   pointer-events: none;
 }
 .flash {
   bottom: auto;
+  white-space: nowrap;
   animation: rise-pop 0.82s var(--ease-out) both;
   transform: translate(-50%, -100%);
   padding: 6px 12px;
@@ -1293,8 +1295,8 @@ blockquote em {
     flex-shrink: 0;
   }
   .icon {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
   .full {
     display: none;
@@ -1366,8 +1368,8 @@ blockquote em {
     font-size: 11px;
   }
   .icon {
-    height: 34px;
-    width: 34px;
+    height: 38px;
+    width: 38px;
   }
   .playground .bar {
     padding: 5px 14px;
@@ -1383,9 +1385,14 @@ blockquote em {
   .tray .objects {
     grid-template-columns: repeat(4, 1fr);
   }
+  .tray .objects.wide {
+    grid-template-columns: repeat(6, 1fr);
+  }
   .tray .objects button {
     font-size: 12px;
     min-height: 38px;
+  }
+  .tray .objects button:not(:last-child) {
     border-right: 0;
   }
   .hint,

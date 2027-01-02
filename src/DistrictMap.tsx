@@ -11,10 +11,10 @@ type DistrictId = (typeof districts)[number]['id']
 type PinCoord = { x: number; y: number; tag: string }
 
 const districtCoords: Record<DistrictId, PinCoord> = {
-  tondo: { x: 25, y: 24, tag: 'Pier 14' },
-  binondo: { x: 47, y: 40, tag: 'Estero' },
-  quiapo: { x: 75, y: 44, tag: 'Plaza Miranda' },
-  intramuros: { x: 48, y: 74, tag: 'Walled City' },
+  tondo: { x: 21, y: 20, tag: 'Pier 14' },
+  binondo: { x: 49, y: 44, tag: 'Estero' },
+  quiapo: { x: 77, y: 44, tag: 'Plaza Miranda' },
+  intramuros: { x: 48, y: 76, tag: 'Walled City' },
 }
 
 const casePhotos: Record<CaseId, string> = {

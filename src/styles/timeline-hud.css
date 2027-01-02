@@ -253,8 +253,8 @@
 .tip-close {
   appearance: none;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -291,14 +291,18 @@
     gap: 4px;
   }
   .zoom button {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
   .zoom button.zoom-readout {
-    min-width: 36px;
-    height: 28px;
-    padding: 0 4px;
+    min-width: 38px;
+    height: 32px;
+    padding: 0 5px;
     font-size: 10px;
+  }
+  .tap-mode .zoom button.zoom-readout {
+    min-width: 48px;
+    height: 40px;
   }
 }
 
