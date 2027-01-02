@@ -5,7 +5,9 @@
   --font: 'Manrope Variable', sans-serif;
   --serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   font-family: var(--font);
-  color: #f6f4eb;
+  --ink: #f6f4eb;
+  --muted: #9eb0ba;
+  color: var(--ink);
   background: #090e12;
   --gold: #ffcb38;
   --district: #ffcb38;
