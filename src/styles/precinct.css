@@ -363,3 +363,55 @@
   fill: #d9c496;
   stroke: none;
 }
+
+/* Map tack labels: warm cardstock tags on brass pins, red-ink syndicate trail. */
+.map-pin {
+  gap: 7px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid #1a1611;
+  border-radius: 3px;
+  color: #1a1611;
+  background: linear-gradient(180deg, #f6eedb 0%, #eadfc4 100%);
+  box-shadow:
+    0 4px 12px #00000073,
+    inset 0 1px 0 #ffffffb3;
+}
+.map-pin:hover,
+.map-pin.is-focused {
+  border-color: #5f4209;
+  background: linear-gradient(180deg, #f3d989 0%, var(--brass-light) 100%);
+}
+.map-pin.is-locked {
+  background: #e6dac0d9;
+  border-style: dashed;
+}
+.map-pin-dot {
+  width: 18px;
+  height: 18px;
+  color: #1a1611;
+  background: var(--brass-light);
+  border: 1px solid var(--brass-dark);
+}
+.map-pin.is-closed .map-pin-dot {
+  background: var(--stamp-green);
+  border-color: #0f4029;
+  color: #f4fbf6;
+}
+.map-pin.is-locked .map-pin-dot {
+  background: #c9bb9c;
+  border-color: #8f7d5d;
+  color: #5a4d3b;
+}
+.map-pin-label small,
+.map-pin.is-locked .map-pin-label small {
+  color: #5c4a20;
+}
+.trail-link {
+  stroke: #d94538;
+  stroke-opacity: 0.55;
+}
+.trail-link.is-lit {
+  stroke: #f0604f;
+  stroke-opacity: 1;
+  filter: none;
+}
