@@ -3614,3 +3614,71 @@ dialog .sheet > * {
 .desk.case-board .chapter-grid {
   margin: 0.75rem 0;
 }
+
+/* Phase 31 (3/6): Contextual top-bar Case board back button, district pill & desktop Notes/Profile labels. */
+.bar-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bar-board-btn {
+  border: 1px solid #594732;
+  background: #1d1712;
+  color: #f4ecda !important;
+  min-height: 36px;
+  padding: 0 11px !important;
+  border-radius: 4px;
+  font-size: 12.5px !important;
+}
+.bar-board-btn:hover {
+  border-color: var(--brass-light);
+  color: var(--brass-light) !important;
+  background: #271f17 !important;
+}
+.bar-district-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #3c3024;
+  background: #18130e;
+  color: #d6c8ae;
+  font: 700 11px/1.2 var(--data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.bar-district-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--district, var(--brass-light));
+}
+.case-view .bar .icon.icon-labeled {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+}
+.bar-btn-label {
+  font: 700 12px/1 var(--font);
+  letter-spacing: 0.01em;
+}
+@media (max-width: 760px) {
+  .bar-district-pill,
+  .bar-btn-label {
+    display: none;
+  }
+  .case-view .bar .icon.icon-labeled {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .bar-board-btn {
+    padding: 0 8px !important;
+    font-size: 11.5px !important;
+  }
+}

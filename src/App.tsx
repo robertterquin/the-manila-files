@@ -161,6 +161,70 @@ function preferences(): SettingsState {
     return defaults
   }
 }
+function CaseTopBar({
+  caseLabel,
+  starCount,
+  onHome,
+  onBoard,
+  onNotes,
+  onProfile,
+  onPause,
+}: {
+  caseLabel: string
+  starCount: number
+  onHome: () => void
+  onBoard?: () => void
+  onNotes: () => void
+  onProfile: () => void
+  onPause: () => void
+}) {
+  return (
+    <header className="row bar">
+      <div className="bar-nav-group">
+        <button className="quiet" onClick={onHome}>
+          <ArrowLeft /> Main menu
+        </button>
+        {onBoard && (
+          <button type="button" className="quiet bar-board-btn" onClick={onBoard}>
+            <FolderOpen size={15} /> Case board
+          </button>
+        )}
+        <span className="bar-district-pill">
+          <i aria-hidden="true" />
+          {caseLabel}
+        </span>
+      </div>
+      <div className="flex gap-2.5 items-center">
+        <button
+          className="icon icon-labeled"
+          aria-label="Field notes"
+          title="Detective’s Field Notes"
+          onClick={onNotes}
+        >
+          <NotebookPen />
+          <span className="bar-btn-label">Notes</span>
+        </button>
+        <button
+          className="icon icon-labeled"
+          aria-label="Profile and medals"
+          title="Profile and medals"
+          onClick={onProfile}
+        >
+          <Award />
+          <span className="bar-btn-label">Profile</span>
+        </button>
+        <span className="stars">
+          <Star />
+          {starCount}
+        </span>
+        <button className="icon" aria-label="Pause" onClick={onPause}>
+          <Pause />
+        </button>
+      </div>
+    </header>
+  )
+}
+
 function Sheet({
   title,
   wide = false,
@@ -778,39 +842,22 @@ export function App() {
                 alt=""
                 aria-hidden="true"
               />
-              <header className="row bar">
-                <button className="quiet" onClick={toHome}>
-                  <ArrowLeft /> Main menu
-                </button>
-                <div className="flex gap-3 items-center">
-                  <button
-                    className="icon"
-                    aria-label="Field notes"
-                    title="Detective’s Field Notes"
-                    onClick={() => openPanel('notes')}
-                  >
-                    <NotebookPen />
-                  </button>
-                  <button
-                    className="icon"
-                    aria-label="Profile and medals"
-                    title="Profile and medals"
-                    onClick={() => {
-                      setProfileInitialTab('tondo')
-                      openPanel('medals')
-                    }}
-                  >
-                    <Award />
-                  </button>
-                  <span className="stars">
-                    <Star />
-                    {tondoStars(case4)}
-                  </span>
-                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
-                    <Pause />
-                  </button>
-                </div>
-              </header>
+              <CaseTopBar
+                caseLabel="Case 04 · Tondo"
+                starCount={tondoStars(case4)}
+                onHome={toHome}
+                onBoard={
+                  case4.stage !== 'hub' && case4.stage !== 'brief'
+                    ? () => writeCase4({ ...case4, stage: 'hub' })
+                    : undefined
+                }
+                onNotes={() => openPanel('notes')}
+                onProfile={() => {
+                  setProfileInitialTab('tondo')
+                  openPanel('medals')
+                }}
+                onPause={() => openPanel('pause')}
+              />
               <TondoCase
                 file={case4}
                 write={writeCase4}
@@ -848,39 +895,22 @@ export function App() {
                 alt=""
                 aria-hidden="true"
               />
-              <header className="row bar">
-                <button className="quiet" onClick={toHome}>
-                  <ArrowLeft /> Main menu
-                </button>
-                <div className="flex gap-3 items-center">
-                  <button
-                    className="icon"
-                    aria-label="Field notes"
-                    title="Detective’s Field Notes"
-                    onClick={() => openPanel('notes')}
-                  >
-                    <NotebookPen />
-                  </button>
-                  <button
-                    className="icon"
-                    aria-label="Profile and medals"
-                    title="Profile and medals"
-                    onClick={() => {
-                      setProfileInitialTab('intramuros')
-                      openPanel('medals')
-                    }}
-                  >
-                    <Award />
-                  </button>
-                  <span className="stars">
-                    <Star />
-                    {intramurosStars(case3)}
-                  </span>
-                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
-                    <Pause />
-                  </button>
-                </div>
-              </header>
+              <CaseTopBar
+                caseLabel="Case 03 · Intramuros"
+                starCount={intramurosStars(case3)}
+                onHome={toHome}
+                onBoard={
+                  case3.stage !== 'hub' && case3.stage !== 'brief'
+                    ? () => writeCase3({ ...case3, stage: 'hub' })
+                    : undefined
+                }
+                onNotes={() => openPanel('notes')}
+                onProfile={() => {
+                  setProfileInitialTab('intramuros')
+                  openPanel('medals')
+                }}
+                onPause={() => openPanel('pause')}
+              />
               <IntramurosCase
                 file={case3}
                 write={writeCase3}
@@ -915,39 +945,22 @@ export function App() {
                 alt=""
                 aria-hidden="true"
               />
-              <header className="row bar">
-                <button className="quiet" onClick={toHome}>
-                  <ArrowLeft /> Main menu
-                </button>
-                <div className="flex gap-3 items-center">
-                  <button
-                    className="icon"
-                    aria-label="Field notes"
-                    title="Detective’s Field Notes"
-                    onClick={() => openPanel('notes')}
-                  >
-                    <NotebookPen />
-                  </button>
-                  <button
-                    className="icon"
-                    aria-label="Profile and medals"
-                    title="Profile and medals"
-                    onClick={() => {
-                      setProfileInitialTab('binondo')
-                      openPanel('medals')
-                    }}
-                  >
-                    <Award />
-                  </button>
-                  <span className="stars">
-                    <Star />
-                    {binondoStars(case2)}
-                  </span>
-                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
-                    <Pause />
-                  </button>
-                </div>
-              </header>
+              <CaseTopBar
+                caseLabel="Case 02 · Binondo"
+                starCount={binondoStars(case2)}
+                onHome={toHome}
+                onBoard={
+                  case2.stage !== 'hub' && case2.stage !== 'brief'
+                    ? () => writeCase2({ ...case2, stage: 'hub' })
+                    : undefined
+                }
+                onNotes={() => openPanel('notes')}
+                onProfile={() => {
+                  setProfileInitialTab('binondo')
+                  openPanel('medals')
+                }}
+                onPause={() => openPanel('pause')}
+              />
               <BinondoCase
                 file={case2}
                 write={writeCase2}
@@ -982,39 +995,22 @@ export function App() {
                 alt=""
                 aria-hidden="true"
               />
-              <header className="row bar">
-                <button className="quiet" onClick={toHome}>
-                  <ArrowLeft /> Main menu
-                </button>
-                <div className="flex gap-3 items-center">
-                  <button
-                    className="icon"
-                    aria-label="Field notes"
-                    title="Detective’s Field Notes"
-                    onClick={() => openPanel('notes')}
-                  >
-                    <NotebookPen />
-                  </button>
-                  <button
-                    className="icon"
-                    aria-label="Profile and medals"
-                    title="Profile and medals"
-                    onClick={() => {
-                      setProfileInitialTab('quiapo')
-                      openPanel('medals')
-                    }}
-                  >
-                    <Award />
-                  </button>
-                  <span className="stars">
-                    <Star />
-                    {stars(file)}
-                  </span>
-                  <button className="icon" aria-label="Pause" onClick={() => openPanel('pause')}>
-                    <Pause />
-                  </button>
-                </div>
-              </header>
+              <CaseTopBar
+                caseLabel="Case 01 · Quiapo"
+                starCount={stars(file)}
+                onHome={toHome}
+                onBoard={
+                  file.stage !== 'hub' && file.stage !== 'brief'
+                    ? () => write({ ...file, stage: 'hub' })
+                    : undefined
+                }
+                onNotes={() => openPanel('notes')}
+                onProfile={() => {
+                  setProfileInitialTab('quiapo')
+                  openPanel('medals')
+                }}
+                onPause={() => openPanel('pause')}
+              />
               <CaseDesk
                 file={file}
                 write={write}
