@@ -32,3 +32,101 @@
   background: var(--km-yellow);
   color: var(--km-ink);
 }
+
+/* Phase 33 (2/5): Shared Komiks Noir panel gutters, hard ink shadows & tactile stamp buttons. */
+.desk {
+  width: min(1160px, calc(100vw - 32px));
+  margin: 18px auto 28px;
+  color: var(--km-ink);
+  background: var(--km-paper);
+  border: var(--km-gutter);
+  border-radius: 0;
+  box-shadow: var(--km-shadow-lg);
+}
+.desk::after {
+  display: none;
+}
+.desk .primary,
+.sheet .primary {
+  border-radius: 0;
+  border: var(--km-border);
+  background: var(--km-red);
+  color: #fffdf6;
+  font-family: var(--km-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: var(--km-shadow);
+  transition:
+    transform 0.12s var(--ease-out),
+    box-shadow 0.12s var(--ease-out),
+    background 0.12s ease;
+}
+.desk .primary:enabled:hover,
+.sheet .primary:enabled:hover {
+  background: #dc2f22;
+  color: #fffdf6;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--km-ink);
+}
+.desk .primary:enabled:active,
+.sheet .primary:enabled:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--km-ink);
+}
+.desk .choice,
+.sheet .choice {
+  border-radius: 0;
+  border: 2px solid var(--km-ink);
+  background: var(--km-card);
+  color: var(--km-ink);
+  box-shadow: var(--km-shadow-sm);
+}
+.desk .choice:not(:disabled):hover,
+.sheet .choice:not(:disabled):hover {
+  background: var(--km-yellow-pale);
+  border-color: var(--km-ink);
+  color: var(--km-ink);
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 var(--km-ink);
+}
+.desk .choice.is-picked,
+.desk .choice[aria-pressed='true'],
+.sheet .choice.is-picked,
+.sheet .choice[aria-pressed='true'] {
+  background: var(--km-green-pale);
+  border-color: var(--km-green);
+  color: #104226;
+  box-shadow: 2.5px 2.5px 0 var(--km-green);
+}
+.desk .quiet,
+.sheet .quiet {
+  border-radius: 0;
+  color: var(--km-ink-soft);
+  font-weight: 700;
+}
+.desk .quiet:hover,
+.sheet .quiet:hover {
+  color: var(--km-red);
+}
+.rubber-stamp {
+  border-radius: 0;
+  border: 2.5px solid var(--km-red);
+  background: var(--km-card);
+  color: var(--km-red);
+  font-family: var(--km-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 2px 2px 0 var(--km-ink);
+}
+.game :focus-visible {
+  outline: 3px solid var(--km-yellow);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .desk {
+    width: calc(100vw - 16px);
+    margin: 10px auto 20px;
+    box-shadow: var(--km-shadow);
+  }
+}
