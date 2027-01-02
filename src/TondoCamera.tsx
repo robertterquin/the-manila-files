@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { BookmarkCheck, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
+import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
 import { sound } from './audio'
-import { clock } from './case/camera'
+import { clock, clockSyncHint } from './case/camera'
 
 type CamId = 'apron' | 'berth'
 type CamFrame = { camera: CamId; index: 0 | 1 | 2 | 3; raw: number; caption: string }
@@ -358,19 +358,30 @@ export function TondoCamera({
             <tbody>
               {berthSyncMoments
                 .filter((e) => e.frames.length === 2)
-                .map((e) => (
-                  <tr key={e.minute}>
-                    <th>{e.title}</th>
-                    <td>{clock(e.frames[0].raw)}</td>
-                    <td>{clock(e.frames[1].raw + offset)}</td>
-                  </tr>
-                ))}
+                .map((e) => {
+                  const corrected = e.frames[1].raw + offset
+                  const match = corrected === e.frames[0].raw
+                  return (
+                    <tr key={e.minute} className={match ? 'is-row-match' : undefined}>
+                      <th>{e.title}</th>
+                      <td>{clock(e.frames[0].raw)}</td>
+                      <td>
+                        {clock(corrected)}
+                        {match && <Check size={12} className="clock-row-ok" aria-hidden="true" />}
+                      </td>
+                    </tr>
+                  )
+                })}
             </tbody>
           </table>
           <span className={'clock-match' + (tondoAligned(offset) ? ' synced' : '')} role="status">
-            {tondoAligned(offset)
-              ? 'Both Pier 14 harbor clocks agree.'
-              : 'The two harbor clocks do not yet agree.'}
+            {(() => {
+              const pair = berthSyncMoments.find((e) => e.frames.length === 2)
+              const diff = pair ? pair.frames[1].raw + offset - pair.frames[0].raw : 0
+              return tondoAligned(offset)
+                ? 'Both Pier 14 harbor clocks agree.'
+                : clockSyncHint(diff, 'Both Pier 14 harbor clocks agree.')
+            })()}
           </span>
         </div>
       )}

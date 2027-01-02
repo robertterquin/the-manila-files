@@ -139,3 +139,9 @@ export function aligned(offset: number) {
       return garage.raw + offset === street.raw
     })
 }
+export function clockSyncHint(diff: number, syncedLabel = 'Both event clocks agree.') {
+  if (diff === 0) return syncedLabel
+  const mins = Math.abs(diff)
+  const dir = diff > 0 ? 'fast — tap −' : 'slow — tap +'
+  return `${mins} min ${dir} ${mins === 1 ? 'once' : mins + ' times'} to match.`
+}

@@ -571,6 +571,19 @@
   text-align: right;
   white-space: nowrap;
 }
+.clock-table tr.is-row-match {
+  background: #102b1f66;
+  color: #b7f5d4;
+}
+.clock-table tr.is-row-match :is(th, td) {
+  border-bottom-color: #3bb27355;
+}
+.clock-row-ok {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-left: 5px;
+  color: #4bd88e;
+}
 @media (max-width: 480px) {
   .clock-table {
     font-size: 11px;

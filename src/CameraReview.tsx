@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { BookmarkCheck, ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
+import { BookmarkCheck, Check, ChevronLeft, ChevronRight, Play, Pause, Minus, Plus } from 'lucide-react'
 import { sound } from './audio'
 import {
   aligned,
   cameraPhotos,
   clock,
+  clockSyncHint,
   garageReview,
   streetReview,
   type Camera,
@@ -273,19 +274,28 @@ export function CameraReview({
             <tbody>
               {events
                 .filter((e) => e.frames.length === 2)
-                .map((e) => (
-                  <tr key={e.minute}>
-                    <th>{e.title}</th>
-                    <td>{clock(e.frames[0].raw)}</td>
-                    <td>{clock(e.frames[1].raw + offset)}</td>
-                  </tr>
-                ))}
+                .map((e) => {
+                  const corrected = e.frames[1].raw + offset
+                  const match = corrected === e.frames[0].raw
+                  return (
+                    <tr key={e.minute} className={match ? 'is-row-match' : undefined}>
+                      <th>{e.title}</th>
+                      <td>{clock(e.frames[0].raw)}</td>
+                      <td>
+                        {clock(corrected)}
+                        {match && <Check size={12} className="clock-row-ok" aria-hidden="true" />}
+                      </td>
+                    </tr>
+                  )
+                })}
             </tbody>
           </table>
           <span className={'clock-match' + (aligned(offset) ? ' synced' : '')} role="status">
-            {aligned(offset)
-              ? 'Both event clocks agree.'
-              : 'The two event clocks do not yet agree.'}
+            {(() => {
+              const pair = events.find((e) => e.frames.length === 2)
+              const diff = pair ? pair.frames[1].raw + offset - pair.frames[0].raw : 0
+              return aligned(offset) ? 'Both event clocks agree.' : clockSyncHint(diff)
+            })()}
           </span>
         </div>
       )}

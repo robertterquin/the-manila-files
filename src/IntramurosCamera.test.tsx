@@ -38,7 +38,8 @@ describe('IntramurosCamera', () => {
     })
 
     const status = () => host.querySelector('[role="status"]')!
-    expect(status().textContent).toBe('The two event clocks do not yet agree.')
+    expect(status().textContent).toBe('5 min slow — tap + 5 times to match.')
+    expect(host.querySelectorAll('.clock-table tr.is-row-match')).toHaveLength(0)
 
     const plus = host.querySelector<HTMLButtonElement>('button[aria-label="Add one minute"]')!
     for (let i = 0; i < 5; i++) {
@@ -50,6 +51,7 @@ describe('IntramurosCamera', () => {
     expect(host.querySelector('output')?.textContent).toBe('+5 min')
     expect(status().textContent).toBe('Both Intramuros event clocks agree.')
     expect(status().classList.contains('synced')).toBe(true)
+    expect(host.querySelectorAll('.clock-table tr.is-row-match')).toHaveLength(2)
   })
 
   test('courtyard mode lets detectives tag both delivery frames across moments', async () => {

@@ -38,7 +38,8 @@ describe('TondoCamera', () => {
     })
 
     const status = () => host.querySelector('[role="status"]')!
-    expect(status().textContent).toBe('The two harbor clocks do not yet agree.')
+    expect(status().textContent).toBe('7 min slow — tap + 7 times to match.')
+    expect(host.querySelectorAll('.clock-table tr.is-row-match')).toHaveLength(0)
 
     const plus = host.querySelector<HTMLButtonElement>('button[aria-label="Add one minute"]')!
     for (let i = 0; i < 7; i++) {
@@ -50,6 +51,7 @@ describe('TondoCamera', () => {
     expect(host.querySelector('output')?.textContent).toBe('+7 min')
     expect(status().textContent).toBe('Both Pier 14 harbor clocks agree.')
     expect(status().classList.contains('synced')).toBe(true)
+    expect(host.querySelectorAll('.clock-table tr.is-row-match')).toHaveLength(2)
   })
 
   test('apron mode lets detectives tag both forklift frames across moments', async () => {
