@@ -2954,3 +2954,81 @@ dialog:has(.notes-sheet) .sheet h2 {
   background: #f6dfdc;
   color: #7c180f;
 }
+
+/* Phase 29 (5/7): Desk Settings brushed-brass switches, brass faders & Account sync cardstock panels. */
+.sheet .switch,
+.desk .switch {
+  color: #1e1a15;
+  border-top-color: #c7b798;
+}
+.sheet .switch i,
+.desk .switch i {
+  background: #c2b394;
+  border: 1px solid #968565;
+  box-shadow: inset 0 1px 3px #0000002e;
+}
+.sheet .switch i::after,
+.desk .switch i::after {
+  background: linear-gradient(180deg, #fffdf8 0%, #efe6d3 100%);
+  box-shadow: 0 1px 3px #0000004d;
+}
+.sheet .switch[aria-checked='true'] i,
+.desk .switch[aria-checked='true'] i {
+  background: #a37014;
+  border-color: #724c08;
+}
+.sheet .switch[aria-checked='true'] i::after,
+.desk .switch[aria-checked='true'] i::after {
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd5 100%);
+}
+.sheet .volume-sliders {
+  border-top-color: #c7b798;
+}
+.sheet .slider-row {
+  color: #1e1a15;
+}
+.sheet .slider-row b {
+  color: #8a5d0d;
+}
+.sheet .slider-row input[type='range'] {
+  accent-color: #a37014;
+}
+.audio-cue {
+  background: #16120df0;
+  border-color: #6b573e;
+  color: #efe5cf;
+}
+
+.sync-block {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: var(--paper-ink);
+  box-shadow: 0 3px 10px #20160a12;
+}
+.sync-block strong {
+  color: #1a1611;
+}
+.cloud-note svg,
+.cloud-signed svg {
+  color: #8a5d0d;
+}
+.conflict-box {
+  background: #f5ebd5;
+  border: 1px solid #b58118;
+  border-radius: 3px;
+  color: #1a1611;
+}
+.conflict-card {
+  background: #fcf8ee;
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: #1e1a15;
+}
+.conflict-card small:last-child {
+  color: #5b4d3a;
+}
+.sync-status {
+  color: #145236 !important;
+  font-weight: 700;
+}
