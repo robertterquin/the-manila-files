@@ -119,17 +119,17 @@ test('open Case 03 Intramuros from districts map, solve all three chapters, bonu
   await press('Rafael')
   await page
     .getByRole('checkbox', {
-      name: 'Tomas Reyes rode out of the courtyard at 1:29 AM before the 1:38 AM vault entry',
+      name: 'Tomas Reyes rode out of the courtyard at 1:29 AM, before the 1:38 AM vault entry',
     })
     .check()
   await page
     .getByRole('checkbox', {
-      name: 'Aligned cameras (+5 min) place Atty. Navarro entering with keycard V-02 at 1:38 AM and exiting with the Ombudsman folder at 1:46 AM',
+      name: 'Synced vault cameras (+5 min) show Atty. Navarro entering at 1:38 AM and taking the audit folder',
     })
     .check()
   await page
     .getByRole('checkbox', {
-      name: 'Dual registries prove Atty. Rafael Navarro (R.N.) skimmed ₱145,000 via phantom clearances under die #09',
+      name: 'Atty. Rafael Navarro skimmed ₱145,000 using counterfeit city seal Die #09',
     })
     .check()
   await press('Submit assessment')

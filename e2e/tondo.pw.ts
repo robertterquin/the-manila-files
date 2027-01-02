@@ -123,17 +123,17 @@ test('open Case 04 Tondo from Manila District Map, solve all three chapters, bon
   await press('Clarissa')
   await page
     .getByRole('checkbox', {
-      name: 'Bong Pascual returned empty-handed to the repair shed at 2:10 AM before RFID P-01 unlocked Berth 4',
+      name: 'Bong Pascual returned empty-handed at 2:10 AM, before RFID P-01 opened Berth 4',
     })
     .check()
   await page
     .getByRole('checkbox', {
-      name: 'Aligned cameras (+7 min) place Atty. Clarissa entering via RFID P-01 at 2:13 AM and exiting with red seal packet C-414 at 2:16 AM',
+      name: 'Synced Berth 4 cameras (+7 min) show Atty. Clarissa entering at 2:13 AM and taking seal C-414',
     })
     .check()
   await page
     .getByRole('checkbox', {
-      name: 'Dual manifests prove Atty. Clarissa Del Rosario (C.D.R.) concealed ₱320,000 in forged-plate chassis linking J-184, B-409, and F-412',
+      name: 'Atty. Clarissa Del Rosario hid ₱320,000 in forged chassis linking Quiapo, Binondo, and Intramuros',
     })
     .check()
   await press('Submit assessment')

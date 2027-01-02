@@ -110,16 +110,18 @@ test('open Case 02 Binondo from districts map, solve all three chapters, and unl
   await press('Submit final assessment')
   await press('Marco')
   await page
-    .getByRole('checkbox', { name: 'Jun Bautista left the loading alley at 1:08 AM before the 1:15 AM entry' })
-    .check()
-  await page
     .getByRole('checkbox', {
-      name: 'Aligned cameras (−6 min) place Marco entering with spare key #3 at 1:15 AM and leaving with the ledger at 1:21 AM',
+      name: 'Jun Bautista drove out of the alley at 1:08 AM, before the 1:15 AM break-in',
     })
     .check()
   await page
     .getByRole('checkbox', {
-      name: 'Twin ledgers prove Marco Chua (M.C.) skimmed ₱18,400 via phantom duplicate J-184 disbursements',
+      name: 'Synced cameras (−6 min) show Marco unlocking the door at 1:15 AM and taking the ledger',
+    })
+    .check()
+  await page
+    .getByRole('checkbox', {
+      name: 'Marco Chua skimmed ₱18,400 by billing fake duplicate brake vouchers',
     })
     .check()
   await press('Submit assessment')

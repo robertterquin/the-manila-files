@@ -348,8 +348,8 @@ export const binondoAccuseGroups: readonly AccuseFindingGroup[] = [
     title: 'Clear the decoy suspect',
     prompt: 'Pick the 1 true statement about the warehouse courier.',
     options: [
-      ['courier', 'Jun Bautista left the loading alley at 1:08 AM before the 1:15 AM entry'],
-      ['dante', 'Dante Sy falsified warehouse receiving counts for twenty brake sets'],
+      ['courier', 'Jun Bautista drove out of the alley at 1:08 AM, before the 1:15 AM break-in'],
+      ['dante', 'Dante Sy faked the warehouse count for twenty brake sets'],
     ],
   },
   {
@@ -357,11 +357,8 @@ export const binondoAccuseGroups: readonly AccuseFindingGroup[] = [
     title: 'Prove the motive',
     prompt: 'Pick the 1 true statement about the missing money in the ledgers.',
     options: [
-      [
-        'ledger',
-        'Twin ledgers prove Marco Chua (M.C.) skimmed ₱18,400 via phantom duplicate J-184 disbursements',
-      ],
-      ['keys2', 'Only two rear stockroom keys existed in total'],
+      ['ledger', 'Marco Chua skimmed ₱18,400 by billing fake duplicate brake vouchers'],
+      ['keys2', 'Only two keys existed for the rear stockroom door'],
     ],
   },
   {
@@ -371,9 +368,9 @@ export const binondoAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'keySync',
-        'Aligned cameras (−6 min) place Marco entering with spare key #3 at 1:15 AM and leaving with the ledger at 1:21 AM',
+        'Synced cameras (−6 min) show Marco unlocking the door at 1:15 AM and taking the ledger',
       ],
-      ['shelf', 'Dr. Soriano confirmed falling stockroom boxes caused the injury'],
+      ['shelf', 'Dr. Soriano ruled the injury was caused by falling stockroom boxes'],
     ],
   },
 ]
@@ -617,9 +614,9 @@ export const intramurosAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'printer',
-        'Tomas Reyes rode out of the courtyard at 1:29 AM before the 1:38 AM vault entry',
+        'Tomas Reyes rode out of the courtyard at 1:29 AM, before the 1:38 AM vault entry',
       ],
-      ['nora', 'Nora Bautista held executive override keycard V-02 and entered the vault overnight'],
+      ['nora', 'Nora Bautista held vault override keycard V-02 overnight'],
     ],
   },
   {
@@ -627,11 +624,8 @@ export const intramurosAccuseGroups: readonly AccuseFindingGroup[] = [
     title: 'Prove the motive',
     prompt: 'Pick the 1 true statement about the counterfeit city seal and missing fees.',
     options: [
-      [
-        'registry',
-        'Dual registries prove Atty. Rafael Navarro (R.N.) skimmed ₱145,000 via phantom clearances under die #09',
-      ],
-      ['die04', 'Franchise folder F-412 carried the authorized counter dry-seal die #04'],
+      ['registry', 'Atty. Rafael Navarro skimmed ₱145,000 using counterfeit city seal Die #09'],
+      ['die04', 'Folder F-412 carried the genuine counter dry-seal Die #04'],
     ],
   },
   {
@@ -641,9 +635,9 @@ export const intramurosAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'vaultSync',
-        'Aligned cameras (+5 min) place Atty. Navarro entering with keycard V-02 at 1:38 AM and exiting with the Ombudsman folder at 1:46 AM',
+        'Synced vault cameras (+5 min) show Atty. Navarro entering at 1:38 AM and taking the audit folder',
       ],
-      ['stairs', 'Dr. Soriano confirmed an accidental stairwell fall caused the injury'],
+      ['stairs', 'Dr. Soriano ruled the injury was an accidental stairwell fall'],
     ],
   },
 ]
@@ -889,9 +883,9 @@ export const tondoAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'forklift',
-        'Bong Pascual returned empty-handed to the repair shed at 2:10 AM before RFID P-01 unlocked Berth 4',
+        'Bong Pascual returned empty-handed at 2:10 AM, before RFID P-01 opened Berth 4',
       ],
-      ['arturo', 'Capt. Arturo Valenzuela left MV Lakambini’s bridge at 2:14 AM carrying override badge P-01'],
+      ['arturo', 'Capt. Arturo Valenzuela left the bridge at 2:14 AM carrying badge P-01'],
     ],
   },
   {
@@ -901,9 +895,9 @@ export const tondoAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'manifest',
-        'Dual manifests prove Atty. Clarissa Del Rosario (C.D.R.) concealed ₱320,000 in forged-plate chassis linking J-184, B-409, and F-412',
+        'Atty. Clarissa Del Rosario hid ₱320,000 in forged chassis linking Quiapo, Binondo, and Intramuros',
       ],
-      ['ppa14', 'Flatbed NCB-814 entered Gate 14 with a verified Manila Port Authority Seal #14'],
+      ['ppa14', 'Truck NCB-814 entered Gate 14 with a genuine Port Authority seal'],
     ],
   },
   {
@@ -913,9 +907,9 @@ export const tondoAccuseGroups: readonly AccuseFindingGroup[] = [
     options: [
       [
         'berthSync',
-        'Aligned cameras (+7 min) place Atty. Clarissa entering via RFID P-01 at 2:13 AM and exiting with red seal packet C-414 at 2:16 AM',
+        'Synced Berth 4 cameras (+7 min) show Atty. Clarissa entering at 2:13 AM and taking seal C-414',
       ],
-      ['slip', 'Dr. Soriano ruled the injury an accidental slip against a mooring bollard'],
+      ['slip', 'Dr. Soriano ruled the injury was an accidental slip on the pier'],
     ],
   },
 ]
