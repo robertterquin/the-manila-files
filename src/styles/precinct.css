@@ -3387,3 +3387,70 @@ dialog .sheet > * {
   border: 1.5px solid #ecc04de0;
   box-shadow: 0 0 6px #00000099;
 }
+
+/* Phase 30 (7/9): Animated Manila Bay syndicate trail, active pin beacon & corkboard red-string glow. */
+.trail-link {
+  stroke-dasharray: 6 4;
+  animation: map-trail-march 2.2s linear infinite;
+}
+.trail-link.is-lit {
+  stroke-dasharray: 8 4;
+  animation: map-trail-march 1.35s linear infinite;
+}
+@keyframes map-trail-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.map-pin.is-focused::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 5px;
+  border: 2px solid var(--brass-light);
+  pointer-events: none;
+  animation: pin-beacon 2s var(--ease-out) infinite;
+}
+@keyframes pin-beacon {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+.red-string.is-active {
+  stroke-dasharray: 3 1.4;
+  animation: yarn-pulse 2.4s linear infinite;
+}
+.red-string.is-active.is-focused {
+  stroke: #ff8a7a;
+  stroke-width: 1.15;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 4px #ff6e5c99);
+}
+@keyframes yarn-pulse {
+  to {
+    stroke-dashoffset: -8.8;
+  }
+}
+.still .trail-link,
+.still .map-pin.is-focused::before,
+.still .red-string {
+  animation: none !important;
+}
+.still .map-pin.is-focused::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-link,
+  .map-pin.is-focused::before,
+  .red-string {
+    animation: none !important;
+  }
+  .map-pin.is-focused::before {
+    display: none;
+  }
+}
