@@ -2293,3 +2293,113 @@ dialog::backdrop {
 .desk .lab-unlock-note span {
   color: #1d573d;
 }
+
+/* Phase 28 (6/7): Suspects Board glossy mugshot prints, crooked ink stamps & debossed cardstock tabs. */
+.desk .suspect-card {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  color: var(--paper-ink);
+  box-shadow:
+    0 6px 16px #20160a1c,
+    inset 0 1px 0 #ffffffd9;
+}
+.desk .suspect-card.tag-prime {
+  border-color: var(--stamp-red);
+  box-shadow:
+    inset 0 2px 0 var(--stamp-red),
+    0 8px 20px #9f251a24;
+}
+.desk .suspect-card.tag-watch {
+  border-color: var(--stamp-amber);
+  box-shadow:
+    inset 0 2px 0 var(--stamp-amber),
+    0 6px 16px #80510520;
+}
+.desk .suspect-card.tag-cleared {
+  border-color: #2a755299;
+  opacity: 0.88;
+}
+.desk .suspect-head {
+  background: #ede2ca;
+  border-bottom: 1px dashed #b7a584;
+}
+.desk .suspect-head img {
+  padding: 3px;
+  background: #faf7f0;
+  border: 1px solid #b5a382;
+  border-radius: 2px;
+  box-shadow: 0 3px 8px #120c0626;
+}
+.desk .suspect-head h3 {
+  font-family: var(--serif);
+  color: #1a1611;
+}
+.desk .suspect-reason {
+  color: #362c20;
+}
+.desk .suspect-facts dt {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk .suspect-facts dd {
+  color: #2b2319;
+}
+.desk .suspect-stamp,
+.sheet .suspect-stamp {
+  border-radius: 2px;
+  border-width: 2px;
+  background: #faf5ebe6;
+  transform: rotate(-2.4deg);
+}
+.desk .stamp-prime,
+.sheet .stamp-prime {
+  border-color: var(--stamp-red);
+  color: var(--stamp-red);
+}
+.desk .stamp-watch,
+.sheet .stamp-watch {
+  border-color: var(--stamp-amber);
+  color: var(--stamp-amber);
+  transform: rotate(1.8deg);
+}
+.desk .stamp-cleared,
+.sheet .stamp-cleared {
+  border-color: var(--stamp-green);
+  color: #145236;
+  transform: rotate(-1.6deg);
+}
+.desk .suspect-tag-bar {
+  background: #dfd2b6;
+  border-top: 1px solid #bfa982;
+  padding: 8px;
+  gap: 5px;
+}
+.desk .stag-btn {
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4c3f2e;
+}
+.desk .stag-btn:hover {
+  background: #ebe0c8;
+  border-color: #b5a382;
+  color: #1a1611;
+}
+.desk .stag-btn.active.stag-prime,
+.desk .stag-btn.active.stag-watch,
+.desk .stag-btn.active.stag-cleared {
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: #f4ecdb;
+  box-shadow: 0 2px 6px #120c062e;
+}
+.desk .stag-btn.active.stag-prime {
+  background: #9f251a;
+  border-color: #6b150d;
+  color: #fdf6e9;
+}
+.desk .stag-btn.active.stag-cleared {
+  background: #196141;
+  border-color: #10422b;
+  color: #f3fbf6;
+}
