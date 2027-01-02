@@ -149,9 +149,6 @@
   margin: 20px 0 26px;
   align-items: stretch;
 }
-.charges-layout {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-}
 .paper-exhibit {
   min-width: 0;
   margin: 0;

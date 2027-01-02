@@ -166,10 +166,9 @@
 
 .syndicate-detail {
   padding: 13px 14px;
-  background: #0d151b;
-  border: 1px solid var(--line);
-  border-left: 3px solid #d9483b;
-  border-radius: 5px;
+  background: #13151a;
+  border: 1px solid #d9483b66;
+  border-radius: 6px;
   display: grid;
   gap: 6px;
 }

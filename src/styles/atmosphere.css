@@ -217,9 +217,9 @@
 .found-clue {
   padding: 10px 12px;
   margin: 10px 0 12px;
-  background: #0c141a;
-  border-left: 3px solid var(--gold);
-  border-radius: 3px;
+  background: #10191f;
+  border: 1px solid #ffcb3855;
+  border-radius: 6px;
   font-size: 13px;
   color: #e4eaed;
 }

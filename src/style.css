@@ -209,14 +209,6 @@ h3 {
     display: none;
   }
 }
-@keyframes home-breathe {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.035);
-  }
-}
 @keyframes lamp-pulse {
   from {
     opacity: 0.65;
@@ -225,8 +217,7 @@ h3 {
     opacity: 1;
   }
 }
-.home:after,
-.case-view:after {
+.home:after {
   content: '';
   position: absolute;
   inset: 0;
@@ -704,9 +695,10 @@ h3 svg {
   }
 }
 .case-view::after {
+  content: '';
   position: relative;
   min-height: 24px;
-  background: none;
+  pointer-events: none;
   order: 10;
 }
 .desk.compact {
@@ -1132,15 +1124,6 @@ blockquote em {
 .objects button:hover {
   color: var(--gold);
 }
-@keyframes rise {
-  from {
-    transform: translate(-50%, -85%);
-  }
-  to {
-    transform: translate(-50%, -165%);
-    opacity: 0;
-  }
-}
 @keyframes enter {
   from {
     transform: translateY(7px);
@@ -1301,9 +1284,6 @@ blockquote em {
   .icon {
     width: 40px;
     height: 40px;
-  }
-  .full {
-    display: none;
   }
   .guest,
   .place {
