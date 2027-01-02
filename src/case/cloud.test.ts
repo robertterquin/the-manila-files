@@ -9,7 +9,10 @@ import {
   type CloudConfig,
   type CloudSession,
 } from './cloud'
-import { createEnvelope } from './storage'
+import { startBinondo } from './binondo'
+import { startIntramuros } from './intramuros'
+import { startTondo } from './tondo'
+import { createEnvelope, detectConflict } from './storage'
 import { start } from './investigation'
 
 const cfg: CloudConfig = { url: 'https://demo.supabase.co', anonKey: 'anon-test-key' }
@@ -75,4 +78,37 @@ test('network failures degrade safely without corrupting state', async () => {
   expect((await pushCloudSave(session, createEnvelope(start('Cruz')), cfg, failingFetch)).ok).toBe(
     false,
   )
+})
+
+test('Season 01 multi-case bundle round-trips Cases 02-04 & ribbons with zero false conflicts and flags 401 expiry', async () => {
+  const q = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+  const fullEnv = createEnvelope(start('Ramos', 'det-2'), 5, {
+    case2: startBinondo('Ramos', q, 'det-2'),
+    case3: startIntramuros('Ramos', q, 'det-2'),
+    case4: startTondo('Ramos', q, 'det-2'),
+    challenges: { 'quiapo:terminal': ['clean-sweep', 'no-hints'] },
+  })
+
+  let savedRow: Record<string, unknown> | null = null
+  const pushFetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    savedRow = JSON.parse(String(init?.body)) as Record<string, unknown>
+    return new Response('{}', { status: 200 })
+  }) as unknown as typeof fetch
+
+  const pushed = await pushCloudSave(session, fullEnv, cfg, pushFetch)
+  expect(pushed.ok).toBe(true)
+  expect(savedRow).not.toBeNull()
+
+  const pullFetch = vi.fn(async () => new Response(JSON.stringify([savedRow]), { status: 200 })) as unknown as typeof fetch
+  const pulled = await pullCloudSave(session, cfg, pullFetch)
+  expect(pulled.ok).toBe(true)
+  expect(pulled.envelope).not.toBeNull()
+  expect(detectConflict(fullEnv, pulled.envelope!)).toBe(false)
+  expect(pulled.envelope?.case4?.name).toBe('Ramos')
+  expect(pulled.envelope?.challenges).toEqual({ 'quiapo:terminal': ['clean-sweep', 'no-hints'] })
+
+  const unauthFetch = vi.fn(async () => new Response('{}', { status: 401 })) as unknown as typeof fetch
+  const unauth = await pullCloudSave(session, cfg, unauthFetch)
+  expect(unauth.ok).toBe(false)
+  expect(unauth.unauthorized).toBe(true)
 })

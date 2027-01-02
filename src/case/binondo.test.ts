@@ -91,6 +91,19 @@ test('Case 02 accusation diagnostics target the right exhibit and decode rejects
   expect(diagnoseBinondoAccusation('marco', ['courier', 'keySync']).reopenAction).toBe('books')
   expect(decodeBinondo(null)).toBeNull()
   expect(decodeBinondo('{invalid')).toBeNull()
+
+  const base = startBinondo('Cruz', dummyQueue)
+  // Reject duplicate paid entries, locked bonus stages, empty search queues, and NaN scores.
+  expect(decodeBinondo(JSON.stringify({ ...base, paid: ['audit', 'audit'] }))).toBeNull()
+  expect(
+    decodeBinondo(JSON.stringify({ ...base, stage: 'bonus', bonusStage: 'differences' })),
+  ).toBeNull()
+  expect(
+    decodeBinondo(JSON.stringify({ ...base, stage: 'search', round: { ...base.round, queue: [] } })),
+  ).toBeNull()
+  expect(
+    decodeBinondo(JSON.stringify({ ...base, sceneScores: { storefront: -10 } })),
+  ).toBeNull()
 })
 
 import {

@@ -72,7 +72,7 @@ export function useSearchViewport({
   function focusAt(x: number, y: number) {
     const v = viewport
     const img = image.current
-    if (!v || !img) return
+    if (!v || !img || typeof v.scrollTo !== 'function') return
     v.scrollTo({
       left: img.parentElement!.offsetLeft + x * img.clientWidth - v.clientWidth / 2,
       top: img.parentElement!.offsetTop + y * img.clientHeight - v.clientHeight / 2,

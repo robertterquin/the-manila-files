@@ -74,5 +74,19 @@ describe('PresentShelf', () => {
     expect(buttons[0].classList.contains('active')).toBe(true)
     expect(buttons[1].getAttribute('aria-pressed')).toBe('false')
     expect(buttons[1].classList.contains('active')).toBe(false)
+
+    // Clicking the toggle collapses the shelf even while an exhibit remains active.
+    const toggle = host.querySelector<HTMLButtonElement>('button.present-toggle')!
+    await act(async () => {
+      toggle.click()
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(host.querySelectorAll('button.present-chip')).toHaveLength(0)
+
+    await act(async () => {
+      toggle.click()
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(host.querySelectorAll('button.present-chip')).toHaveLength(2)
   })
 })

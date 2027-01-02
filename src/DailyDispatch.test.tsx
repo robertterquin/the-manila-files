@@ -92,4 +92,36 @@ describe('DailyDispatch', () => {
     expect(writeText.mock.calls[0][0]).toContain('Daily Dispatch #731 (2027-01-01)')
     expect(host.textContent).toContain('Copied dispatch card')
   })
+
+  test('renders Pause control, Hint reveal ring (.reveal), and PanControls inside .zoom', async () => {
+    const onPause = vi.fn()
+    await act(async () => {
+      root.render(
+        <DailyDispatch prefs={prefs} dateKey="2027-01-01" onPause={onPause} onExit={() => {}} />,
+      )
+    })
+
+    const vp = host.querySelector<HTMLDivElement>('.viewport')!
+    vp.scrollTo = vi.fn()
+    Object.defineProperty(vp, 'clientWidth', { value: 360, configurable: true })
+    Object.defineProperty(vp, 'scrollWidth', { value: 800, configurable: true })
+
+    const img = host.querySelector<HTMLImageElement>('img')!
+    await act(async () => {
+      img.dispatchEvent(new Event('load'))
+    })
+
+    const pauseBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Pause"]')!
+    await act(async () => {
+      pauseBtn.click()
+    })
+    expect(onPause).toHaveBeenCalledTimes(1)
+
+    const hintBtn = host.querySelector<HTMLButtonElement>('button.hint')!
+    await act(async () => {
+      hintBtn.click()
+    })
+    expect(host.querySelector('.reveal')).not.toBeNull()
+    expect(host.querySelector('.zoom .pan')).not.toBeNull()
+  })
 })

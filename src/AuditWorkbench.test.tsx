@@ -116,4 +116,32 @@ describe('AuditWorkbench', () => {
     expect(host.querySelector('.audit-top-prompt')?.classList.contains('is-linked')).toBe(true)
     expect(forged.classList.contains('is-flagged')).toBe(true)
   })
+
+  test('inline object-creating onLinkedChange callback does not trigger an infinite re-render loop', async () => {
+    let renders = 0
+    function InlineCallbackHarness() {
+      renders += 1
+      const [map, setMap] = useState<Record<string, boolean>>({})
+      return (
+        <AuditWorkbench
+          step1Label="Compare waybills"
+          step2Label="Question Cardo & answer"
+          linked={!!map.waybill}
+          exhibits={(goStep2) => (
+            <WaybillAuditEvidence
+              onLinkedChange={(v) => setMap((cur) => ({ ...cur, waybill: v }))}
+              onContinue={goStep2}
+            />
+          )}
+          interview={<div>Cardo</div>}
+          finding={<div>Finding</div>}
+        />
+      )
+    }
+
+    await act(async () => {
+      root.render(<InlineCallbackHarness />)
+    })
+    expect(renders).toBeLessThanOrEqual(4)
+  })
 })
