@@ -287,21 +287,22 @@
     height: 18px;
   }
   .zoom {
-    bottom: 6px;
-    right: 8px;
+    bottom: 4px;
+    right: 6px;
+    left: 6px;
   }
   .zoom-stack {
     flex-direction: column-reverse;
     gap: 4px;
   }
   .zoom button {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
   .zoom button.zoom-readout {
-    min-width: 38px;
-    height: 32px;
-    padding: 0 5px;
+    min-width: 32px;
+    height: 28px;
+    padding: 0 4px;
     font-size: 10px;
   }
   .tap-mode .zoom button.zoom-readout {

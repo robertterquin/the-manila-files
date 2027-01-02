@@ -54,6 +54,8 @@ export function SpokenLine({
   return (
     <blockquote
       ref={blockRef}
+      aria-live={typing ? 'off' : 'polite'}
+      aria-atomic="true"
       tabIndex={typing ? 0 : undefined}
       role={typing ? 'button' : undefined}
       aria-label={typing ? 'Reveal full dialogue line' : undefined}
@@ -69,16 +71,9 @@ export function SpokenLine({
         }
       }}
     >
-      <b aria-hidden="true">{speaker}</b>
-      <span aria-hidden="true">
-        “{text.slice(0, shown)}
-        {typing && <span className="type-cursor" aria-hidden="true" />}”
-      </span>
-      <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {speaker}: {text}
-        {showTranslation && translation ? ` — ${translation}` : ''}
-      </span>
-      {showTranslation && translation && <em aria-hidden="true">{translation}</em>}
+      <b>{speaker}</b>“{text.slice(0, shown)}
+      {typing && <span className="type-cursor" aria-hidden="true" />}”
+      {showTranslation && translation && <em>{translation}</em>}
     </blockquote>
   )
 }

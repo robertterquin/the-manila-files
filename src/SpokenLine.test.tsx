@@ -60,7 +60,7 @@ describe('SpokenLine', () => {
     expect(quote.classList.contains('is-typing')).toBe(false)
   })
 
-  test('announces complete dialogue in an sr-only live span and reveals via Enter key', async () => {
+  test('suppresses live-region spam while typing, enables aria-live once complete, and reveals via Enter key', async () => {
     vi.useFakeTimers()
     const line = 'Hawak ni Cora ang lumang voucher.'
     await act(async () => {
@@ -69,15 +69,14 @@ describe('SpokenLine', () => {
       )
     })
     const quote = host.querySelector('blockquote')!
-    expect(quote.getAttribute('aria-live')).toBeNull()
+    expect(quote.getAttribute('aria-live')).toBe('off')
     expect(quote.getAttribute('tabindex')).toBe('0')
-    const live = host.querySelector('[aria-live="polite"]')!
-    expect(live.textContent).toBe('Lia: ' + line)
 
     await act(async () => {
       quote.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     })
     expect(quote.classList.contains('is-typing')).toBe(false)
+    expect(quote.getAttribute('aria-live')).toBe('polite')
     expect(quote.getAttribute('tabindex')).toBeNull()
   })
 
