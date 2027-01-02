@@ -55,8 +55,16 @@ describe('Daily Manila Dispatch engine', () => {
     expect(r1.history.streak).toBe(1)
     expect(r1.record.medal).toBe('silver')
 
-    // Replaying same day with higher score improves record without incrementing streak twice.
-    const r1Better = recordDailyResult(d1, 28500, 31000, 0, 0, r1.history)
+    // Replaying same day with a clean Gold medal upgrades Silver even if score is slightly lower.
+    const r1Messy = recordDailyResult(d1, 24500, 34000, 1, 0, r1.history)
+    expect(r1Messy.improved).toBe(true)
+    expect(r1Messy.record.medal).toBe('silver')
+    const r1Gold = recordDailyResult(d1, 24200, 36000, 0, 0, r1Messy.history)
+    expect(r1Gold.improved).toBe(true)
+    expect(r1Gold.record.medal).toBe('gold')
+
+    // Replaying same day with higher Gold score improves record without incrementing streak twice.
+    const r1Better = recordDailyResult(d1, 28500, 31000, 0, 0, r1Gold.history)
     expect(r1Better.improved).toBe(true)
     expect(r1Better.history.streak).toBe(1)
     expect(r1Better.record.medal).toBe('gold')

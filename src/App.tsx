@@ -335,11 +335,13 @@ export function App() {
   }
   const dismiss = () =>
     setPanel(
-      inCase && (panel === 'help' || panel === 'settings' || panel === 'medals') ? 'pause' : null,
+      (inCase || dailyOpen) && (panel === 'help' || panel === 'settings' || panel === 'medals')
+        ? 'pause'
+        : null,
     )
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!panel && inCase && e.key === 'Escape') {
+      if (!panel && (inCase || dailyOpen) && e.key === 'Escape') {
         e.preventDefault()
         pushGuard('panel:pause')
         setPanel('pause')
@@ -429,7 +431,7 @@ export function App() {
     }
     const change = () => setFull(!!document.fullscreenElement)
     const hide = () => {
-      if (document.hidden && searching && !panel) setPanel('pause')
+      if (document.hidden && (searching || dailyOpen) && !panel) setPanel('pause')
     }
     document.addEventListener('fullscreenchange', change)
     document.addEventListener('keydown', onKeyDown)
@@ -539,6 +541,7 @@ export function App() {
         <DailyDispatch
           prefs={prefs}
           paused={!!panel}
+          onPause={() => openPanel('pause')}
           onExit={() => setDailyOpen(false)}
         />
       ) : !inCase ? (
@@ -1145,13 +1148,15 @@ export function App() {
       {panel === 'pause' && (
         <Sheet title="Paused" close={dismiss}>
           <p>
-            {activeCase === 'tondo'
-              ? 'Case 04 · Huling Pantalan'
-              : activeCase === 'intramuros'
-                ? 'Case 03 · Selyo ng Lungsod'
-                : activeCase === 'binondo'
-                  ? 'Case 02 · Kambal na Tala'
-                  : 'Case 01 · Huling Biyahe'}
+            {dailyOpen
+              ? `Daily Manila Dispatch #${todayDispatch.dispatchNumber}`
+              : activeCase === 'tondo'
+                ? 'Case 04 · Huling Pantalan'
+                : activeCase === 'intramuros'
+                  ? 'Case 03 · Selyo ng Lungsod'
+                  : activeCase === 'binondo'
+                    ? 'Case 02 · Kambal na Tala'
+                    : 'Case 01 · Huling Biyahe'}
           </p>
           <button className="primary" onClick={dismiss}>
             <Play />

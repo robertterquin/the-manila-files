@@ -222,19 +222,50 @@ export function emptyDailyHistory(): DailyHistory {
   return { streak: 0, bestStreak: 0, lastCompletedDate: null, records: {} }
 }
 
+const medalRank: Record<DailyMedal, number> = { bronze: 0, silver: 1, gold: 2 }
+
+function validDailyRecord(raw: unknown): raw is DailyRecord {
+  if (!raw || typeof raw !== 'object') return false
+  const r = raw as Record<string, unknown>
+  return (
+    typeof r.dateKey === 'string' &&
+    typeof r.scene === 'string' &&
+    typeof r.score === 'number' &&
+    Number.isFinite(r.score) &&
+    r.score >= 0 &&
+    typeof r.elapsed === 'number' &&
+    Number.isFinite(r.elapsed) &&
+    r.elapsed >= 0 &&
+    typeof r.misses === 'number' &&
+    Number.isFinite(r.misses) &&
+    r.misses >= 0 &&
+    typeof r.hintsSpent === 'number' &&
+    Number.isFinite(r.hintsSpent) &&
+    r.hintsSpent >= 0 &&
+    (r.medal === 'gold' || r.medal === 'silver' || r.medal === 'bronze')
+  )
+}
+
 export function loadDailyHistory(): DailyHistory {
   try {
     const raw = JSON.parse(window.localStorage.getItem(dailyStorageKey) || 'null')
     if (!raw || typeof raw !== 'object') return emptyDailyHistory()
-    const streak = typeof raw.streak === 'number' && raw.streak >= 0 ? Math.floor(raw.streak) : 0
+    const streak =
+      typeof raw.streak === 'number' && Number.isFinite(raw.streak) && raw.streak >= 0
+        ? Math.floor(raw.streak)
+        : 0
     const bestStreak =
-      typeof raw.bestStreak === 'number' && raw.bestStreak >= 0 ? Math.floor(raw.bestStreak) : 0
+      typeof raw.bestStreak === 'number' && Number.isFinite(raw.bestStreak) && raw.bestStreak >= 0
+        ? Math.floor(raw.bestStreak)
+        : 0
     const lastCompletedDate =
       typeof raw.lastCompletedDate === 'string' ? raw.lastCompletedDate : null
-    const records =
-      raw.records && typeof raw.records === 'object'
-        ? (raw.records as Record<string, DailyRecord>)
-        : {}
+    const records: Record<string, DailyRecord> = {}
+    if (raw.records && typeof raw.records === 'object') {
+      for (const [k, v] of Object.entries(raw.records as Record<string, unknown>)) {
+        if (validDailyRecord(v)) records[k] = v
+      }
+    }
     return { streak, bestStreak, lastCompletedDate, records }
   } catch {
     return emptyDailyHistory()
@@ -259,7 +290,10 @@ export function recordDailyResult(
 ): { history: DailyHistory; record: DailyRecord; improved: boolean } {
   const medal = dailyMedal(score, misses, hintsSpent)
   const existing = current.records[dispatch.dateKey]
-  const improved = !existing || score > existing.score
+  const improved =
+    !existing ||
+    medalRank[medal] > medalRank[existing.medal] ||
+    (medalRank[medal] === medalRank[existing.medal] && score > existing.score)
   const record: DailyRecord = improved
     ? {
         dateKey: dispatch.dateKey,

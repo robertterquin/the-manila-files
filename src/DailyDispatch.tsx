@@ -8,6 +8,7 @@ import {
   Flame,
   Lightbulb,
   Medal,
+  Pause,
   RefreshCw,
   Search,
   Sparkles,
@@ -19,6 +20,7 @@ import type { SettingsState } from './App'
 import { sound } from './audio'
 import {
   dailyDispatch,
+  dailyMedal,
   formatDispatchCard,
   loadDailyHistory,
   recordDailyResult,
@@ -51,11 +53,13 @@ export function DailyDispatch({
   prefs,
   paused = false,
   dateKey,
+  onPause,
   onExit,
 }: {
   prefs: SettingsState
   paused?: boolean
   dateKey?: string
+  onPause?: () => void
   onExit: () => void
 }) {
   const resolvedKey = dateKey ?? todayKey()
@@ -84,6 +88,13 @@ export function DailyDispatch({
     null,
   )
   const touchEndGuard = useRef(0)
+  const copyTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current)
+    }
+  }, [])
 
   const { zoom, resize, focusAt, loupeOn, setLoupeOn, loupePos, setLoupePos, wideTray } =
     useSearchViewport({
@@ -113,6 +124,10 @@ export function DailyDispatch({
     let last = performance.now()
     const id = window.setInterval(() => {
       const now = performance.now()
+      if (document.hidden) {
+        last = now
+        return
+      }
       const dt = Math.min(250, now - last)
       last = now
       setRound((cur) => (cur.queue.length ? advanceIntramurosRound(cur, dt) : cur))
@@ -250,7 +265,8 @@ export function DailyDispatch({
       /* Clipboard fallback still confirms text preview is visible on screen. */
     }
     setCopied(true)
-    window.setTimeout(() => setCopied(false), 2600)
+    if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current)
+    copyTimer.current = window.setTimeout(() => setCopied(false), 2600)
   }
 
   function replayToday() {
@@ -268,6 +284,7 @@ export function DailyDispatch({
   if (completed) {
     const tally = intramurosBonus(round)
     const total = intramurosTotal(round)
+    const runMedal = dailyMedal(total, round.misses, round.hintsSpent)
     const cardText = formatDispatchCard(dispatch, completed, history.streak)
     return (
       <section className="case-view daily-view">
@@ -286,9 +303,9 @@ export function DailyDispatch({
               Daily Dispatch #{dispatch.dispatchNumber} · {dispatch.dateKey}
             </div>
             <h2>Dispatch complete</h2>
-            <div className={'daily-medal medal-' + completed.medal}>
+            <div className={'daily-medal medal-' + runMedal}>
               <Medal size={20} />
-              <strong>{completed.medal.toUpperCase()} MEDAL</strong>
+              <strong>{runMedal.toUpperCase()} MEDAL</strong>
               <span>
                 {dispatch.scene.name} · {dispatch.scene.district}
               </span>
@@ -306,7 +323,10 @@ export function DailyDispatch({
                 <Trophy size={14} /> Best streak: <b>{history.bestStreak}</b>
               </span>
               <span>
-                <Sparkles size={14} /> Today’s best: <b>{completed.score.toLocaleString('en-US')}</b>
+                <Sparkles size={14} /> Today’s best:{' '}
+                <b>
+                  {completed.score.toLocaleString('en-US')} ({completed.medal.toUpperCase()})
+                </b>
               </span>
             </div>
             <pre className="dispatch-preview" aria-label="Daily dispatch summary card">
@@ -357,6 +377,17 @@ export function DailyDispatch({
             )}
           </div>
           <b>{round.points.toLocaleString('en-US')}</b>
+          {onPause && (
+            <button
+              type="button"
+              className="icon"
+              aria-label="Pause"
+              title="Pause (Esc)"
+              onClick={onPause}
+            >
+              <Pause />
+            </button>
+          )}
         </div>
       </header>
 
