@@ -1,0 +1,71 @@
+/* Phases 24-25: Tactile Precinct redesign. Shared Manila cardstock, brass and ink primitives. */
+
+/* Stacked physical Manila folder: a second sheet peeks out behind the top sheet. */
+.folder-stack {
+  position: relative;
+  z-index: 1;
+}
+.folder-stack::before {
+  content: '';
+  position: absolute;
+  inset: 5px -5px -5px 6px;
+  z-index: -1;
+  background: linear-gradient(180deg, #cbb994 0%, #baa67e 100%);
+  border: 1px solid #8f7d5d;
+  border-radius: 3px;
+  box-shadow: 0 18px 40px #00000085;
+}
+.manila-sheet {
+  color: var(--paper-ink);
+  background:
+    radial-gradient(110% 90% at 50% 35%, #fffbf07a 0%, #d4c29e2e 100%),
+    linear-gradient(178deg, #f2e9d5 0%, #e7dbc0 58%, #decea9 100%);
+  border: 1px solid #a89572;
+  border-radius: 3px;
+  box-shadow:
+    0 14px 34px #00000070,
+    inset 0 1px 0 #fffdf6cc,
+    inset 0 0 28px #8a724824;
+}
+
+/* Die-cut numbered cardstock tabs. */
+.manila-tab {
+  position: relative;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: #4f4331;
+  background: linear-gradient(180deg, #d7c7a6 0%, #c6b48f 100%);
+  border: 1px solid #9d8b6b;
+  border-bottom: 0;
+  border-radius: 7px 10px 0 0;
+}
+.manila-tab:hover {
+  color: #262018;
+  background: linear-gradient(180deg, #e5d7ba 0%, #d4c4a2 100%);
+}
+.manila-tab.is-open {
+  z-index: 3;
+  color: #1a1611;
+  background: linear-gradient(180deg, #f4ecda 0%, #f1e7d3 100%);
+  box-shadow: 0 -3px 8px #00000024;
+}
+.manila-tab small {
+  font: 700 10px var(--data);
+  opacity: 0.65;
+  margin-right: 5px;
+}
+
+/* Stationery slip with soft grounded depth. */
+.paper-slip {
+  color: var(--paper-ink);
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c9ba9b;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 12px #20160a1c,
+    inset 0 1px 0 #ffffffd9;
+}
+.paper-slip.is-warm {
+  background: linear-gradient(180deg, #faf2e2 0%, #eee1c6 100%);
+  border-color: #c4ab84;
+}
