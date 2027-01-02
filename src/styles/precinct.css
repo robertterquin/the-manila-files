@@ -2403,3 +2403,123 @@ dialog::backdrop {
   border-color: #10422b;
   color: #f3fbf6;
 }
+
+/* Phase 28 (7/7): Red-ruled lined Detective Pocketbook drawer. */
+dialog:has(.notes-sheet) {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 26px, #9484662c 26px 27px),
+    linear-gradient(180deg, #faf4e6 0%, #f0e4ca 100%);
+}
+dialog:has(.notes-sheet) .sheet > header {
+  border-bottom: 2px solid var(--stamp-red);
+}
+dialog:has(.notes-sheet) .sheet h2 {
+  color: #8f2218;
+}
+.pocketbook-tabs {
+  background: #dfd2b6;
+  border: 1px solid #b9a786;
+  border-radius: 3px;
+}
+.pocketbook-tab {
+  color: #4c3f2e;
+  border-radius: 2px;
+}
+.pocketbook-tab:hover {
+  color: #1a1611;
+  background: #ebe0c8;
+}
+.pocketbook-tab.active {
+  border-color: #0e0b08;
+  background: #1c1814;
+  color: #f4ecdb;
+}
+.pocketbook-pill {
+  background: #0000001c;
+}
+.pocketbook-tab.active .pocketbook-pill {
+  background: #ffffff24;
+  color: var(--brass-light);
+}
+.pocketbook-hint,
+.pocketbook-count {
+  color: #5b4d3a;
+}
+.notes-milestones li {
+  color: #5b4d3a;
+}
+.notes-milestones li.done {
+  color: #1a1611;
+  font-weight: 600;
+}
+.note-box {
+  border-color: #9e8c6b;
+  background: #fcf8ee;
+}
+.notes-milestones li.done .note-box {
+  border-color: var(--stamp-green);
+  background: var(--stamp-green);
+  color: #f3fbf6;
+}
+.notes-jotted {
+  border-color: var(--stamp-green);
+  background: #e1efe5;
+  color: #145236;
+}
+.notes-clear {
+  color: #6b5a42;
+}
+.notes-clear:hover {
+  color: var(--stamp-red);
+}
+.notes-pad {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 24px, #94846630 24px 25px),
+    #fcf8ee;
+  border: 1px solid #b5a382;
+  color: #1c1712;
+  border-radius: 3px;
+}
+.pocketbook-clue,
+.pocketbook-suspect {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c5b492;
+  border-radius: 3px;
+  box-shadow: 0 3px 8px #20160a14;
+}
+.pocketbook-clue-head strong,
+.pocketbook-suspect-id strong,
+.pocketbook-suspect-notes b {
+  color: #1a1611;
+}
+.pocketbook-clue p,
+.pocketbook-suspect-notes {
+  color: #3a3022;
+}
+.pocketbook-suspect-id span {
+  color: #63543f;
+}
+.pocketbook-suspect-top img {
+  border-radius: 2px;
+  border: 1px solid #b5a382;
+}
+.pocketbook-kind {
+  background: #e1efe5;
+  border-color: #2a755266;
+  color: #145236;
+}
+.pocketbook-kind.kind-record {
+  background: #e1ecf2;
+  border-color: #1a5c6666;
+  color: #16495c;
+}
+.pocketbook-kind.kind-inference {
+  background: #f5ead2;
+  border-color: #96640d66;
+  color: #7d520c;
+}
+.pocketbook-empty {
+  background: #e9dec4;
+  border-color: #b4a383;
+  color: #5b4d3a;
+}
