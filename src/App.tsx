@@ -753,37 +753,39 @@ export function App() {
             </div>
             {controls}
           </header>
-          <div className="menu">
-            <Title />
-            <p className="home-guide" aria-label="How a case works">
-              Search scenes, compare clues, and name the culprit across four rainy Manila districts.
-            </p>
-            <button
-              className="primary menu-start"
-              aria-label={activeProfile ? 'Continue' : 'Start investigation'}
-              onClick={resume}
-            >
-              <Play fill="currentColor" size={18} />
-              <span className="menu-start-copy">
-                <strong>{activeProfile ? 'Continue' : 'Start investigation'}</strong>
-                <small aria-hidden="true">
-                  {activeProfile
-                    ? `Det. ${activeProfile.name} · ${seasonMasteryStars(file, case2, case3, case4)} / 180 ★ · ${careerRank(seasonMasteryStars(file, case2, case3, case4)).title}`
-                    : 'Case 01 Quiapo · Play free in browser'}
-                </small>
-              </span>
-              <ChevronRight className="ml-auto" size={20} />
-            </button>
-            <div className="links">
-              <button onClick={() => openPanel('files')}>
-                <FolderOpen />
-                Case files
+          <div className="home-stage">
+            <div className="menu">
+              <Title />
+              <p className="home-guide" aria-label="How a case works">
+                Search scenes, compare clues, and name the culprit across four rainy Manila districts.
+              </p>
+              <button
+                className="primary menu-start"
+                aria-label={activeProfile ? 'Continue' : 'Start investigation'}
+                onClick={resume}
+              >
+                <Play fill="currentColor" size={18} />
+                <span className="menu-start-copy">
+                  <strong>{activeProfile ? 'Continue' : 'Start investigation'}</strong>
+                  <small aria-hidden="true">
+                    {activeProfile
+                      ? `Det. ${activeProfile.name} · ${seasonMasteryStars(file, case2, case3, case4)} / 180 ★ · ${careerRank(seasonMasteryStars(file, case2, case3, case4)).title}`
+                      : 'Case 01 Quiapo · Play free in browser'}
+                  </small>
+                </span>
+                <ChevronRight className="ml-auto" size={20} />
               </button>
-              <i />
-              <button onClick={() => openPanel('help')}>
-                <CircleHelp />
-                How to play
-              </button>
+              <div className="links">
+                <button onClick={() => openPanel('files')}>
+                  <FolderOpen />
+                  Case files
+                </button>
+                <i />
+                <button onClick={() => openPanel('help')}>
+                  <CircleHelp />
+                  How to play
+                </button>
+              </div>
             </div>
             <button
               type="button"
@@ -800,6 +802,7 @@ export function App() {
                   Daily Dispatch #{todayDispatch.dispatchNumber}
                 </span>
                 <em>{todayDispatch.scene.district}</em>
+                <span className="daily-ticket-sub">2-min timed search · No login</span>
               </span>
               <small className="rubber-stamp">
                 {todayDailyRecord
