@@ -6,9 +6,26 @@
   --serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   font-family: var(--font);
   --ink: #f6f4eb;
-  --muted: #9eb0ba;
+  --muted: #b5a88f;
   color: var(--ink);
-  background: #090e12;
+  background: #110e0b;
+  /* Precinct desk: lamp-lit mahogany, aged Manila cardstock, brass, ink */
+  --desk: #110e0b;
+  --desk-raise: #1b1610;
+  --desk-line: #3a2e21;
+  --manila: #ecdfc3;
+  --manila-light: #f6eedb;
+  --manila-deep: #d9c8a2;
+  --manila-edge: #a89572;
+  --paper-ink: #1f1a15;
+  --paper-muted: #5a4d3b;
+  --brass: #d49c24;
+  --brass-light: #ecc04d;
+  --brass-dark: #966a10;
+  --stamp-red: #9f251a;
+  --stamp-green: #196141;
+  --stamp-amber: #805105;
+  --data: var(--mono);
   --gold: #ffcb38;
   --district: #ffcb38;
   --district-soft: #ffcb3822;
@@ -21,7 +38,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
   caret-color: var(--gold);
-  scrollbar-color: #39464f #080d11;
+  scrollbar-color: #4a3c2d #0d0a08;
   scrollbar-width: thin;
 }
 ::selection {
@@ -82,7 +99,7 @@ h3 {
   height: 100%;
   position: relative;
   isolation: isolate;
-  background: #080d11;
+  background: #0d0a08;
 }
 .home:before {
   content: '';
