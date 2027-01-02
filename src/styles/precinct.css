@@ -200,3 +200,12 @@
   background: #a8281cd9;
   transform: rotate(-1.8deg);
 }
+
+/* Type roles: serif for titles, humanist sans for reading, mono only for data. */
+.font-data {
+  font-family: var(--data);
+  font-variant-numeric: tabular-nums;
+}
+.font-display {
+  font-family: var(--serif);
+}
