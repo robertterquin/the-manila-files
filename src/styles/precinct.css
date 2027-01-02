@@ -520,3 +520,84 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     grid-template-columns: 1fr;
   }
 }
+
+/* Daily Dispatch results and Case Archive: warm stationery slips on the walnut desk. */
+.daily-medal,
+.daily-stats-row,
+.archive-legend {
+  background: #1b1610;
+  border-color: var(--desk-line);
+  border-radius: 3px;
+}
+.daily-stats-row,
+.archive-legend span {
+  color: #d3c7b0;
+}
+.dispatch-preview {
+  color: #e7dcc5;
+  background: #120e0a;
+  border-color: #5c4a35;
+  border-radius: 3px;
+}
+.daily-medal.medal-gold {
+  border-color: #d49c24aa;
+  background: linear-gradient(90deg, #d49c2426, #1b1610);
+}
+.daily-medal.medal-silver {
+  background: linear-gradient(90deg, #cfc6b422, #1b1610);
+  border-color: #cfc6b4aa;
+}
+.daily-medal.medal-bronze {
+  background: linear-gradient(90deg, #b4743c26, #1b1610);
+}
+.archive-row {
+  color: var(--paper-ink);
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c9ba9b;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 12px #0000003d,
+    inset 0 1px 0 #ffffffd9;
+}
+.archive-row.is-locked {
+  background: #e6dac0d9;
+  border: 1px dashed #a99674;
+  box-shadow: none;
+}
+.archive-row img {
+  border-color: #a89676;
+  border-radius: 2px;
+}
+.archive-info strong {
+  font: 700 14px/1.3 var(--serif);
+  color: #1a1611;
+}
+.archive-info .label {
+  color: #8a5d0d;
+}
+.ribbon-chip {
+  border: 1px dashed #8f7d5d;
+  border-radius: 2px;
+  background: transparent;
+  color: #5a4d3b;
+}
+.ribbon-chip.earned {
+  border: 2px solid var(--stamp-green);
+  background: #e1efe5;
+  color: #145236;
+  transform: rotate(-1.5deg);
+}
+.archive-launch {
+  color: #f6eedc;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  border: 1px solid #0e0b08;
+}
+.archive-launch:hover:not(:disabled) {
+  color: #19140c;
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass) 100%);
+}
+.archive-launch:disabled {
+  color: #6e604a;
+  background: #d5c7a6;
+  border-color: #a99674;
+}
