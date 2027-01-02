@@ -3454,3 +3454,67 @@ dialog .sheet > * {
     display: none;
   }
 }
+
+/* Phase 30 (8/9): CCTV blinking REC LED, horizontal tracking glitch scrub & emerald sync-lock pulse. */
+.camera-hud b {
+  animation: rec-led-blink 1.15s steps(2, start) infinite;
+}
+@keyframes rec-led-blink {
+  50% {
+    opacity: 0.22;
+  }
+}
+.camera-switch-flash {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.28) 0 2px,
+      rgba(120, 210, 220, 0.12) 2px 5px
+    );
+  animation: cam-tracking-glitch 0.22s steps(3) forwards;
+}
+@keyframes cam-tracking-glitch {
+  0% {
+    opacity: 0.92;
+    transform: translateX(-4px) scaleY(1.04);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(4px) scaleY(1.01);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0) scaleY(1);
+  }
+}
+.desk .camera-review:has(.clock-match.synced) {
+  border-color: #3bb273;
+  animation: cctv-sync-lock 0.7s var(--ease-out) both;
+}
+.desk .camera-review:has(.clock-match.synced) .camera-figure {
+  border-color: #3bb27399;
+}
+@keyframes cctv-sync-lock {
+  0% {
+    box-shadow:
+      0 0 0 0 #3bb273d9,
+      inset 0 0 28px #3bb27380;
+  }
+  100% {
+    box-shadow:
+      0 0 0 10px #3bb27300,
+      inset 0 2px 14px #000000a6;
+  }
+}
+.still .camera-hud b,
+.still .camera-switch-flash,
+.still .camera-review:has(.clock-match.synced) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .camera-hud b,
+  .camera-switch-flash,
+  .camera-review:has(.clock-match.synced) {
+    animation: none !important;
+  }
+}
