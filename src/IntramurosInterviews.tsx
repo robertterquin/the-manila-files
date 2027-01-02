@@ -229,6 +229,12 @@ const rosaQuestions: readonly {
   },
 ]
 
+const rosaRouteLabels: Record<'who' | 'cup' | 'sedan', string> = {
+  who: 'Opened with courtyard cart sighting (Tomas follow-up unlocked)',
+  cup: 'Opened with 1:10 AM barako coffee ticket K-214',
+  sedan: 'Opened with dark official sedan sighting',
+}
+
 export function RosaInterview({
   file,
   write,
@@ -277,6 +283,12 @@ export function RosaInterview({
           instant={still}
           reaction={!!presented}
         />
+        {file.rosaRoute && (
+          <div className="route-chip">
+            <span className="label">Interview route</span>
+            <span>{rosaRouteLabels[file.rosaRoute]}</span>
+          </div>
+        )}
         {pressed ? (
           <div className="branch-recovery">
             <p className="fine">

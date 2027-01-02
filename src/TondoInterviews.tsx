@@ -231,6 +231,12 @@ const cecilQuestions: readonly {
   },
 ]
 
+const cecilRouteLabels: Record<'seals' | 'coffee' | 'truck', string> = {
+  seals: 'Opened with red seal tag C-414 & radio warning',
+  coffee: 'Opened with post-2:00 AM rain-slicker sighting',
+  truck: 'Opened with Bay 7 forklift run (Bong follow-up unlocked)',
+}
+
 export function CecilInterview({
   file,
   write,
@@ -281,6 +287,12 @@ export function CecilInterview({
           instant={still}
           reaction={!!presented}
         />
+        {file.cecilRoute && (
+          <div className="route-chip">
+            <span className="label">Interview route</span>
+            <span>{cecilRouteLabels[file.cecilRoute]}</span>
+          </div>
+        )}
         {pressed ? (
           <div className="branch-recovery">
             <p className="fine">

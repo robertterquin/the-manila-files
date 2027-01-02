@@ -149,11 +149,11 @@ export function QuiapoTimeline({
       onJump: () => onOpenAction('sync'),
     },
     {
-      id: 'q-1224',
-      time: '12:24 AM',
+      id: 'q-1222',
+      time: '12:22 AM',
       title: 'Passage exit',
       summary:
-        'Cora Lim exits past the garage gate inside Dr. Soriano’s 12:15–12:35 AM medico-legal trauma window (ML-25-0118).',
+        'Cora Lim exits past the garage gate inside Dr. Soriano’s 12:20–12:24 AM medico-legal trauma window (ML-25-0118), two minutes before Tess calls for help at 12:24 AM.',
       unlocked: isSolved(file, 'sync'),
       canJump: paid.includes('sync'),
       jumpLabel: 'Open synced CCTV',

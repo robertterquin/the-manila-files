@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { BookmarkCheck, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BookmarkCheck, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from 'lucide-react'
 import { sound } from './audio'
 import { clock } from './case/camera'
 
@@ -120,19 +120,38 @@ export function intramurosAligned(offset: number) {
 
 export function IntramurosCamera({
   mode,
+  paused = false,
   offset,
   onOffset,
 }: {
   mode: 'courtyard' | 'vaultSync'
+  paused?: boolean
   offset: number
   onOffset: (n: number) => void
 }) {
   const moments = mode === 'courtyard' ? courtyardMoments : vaultSyncMoments
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
   const [marked, setMarked] = useState<number[]>([])
   const current = moments[Math.min(index, moments.length - 1)]
   const cameras: CamId[] = mode === 'courtyard' ? ['courtyard'] : ['courtyard', 'vault']
   const isMarked = marked.includes(current.minute)
+  const live = playing && !paused && index < moments.length - 1
+
+  useEffect(() => {
+    if (!live) return
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) setIndex((i) => Math.min(i + 1, moments.length - 1))
+    }, 2400)
+    return () => window.clearTimeout(timer)
+  }, [index, live, moments.length])
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) setPlaying(false)
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => document.removeEventListener('visibilitychange', hide)
+  }, [])
 
   const toggleMark = () => {
     sound('shutter', true, 0.55)
@@ -145,6 +164,7 @@ export function IntramurosCamera({
   const go = (next: number) => {
     const clamped = Math.max(0, Math.min(next, moments.length - 1))
     if (clamped !== index) sound('shutter', true, 0.45)
+    setPlaying(false)
     setIndex(clamped)
   }
   const nudgeOffset = (next: number) => {
@@ -233,6 +253,21 @@ export function IntramurosCamera({
           onClick={() => go(index - 1)}
         >
           <ChevronLeft />
+        </button>
+        <button
+          type="button"
+          className="icon"
+          aria-label={live ? 'Pause keyframes' : 'Replay keyframes'}
+          onClick={() => {
+            if (live) {
+              setPlaying(false)
+              return
+            }
+            if (index === moments.length - 1) setIndex(0)
+            setPlaying(true)
+          }}
+        >
+          {live ? <Pause /> : <Play />}
         </button>
         <button
           type="button"

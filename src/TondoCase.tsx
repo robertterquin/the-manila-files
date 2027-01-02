@@ -378,6 +378,9 @@ export function TondoCase({
           <button className="primary" onClick={() => write({ ...f, stage: 'search' })}>
             Search Pier 14 gatehouse <ArrowRight />
           </button>
+          <button className="quiet" onClick={() => write({ ...f, stage: 'search' })}>
+            Skip opening &amp; begin
+          </button>
         </div>
       </article>
     )
@@ -584,6 +587,7 @@ export function TondoCase({
               <TondoCamera
                 key="apron"
                 mode="apron"
+                paused={paused}
                 offset={offset}
                 onOffset={(next) => {
                   setOffset(next)
@@ -603,6 +607,7 @@ export function TondoCase({
               <TondoCamera
                 key="berthSync"
                 mode="berthSync"
+                paused={paused}
                 offset={offset}
                 onOffset={(next) => {
                   setOffset(next)
@@ -1073,6 +1078,11 @@ export function TondoCase({
             >
               {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
             </button>
+            {!tondoCanAccuse(f) && (
+              <p className="fine">
+                Complete the searches and evidence reviews to unlock the final assessment.
+              </p>
+            )}
           </div>
         )}
 
@@ -1082,6 +1092,18 @@ export function TondoCase({
               file={f}
               onOpenAction={(action) => write({ ...f, stage: 'action', action })}
             />
+            {pinnedEntries.length > 0 && (
+              <div className="pinboard" aria-label="Pinned Tondo findings">
+                <div className="label">Pinned claims ({pinnedEntries.length})</div>
+                <ul>
+                  {pinnedEntries.map((entry) => (
+                    <li key={entry.id}>
+                      <strong>{entry.speaker}</strong> — {entry.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {entries.length === 0 ? (
               <p className="fine">
                 Search Pier 14 gatehouse and audit waybill W-714 to log your first Tondo findings.
@@ -1135,6 +1157,7 @@ export function TondoCase({
                               type="button"
                               className="pin-btn"
                               aria-pressed={isPinned}
+                              aria-label={isPinned ? 'Unpin ' + entry.speaker : 'Pin ' + entry.speaker}
                               onClick={() => {
                                 sound('paper', true, 0.5)
                                 write({

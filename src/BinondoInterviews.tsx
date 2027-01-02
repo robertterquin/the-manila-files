@@ -224,6 +224,12 @@ const sallyQuestions: readonly {
   },
 ]
 
+const sallyRouteLabels: Record<'who' | 'stub' | 'when', string> = {
+  who: 'Opened with alley gate sighting (Jun follow-up unlocked)',
+  stub: 'Opened with torn carbon stub B-409 check',
+  when: 'Opened with 12:45 AM mami ticket window',
+}
+
 export function SallyInterview({
   file,
   write,
@@ -271,6 +277,12 @@ export function SallyInterview({
           instant={still}
           reaction={!!presented}
         />
+        {file.sallyRoute && (
+          <div className="route-chip">
+            <span className="label">Interview route</span>
+            <span>{sallyRouteLabels[file.sallyRoute]}</span>
+          </div>
+        )}
         {pressed ? (
           <div className="branch-recovery">
             <p className="fine">

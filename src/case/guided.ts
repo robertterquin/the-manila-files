@@ -439,7 +439,7 @@ export function binondoNextLead(f: BinondoState): GuidedStep<BinondoScene, Binon
     return {
       badge: 'Chapter 1 · Clue',
       title: 'Audit the duplicate J-184 invoices',
-      location: 'Front Counter · Victor Tan',
+      location: 'Front Counter · Victor Lim',
       photo: './art/victor.webp',
       recap: 'We recovered Binondo’s copy of J-184. Compare both fleet invoices with Victor to verify the cross-river scheme.',
       summary: 'Compare Quiapo and Binondo invoices with Victor to confirm the duplicate billing ring.',

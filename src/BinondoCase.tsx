@@ -346,6 +346,9 @@ export function BinondoCase({
           <button className="primary" onClick={() => write({ ...f, stage: 'search' })}>
             Search the counter <ArrowRight />
           </button>
+          <button className="quiet" onClick={() => write({ ...f, stage: 'search' })}>
+            Skip opening &amp; begin
+          </button>
         </div>
       </article>
     )
@@ -542,6 +545,7 @@ export function BinondoCase({
               <BinondoCamera
                 key="delivery"
                 mode="delivery"
+                paused={paused}
                 offset={offset}
                 onOffset={(next) => {
                   setOffset(next)
@@ -561,6 +565,7 @@ export function BinondoCase({
               <BinondoCamera
                 key="alleySync"
                 mode="alleySync"
+                paused={paused}
                 offset={offset}
                 onOffset={(next) => {
                   setOffset(next)
@@ -1014,6 +1019,11 @@ export function BinondoCase({
             >
               {f.closed ? 'Review conclusion' : 'Submit final assessment'} <ArrowRight />
             </button>
+            {!binondoCanAccuse(f) && (
+              <p className="fine">
+                Complete the searches and evidence reviews to unlock the final assessment.
+              </p>
+            )}
           </div>
         )}
 
@@ -1023,6 +1033,18 @@ export function BinondoCase({
               file={f}
               onOpenAction={(action) => write({ ...f, stage: 'action', action })}
             />
+            {pinnedEntries.length > 0 && (
+              <div className="pinboard" aria-label="Pinned Binondo findings">
+                <div className="label">Pinned claims ({pinnedEntries.length})</div>
+                <ul>
+                  {pinnedEntries.map((entry) => (
+                    <li key={entry.id}>
+                      <strong>{entry.speaker}</strong> — {entry.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {entries.length === 0 ? (
               <p className="fine">
                 Search the auto supply counter and audit invoice J-184 to log your first Binondo
@@ -1077,6 +1099,7 @@ export function BinondoCase({
                               type="button"
                               className="pin-btn"
                               aria-pressed={isPinned}
+                              aria-label={isPinned ? 'Unpin ' + entry.speaker : 'Pin ' + entry.speaker}
                               onClick={() => {
                                 sound('paper', true, 0.5)
                                 write({
