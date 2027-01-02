@@ -101,6 +101,8 @@ export function TondoSearch({
       },
     })
   const [label, setLabel] = useState<TondoTarget | null>(null)
+  const [pinnedLabel, setPinnedLabel] = useState(false)
+  const [foundPill, setFoundPill] = useState<string | null>(null)
   const [hinted, setHinted] = useState<TondoTarget | null>(null)
 
   const photo = tondoPhotos[file.scene]
@@ -168,10 +170,15 @@ export function TondoSearch({
     return () => window.clearTimeout(t)
   }, [clueToast])
   useEffect(() => {
-    if (!label) return
+    if (!foundPill) return
+    const t = window.setTimeout(() => setFoundPill(null), 1400)
+    return () => window.clearTimeout(t)
+  }, [foundPill])
+  useEffect(() => {
+    if (!label || pinnedLabel) return
     const t = window.setTimeout(() => setLabel(null), 3000)
     return () => window.clearTimeout(t)
-  }, [label])
+  }, [label, pinnedLabel])
   useEffect(() => {
     if (!hinted) return
     const t = window.setTimeout(() => setHinted(null), 3200)
@@ -191,6 +198,7 @@ export function TondoSearch({
     const id = active[0],
       p = tondoCenter(id)
     setLabel(null)
+    setPinnedLabel(false)
     setHinted(id)
     focusAt(p.x, p.y)
   }
@@ -200,6 +208,7 @@ export function TondoSearch({
     const next = pickTondoRound(r, id, visibleCount)
     if (next === r) return
     setLabel(null)
+    setPinnedLabel(false)
     if (hinted === id) setHinted(null)
     sound(
       id ? (next.queue.length ? 'find' : 'star') : 'miss',
@@ -210,6 +219,7 @@ export function TondoSearch({
     if (id) {
       const pt = tondoCenter(id)
       setRing({ x: pt.x, y: pt.y, key: next.points })
+      setFoundPill(tondoTargets[id][prefs.local ? 1 : 0])
       if (tondoKeyEvidence.has(id)) {
         sound('paper', prefs.sound, prefs.sfxVolume)
         setClueToast(tondoTargets[id][0])
@@ -326,6 +336,7 @@ export function TondoSearch({
                   }
                   if (e.button !== 0) return
                   setLabel(null)
+                  setPinnedLabel(false)
                   const v = viewport!
                   drag.current = {
                     x: e.clientX,
@@ -504,9 +515,15 @@ export function TondoSearch({
             }}
           />
         </div>
-        {ready && !paused && !locked && !label && !previewSeen && r.found.length < 2 && (
+        {ready && !paused && !locked && !label && !foundPill && !previewSeen && r.found.length < 2 && (
           <div className="tray-preview-cue" aria-hidden="true">
             Tap any item below for a free close-up
+          </div>
+        )}
+        {foundPill && !paused && (
+          <div className="found-pill" aria-live="polite">
+            <span>✓ Found</span>
+            <strong>{foundPill}</strong>
           </div>
         )}
         <span className="count">
@@ -514,26 +531,35 @@ export function TondoSearch({
           {r.found.length} / {r.found.length + r.queue.length}
         </span>
         <div className={'objects' + (wideTray ? ' wide' : '')} aria-live="polite">
-          {active.map((id) => (
-            <button
-              key={id}
-              onPointerDown={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onFocus={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onClick={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onBlur={() => setLabel(null)}
-            >
-              {tondoTargets[id][prefs.local ? 1 : 0]}
-            </button>
-          ))}
+          {active.map((id) => {
+            const isPinned = label === id && pinnedLabel
+            return (
+              <button
+                key={id}
+                className={isPinned ? 'is-previewing' : undefined}
+                aria-pressed={isPinned}
+                onFocus={() => {
+                  if (!pinnedLabel) setLabel(id)
+                  markPreviewSeen()
+                }}
+                onClick={() => {
+                  if (label === id && pinnedLabel) {
+                    setLabel(null)
+                    setPinnedLabel(false)
+                  } else {
+                    setLabel(id)
+                    setPinnedLabel(true)
+                  }
+                  markPreviewSeen()
+                }}
+                onBlur={() => {
+                  if (!pinnedLabel) setLabel(null)
+                }}
+              >
+                {tondoTargets[id][prefs.local ? 1 : 0]}
+              </button>
+            )
+          })}
         </div>
         <button
           className={'hint' + (!r.hints ? ' is-recharging' : '')}

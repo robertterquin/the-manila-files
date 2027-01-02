@@ -3722,3 +3722,67 @@ dialog .sheet > * {
   color: var(--district-stamp, #8a5d0d);
   background: #fffbf0;
 }
+
+/* Phase 31 (5/6): Tap-to-pin active notepad item state & crisp Found confirmation pill above tray. */
+.tray .objects button.is-previewing {
+  color: var(--stamp-red);
+  background: #e8dcc2a6;
+}
+.tray .objects button.is-previewing::after {
+  transform: rotate(-1.2deg) scaleX(1);
+  opacity: 0.92;
+}
+.found-pill {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 3px;
+  border: 1.5px solid var(--stamp-green);
+  background: #f6f1e4f7;
+  color: #145236;
+  font: 700 12.5px/1.25 var(--font);
+  box-shadow: 0 8px 22px #00000073;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: found-pill-pop 0.24s var(--ease-out) both;
+}
+.found-pill span {
+  font: 800 10.5px/1.2 var(--data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp-green);
+}
+.found-pill strong {
+  color: #1a1611;
+}
+@keyframes found-pill-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@media (max-width: 720px) {
+  .found-pill {
+    bottom: calc(100% + 58px);
+    font-size: 11.5px;
+    padding: 4px 10px;
+  }
+}
+.still .found-pill {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .found-pill {
+    animation: none;
+  }
+}

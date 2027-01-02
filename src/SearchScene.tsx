@@ -97,6 +97,8 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
       },
     })
   const [label, setLabel] = useState<Target | null>(null)
+  const [pinnedLabel, setPinnedLabel] = useState(false)
+  const [foundPill, setFoundPill] = useState<string | null>(null)
   const [hinted, setHinted] = useState<Target | null>(null)
   const scene = file.scene ?? 'terminal'
   const photo = photos[scene]
@@ -162,11 +164,16 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     return () => clearTimeout(t)
   }, [clueToast])
   useEffect(() => {
-    if (label) {
+    if (!foundPill) return
+    const t = setTimeout(() => setFoundPill(null), 1400)
+    return () => clearTimeout(t)
+  }, [foundPill])
+  useEffect(() => {
+    if (label && !pinnedLabel) {
       const t = setTimeout(() => setLabel(null), 3000)
       return () => clearTimeout(t)
     }
-  }, [label])
+  }, [label, pinnedLabel])
   useEffect(() => {
     if (hinted) {
       const t = setTimeout(() => setHinted(null), 3200)
@@ -181,6 +188,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     const id = active[0],
       p = center(id)
     setLabel(null)
+    setPinnedLabel(false)
     setHinted(id)
     focusAt(p.x, p.y)
   }
@@ -194,11 +202,13 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
     const next = pick(r, id, visibleCount)
     if (next === r) return
     setLabel(null)
+    setPinnedLabel(false)
     if (hinted === id) setHinted(null)
     sound(id ? (next.queue.length ? 'find' : 'star') : 'miss', prefs.sound, prefs.sfxVolume, next.streak)
     if (id) {
       const pt = center(id)
       setRing({ x: pt.x, y: pt.y, key: next.points })
+      setFoundPill(targets[id][prefs.local ? 1 : 0])
       if (keyEvidenceIds.has(id)) {
         sound('paper', prefs.sound, prefs.sfxVolume)
         setClueToast(targets[id][0])
@@ -316,6 +326,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   }
                   if (e.button !== 0) return
                   setLabel(null)
+                  setPinnedLabel(false)
                   const v = viewport!
                   drag.current = {
                     x: e.clientX,
@@ -488,9 +499,15 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
             }}
           />
         </div>
-        {ready && !paused && !locked && !label && !previewSeen && r.found.length < 2 && (
+        {ready && !paused && !locked && !label && !foundPill && !previewSeen && r.found.length < 2 && (
           <div className="tray-preview-cue" aria-hidden="true">
             Tap any item below for a free close-up
+          </div>
+        )}
+        {foundPill && !paused && (
+          <div className="found-pill" aria-live="polite">
+            <span>✓ Found</span>
+            <strong>{foundPill}</strong>
           </div>
         )}
         <span className="count">
@@ -498,26 +515,35 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
           {r.found.length} / {r.found.length + r.queue.length}
         </span>
         <div className={'objects' + (wideTray ? ' wide' : '')} aria-live="polite">
-          {active.map((id) => (
-            <button
-              key={id}
-              onPointerDown={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onFocus={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onClick={() => {
-                setLabel(id)
-                markPreviewSeen()
-              }}
-              onBlur={() => setLabel(null)}
-            >
-              {targets[id][prefs.local ? 1 : 0]}
-            </button>
-          ))}
+          {active.map((id) => {
+            const isPinned = label === id && pinnedLabel
+            return (
+              <button
+                key={id}
+                className={isPinned ? 'is-previewing' : undefined}
+                aria-pressed={isPinned}
+                onFocus={() => {
+                  if (!pinnedLabel) setLabel(id)
+                  markPreviewSeen()
+                }}
+                onClick={() => {
+                  if (label === id && pinnedLabel) {
+                    setLabel(null)
+                    setPinnedLabel(false)
+                  } else {
+                    setLabel(id)
+                    setPinnedLabel(true)
+                  }
+                  markPreviewSeen()
+                }}
+                onBlur={() => {
+                  if (!pinnedLabel) setLabel(null)
+                }}
+              >
+                {targets[id][prefs.local ? 1 : 0]}
+              </button>
+            )
+          })}
         </div>
         <button
           className={'hint' + (!r.hints ? ' is-recharging' : '')}
