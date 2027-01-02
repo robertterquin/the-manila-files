@@ -276,3 +276,26 @@
 .home .links i {
   background: #695840;
 }
+
+/* Primary CTA: brushed brass with grounded soft depth. */
+.primary {
+  color: #19140c;
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass) 100%);
+  border: 1px solid var(--brass-dark);
+  box-shadow:
+    0 6px 18px #00000061,
+    inset 0 1px 0 #fff8d78c;
+}
+.primary:enabled:hover {
+  background: linear-gradient(180deg, #f5cd62 0%, #dca832 100%);
+  box-shadow:
+    0 8px 22px #00000070,
+    inset 0 1px 0 #fff8d7a6;
+  transform: translateY(-1px);
+}
+.primary:enabled:active {
+  transform: translateY(0);
+  box-shadow:
+    0 2px 8px #00000059,
+    inset 0 1px 0 #fff8d766;
+}
