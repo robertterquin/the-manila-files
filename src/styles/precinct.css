@@ -1475,3 +1475,59 @@ dialog:has(.district-map-wrap) .sheet .quiet {
 .clue-toast strong {
   color: #f6eedc;
 }
+
+/* Phase 27 (2/6): Cast-brass optical loupe, zoom controls & pan slider. */
+.zoom button {
+  background: #18130ef2;
+  border: 1px solid #6a573f;
+  border-radius: 5px;
+  color: #efe3cc;
+  box-shadow:
+    0 4px 12px #00000066,
+    inset 0 1px 0 #ffe9b91c;
+}
+.zoom button:hover:enabled {
+  background: #251d15f7;
+  border-color: var(--brass-light);
+  color: var(--brass-light);
+}
+.zoom button[aria-label*='loupe' i],
+.zoom button[aria-label*='magnify' i],
+.zoom button.loupe-active {
+  border-radius: 99px;
+  border: 2px solid #d49c24;
+  color: #f7da88;
+  background: #18130ef7;
+}
+.zoom button.loupe-active {
+  background: linear-gradient(180deg, #ecc04d 0%, #d49c24 100%);
+  color: #19140c;
+  border-color: #fff0b8;
+}
+.zoom button.zoom-readout {
+  color: #e6d8be;
+  border-color: #8c6d36;
+  background: #18130ef2;
+}
+.zoom button.zoom-readout.is-zoomed {
+  border-color: var(--brass-light);
+  color: #f7da88;
+  background: #221a12f5;
+}
+.loupe-lens {
+  border: 2.5px solid #d49c24;
+  background: #120e0a;
+  box-shadow:
+    0 12px 34px #000000cc,
+    inset 0 0 14px #00000099;
+}
+.loupe-lens i {
+  border-color: #ecc04dcc;
+}
+.pan-track {
+  background: #4e4131;
+  box-shadow: 0 0 0 1px #0c090799;
+}
+.pan-track i {
+  background: var(--brass-light);
+}
