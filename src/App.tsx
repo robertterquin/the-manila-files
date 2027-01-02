@@ -757,7 +757,7 @@ export function App() {
             <div className="menu">
               <Title />
               <p className="home-guide" aria-label="How a case works">
-                Search scenes, compare clues, and name the culprit across four rainy Manila districts.
+                Search scenes. Compare clues. Name the culprit — across four rainy Manila districts.
               </p>
               <button
                 className="primary menu-start"
@@ -769,7 +769,7 @@ export function App() {
                   <strong>{activeProfile ? 'Continue' : 'Start investigation'}</strong>
                   <small aria-hidden="true">
                     {activeProfile
-                      ? `Det. ${activeProfile.name} · ${seasonMasteryStars(file, case2, case3, case4)} / 180 ★ · ${careerRank(seasonMasteryStars(file, case2, case3, case4)).title}`
+                      ? `${seasonMasteryStars(file, case2, case3, case4)} / 180 ★ · ${careerRank(seasonMasteryStars(file, case2, case3, case4)).title}`
                       : 'Case 01 Quiapo · Play free in browser'}
                   </small>
                 </span>

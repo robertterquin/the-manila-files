@@ -3167,33 +3167,23 @@ dialog .sheet::after {
   z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: 0.058;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
+  opacity: 0.35;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 3px,
+      rgba(116, 92, 52, 0.03) 3px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 5px,
+      rgba(116, 92, 52, 0.025) 5px 6px
+    );
 }
 .desk > *,
 dialog .sheet > * {
   position: relative;
   z-index: 1;
-}
-.case-view::before {
-  animation: desk-lamp-breathe 6.2s ease-in-out infinite alternate;
-}
-@keyframes desk-lamp-breathe {
-  from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.still .case-view::before {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .case-view::before {
-    animation: none;
-  }
 }
 
 /* Phase 30 (3/9): Weighted rubber-stamp slam, cardstock sheet choreography & glossy photo desk lift. */
@@ -3526,15 +3516,14 @@ dialog .sheet > * {
 .desk.opening-desk .photo img,
 .desk.ending-desk .ending-scene img {
   clip-path: inset(0);
-  animation: ken-burns-drift 9s ease-in-out infinite alternate;
-  will-change: transform;
+  animation: ken-burns-drift 4.2s var(--ease-out) forwards;
 }
 @keyframes ken-burns-drift {
   from {
-    transform: scale(1.055) translate3d(-0.8%, 0, 0);
+    transform: scale(1.045) translate3d(-0.6%, 0, 0);
   }
   to {
-    transform: scale(1) translate3d(0.8%, -0.4%, 0);
+    transform: scale(1) translate3d(0, 0, 0);
   }
 }
 .still .desk.opening-desk .photo img,
