@@ -1409,3 +1409,69 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   background: linear-gradient(180deg, #352e26 0%, #221c16 100%);
   color: var(--brass-light);
 }
+
+/* Phase 27 (1/6): Razor-slim warm espresso Search bezel, stats, field tip & toast callouts. */
+.playground {
+  background: #0c0907;
+}
+.playground .bar {
+  background: #14100d;
+  border-bottom: 1px solid #342a20;
+  box-shadow: 0 4px 16px #00000066;
+}
+.playground .bar h2 {
+  color: #f5eddb;
+}
+.playground .bar .label {
+  color: var(--brass-light);
+}
+.playground .bar .stats {
+  color: #e4d7be;
+}
+.playground .bar .stats strong {
+  color: var(--brass-light);
+}
+.playground .bar .icon {
+  color: #efe5cf;
+  background: linear-gradient(180deg, #211a13f2 0%, #14100ce6 100%);
+  border: 1px solid #594732;
+  border-radius: 5px;
+}
+.playground .bar .icon:not(:disabled):hover {
+  color: var(--brass-light);
+  border-color: var(--brass);
+}
+.playground .streak-meter {
+  background: #ffffff24;
+}
+.playground .streak-meter b {
+  background: var(--brass-light);
+}
+.field-tip {
+  background: #1a140f;
+  border-bottom: 1px solid #4a3b2a;
+  color: #e2d5bc;
+}
+.field-tip b {
+  color: var(--brass-light);
+}
+.field-tip kbd {
+  background: #271f17;
+  border-color: #6b573e;
+  color: #f5eddb;
+}
+.detail,
+.clue-toast,
+.notice,
+.flash {
+  background: #16110df2;
+  border-color: #8c6d36;
+  color: #f4ecda;
+}
+.detail span,
+.clue-toast small {
+  color: var(--brass-light);
+}
+.clue-toast strong {
+  color: #f6eedc;
+}
