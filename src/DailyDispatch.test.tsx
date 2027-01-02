@@ -72,7 +72,7 @@ describe('DailyDispatch', () => {
     })
 
     for (let i = 0; i < 9; i++) {
-      const btn = host.querySelector<HTMLButtonElement>('button.sr-target')!
+      const btn = host.querySelector<HTMLButtonElement>('button.key-find')!
       await act(async () => {
         btn.click()
       })

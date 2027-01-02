@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -66,10 +66,11 @@ export function DailyDispatch({
   const [copied, setCopied] = useState(false)
   const [ready, setReady] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [mark, setMark] = useState<{ x: number; y: number; ok: boolean; key: number } | null>(null)
-  const [ring, setRing] = useState<{ x: number; y: number; id: number } | null>(null)
+  const [findRing, setFindRing] = useState<{ x: number; y: number; key: number } | null>(null)
+  const [missFlash, setMissFlash] = useState<{ x: number; y: number; key: number } | null>(null)
+  const [hintRing, setHintRing] = useState<{ x: number; y: number; id: number } | null>(null)
   const [clue, setClue] = useState<string | null>(null)
-  const [missShake, setMissShake] = useState(0)
+  const [shaking, setShaking] = useState(false)
   const [comboCallout, setComboCallout] = useState<{
     x: number
     y: number
@@ -119,28 +120,46 @@ export function DailyDispatch({
     return () => window.clearInterval(id)
   }, [paused, ready, completed])
 
+  useEffect(() => {
+    if (!findRing) return
+    const id = window.setTimeout(() => setFindRing(null), 650)
+    return () => window.clearTimeout(id)
+  }, [findRing])
+
+  useEffect(() => {
+    if (!missFlash) return
+    const id = window.setTimeout(() => setMissFlash(null), 650)
+    return () => window.clearTimeout(id)
+  }, [missFlash])
+
+  useEffect(() => {
+    if (!shaking) return
+    const id = window.setTimeout(() => setShaking(false), 280)
+    return () => window.clearTimeout(id)
+  }, [shaking])
+
   function applyPick(targetId: string | null, px?: { x: number; y: number }) {
     if (paused || !ready || completed || frozen) return
     const next = pickIntramurosRound(round, targetId, visibleCount)
     if (next === round) return
     if (targetId === null) {
       sound('miss', prefs.sound, prefs.sfxVolume)
-      setMissShake((n) => n + 1)
-      if (px) setMark({ x: px.x, y: px.y, ok: false, key: Date.now() })
+      setShaking(true)
+      if (px) setMissFlash({ x: px.x, y: px.y, key: Date.now() })
       setRound(next)
       return
     }
     const center = dispatch.scene.centerOf(targetId)
     const gained = next.points - round.points
     sound('find', prefs.sound, prefs.sfxVolume, next.streak)
-    setMark({ x: center.x, y: center.y, ok: true, key: Date.now() })
+    setFindRing({ x: center.x, y: center.y, key: Date.now() })
     setComboCallout({
       x: center.x,
       y: center.y,
       text: next.streak > 1 ? `+${gained.toLocaleString('en-US')} · ${next.streak}×` : `+${gained}`,
       key: Date.now(),
     })
-    setRing(null)
+    setHintRing(null)
     if (clue === targetId) setClue(null)
     setRound(next)
 
@@ -161,7 +180,7 @@ export function DailyDispatch({
     const pt = dispatch.scene.centerOf(targetId)
     sound('paper', prefs.sound, prefs.sfxVolume)
     setRound(next)
-    setRing({ x: pt.x, y: pt.y, id: Date.now() })
+    setHintRing({ x: pt.x, y: pt.y, id: Date.now() })
     focusAt(pt.x, pt.y)
   }
 
@@ -190,10 +209,17 @@ export function DailyDispatch({
     }
     if (loupeOn && image.current) {
       const rect = image.current.getBoundingClientRect()
-      const u = (e.clientX - rect.left) / rect.width
-      const v = (e.clientY - rect.top) / rect.height
-      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-        setLoupePos({ x: e.clientX - rect.left, y: e.clientY - rect.top, u, v })
+      if (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      ) {
+        const u = Math.max(0, Math.min(width, ((e.clientX - rect.left) * width) / rect.width))
+        const v = Math.max(0, Math.min(height, ((e.clientY - rect.top) * height) / rect.height))
+        setLoupePos({ x: e.clientX, y: e.clientY, u, v })
       } else {
         setLoupePos(null)
       }
@@ -201,6 +227,7 @@ export function DailyDispatch({
   }
 
   function onUp(e: PointerEvent) {
+    if (e.pointerType === 'touch') setLoupePos(null)
     const d = drag.current
     drag.current = null
     if (!d || d.moved || !image.current) return
@@ -211,9 +238,7 @@ export function DailyDispatch({
     }
     const rect = image.current.getBoundingClientRect()
     const hit = dispatch.scene.hitTest(shown, rect, e.clientX, e.clientY)
-    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
-    applyPick(hit, { x: u, y: v })
+    applyPick(hit, { x: e.clientX, y: e.clientY })
   }
 
   async function handleCopy() {
@@ -231,10 +256,12 @@ export function DailyDispatch({
   function replayToday() {
     setRound(emptyIntramurosRound(dispatch.queue))
     setCompleted(null)
-    setMark(null)
-    setRing(null)
+    setFindRing(null)
+    setMissFlash(null)
+    setHintRing(null)
     setClue(null)
     setComboCallout(null)
+    setShaking(false)
     setCopied(false)
   }
 
@@ -336,17 +363,19 @@ export function DailyDispatch({
       <div className="field">
         <div
           ref={setViewport}
-          className={'viewport' + (missShake ? ' shake-' + (missShake % 2) : '')}
+          className="viewport"
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
+          onPointerLeave={() => setLoupePos(null)}
           onPointerCancel={() => {
             drag.current = null
+            setLoupePos(null)
           }}
         >
           <div className="canvas">
             <div
-              className="frame"
+              className={'frame' + (shaking ? ' miss-shake' : '')}
               style={{
                 width: `max(${zoom * 100}cqw, calc(${zoom * 100}cqh * ${width} / ${height}))`,
                 aspectRatio: `${width} / ${height}`,
@@ -368,11 +397,11 @@ export function DailyDispatch({
                 active={ready && !prefs.still && !paused}
                 imageRef={image}
               />
-              {mark && (
-                <i
-                  key={mark.key}
-                  className={'mark ' + (mark.ok ? 'ok' : 'miss')}
-                  style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%` }}
+              {findRing && (
+                <span
+                  key={findRing.key}
+                  className="find-ring"
+                  style={{ left: `${findRing.x * 100}%`, top: `${findRing.y * 100}%` }}
                   aria-hidden="true"
                 />
               )}
@@ -386,11 +415,11 @@ export function DailyDispatch({
                   {comboCallout.text}
                 </span>
               )}
-              {ring && (
-                <i
-                  key={ring.id}
-                  className="hint-ring"
-                  style={{ left: `${ring.x * 100}%`, top: `${ring.y * 100}%` }}
+              {hintRing && (
+                <span
+                  key={hintRing.id}
+                  className="reveal"
+                  style={{ left: `${hintRing.x * 100}%`, top: `${hintRing.y * 100}%` }}
                   aria-hidden="true"
                 />
               )}
@@ -400,9 +429,10 @@ export function DailyDispatch({
                   <button
                     key={id}
                     type="button"
-                    className="sr-target"
+                    className="key-find"
                     style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
                     aria-label={`Inspect ${dispatch.scene.labelOf(id, prefs.local)}`}
+                    onPointerUp={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation()
                       applyPick(id)
@@ -410,36 +440,12 @@ export function DailyDispatch({
                   />
                 )
               })}
-              {loupeOn && loupePos && (
-                <div
-                  className="loupe"
-                  aria-hidden="true"
-                  style={
-                    {
-                      left: `${loupePos.x}px`,
-                      top: `${loupePos.y}px`,
-                      backgroundImage: `url(${dispatch.scene.photo})`,
-                      backgroundPosition: `${loupePos.u * 100}% ${loupePos.v * 100}%`,
-                    } as CSSProperties
-                  }
-                />
-              )}
             </div>
           </div>
         </div>
 
-        {!ready && (
-          <div className="loading-veil" role="status">
-            {loadFailed ? 'Could not load dispatch scene.' : 'Loading scene…'}
-          </div>
-        )}
-        {frozen && (
-          <div className="freeze-banner" role="status">
-            Too many misses — steady your aim…
-          </div>
-        )}
-
         <div className="zoom" role="group" aria-label="Zoom controls">
+          {viewport && ready && <PanControls viewport={viewport} />}
           <div className="zoom-stack">
             <button
               type="button"
@@ -447,6 +453,7 @@ export function DailyDispatch({
               aria-label={loupeOn ? 'Disable magnifying loupe' : 'Enable magnifying loupe'}
               aria-pressed={loupeOn}
               title="Magnifying Loupe (L)"
+              disabled={!ready}
               onClick={() => {
                 setLoupeOn((v) => !v)
                 setLoupePos(null)
@@ -457,7 +464,7 @@ export function DailyDispatch({
             <button
               type="button"
               aria-label="Zoom in"
-              disabled={zoom >= 3}
+              disabled={!ready || zoom >= 3}
               onClick={() => resize(zoom + 0.5)}
             >
               <ZoomIn />
@@ -465,6 +472,7 @@ export function DailyDispatch({
             <button
               type="button"
               className={'zoom-readout' + (zoom > 1.05 ? ' is-zoomed' : '')}
+              disabled={!ready}
               aria-label="Toggle 1x and 2x zoom"
               onClick={() => resize(zoom > 1.25 ? 1 : 2)}
             >
@@ -473,7 +481,7 @@ export function DailyDispatch({
             <button
               type="button"
               aria-label="Zoom out"
-              disabled={zoom <= 1}
+              disabled={!ready || zoom <= 1}
               onClick={() => resize(zoom - 0.5)}
             >
               <ZoomOut />
@@ -481,11 +489,41 @@ export function DailyDispatch({
           </div>
         </div>
 
-        {viewport && <PanControls viewport={viewport} />}
+        {loupeOn && loupePos && ready && !paused && (
+          <div
+            className="loupe-lens"
+            aria-hidden="true"
+            style={{ left: loupePos.x, top: loupePos.y }}
+          >
+            <svg viewBox={`${loupePos.u - 105} ${loupePos.v - 105} 210 210`}>
+              <image href={dispatch.scene.photo} width={width} height={height} />
+            </svg>
+            <i />
+          </div>
+        )}
+        {missFlash && (
+          <span
+            key={missFlash.key}
+            className="flash miss"
+            style={{ left: missFlash.x, top: missFlash.y }}
+            aria-hidden="true"
+          >
+            ×
+          </span>
+        )}
+        {(frozen || !ready) && (
+          <div className="notice" role="status">
+            {loadFailed
+              ? 'Could not load dispatch scene.'
+              : !ready
+                ? 'Loading scene…'
+                : 'Slow down · ' + Math.ceil((round.frozenUntil - round.elapsed) / 1000) + 's'}
+          </div>
+        )}
       </div>
 
       <footer
-        className={'tray' + (ring ? ' just-found' : '')}
+        className={'tray' + (findRing ? ' just-found' : '')}
         aria-label="Daily dispatch target list"
       >
         <div className="tray-progress" aria-hidden="true">
