@@ -861,3 +861,189 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     flex-shrink: 0;
   }
 }
+
+/* Phase 26 (3/6): Chapter Progress Ledger, Story Focus Manila folio, Lia memo & Full-Board bar. */
+.story-strip {
+  background: #e5d9be;
+  border: 1px solid #c3b290;
+  border-radius: 3px;
+  padding: 10px 14px;
+}
+.story-dot {
+  border-color: #ab9875;
+  background: #f4ecda;
+  color: #5c4e3b;
+}
+.story-step.is-done .story-dot {
+  background: var(--stamp-green);
+  border-color: #10422b;
+  color: #f3fbf6;
+}
+.story-step.is-active .story-dot {
+  background: var(--stamp-red);
+  border-color: #711810;
+  color: #fdf6e9;
+}
+.story-copy small {
+  color: #6b5b44;
+}
+.story-copy strong {
+  color: #241d15;
+}
+.story-step.is-done .story-copy small,
+.story-step.is-done .story-copy strong {
+  color: #155638;
+}
+.story-step.is-active .story-copy small {
+  color: var(--stamp-red);
+}
+.story-step.is-active .story-copy strong {
+  color: #8f2218;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.story-step:not(.is-done):not(.is-active) .story-copy strong {
+  color: #645641;
+}
+.story-step:not(.is-done):not(.is-active) .story-copy small {
+  color: #786952;
+}
+
+.story-focus-wrap {
+  max-width: 100%;
+}
+.story-focus-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 24px;
+  align-items: start;
+}
+.story-focus-body {
+  padding: 0;
+  gap: 14px;
+}
+.story-focus-recap {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #c9ba9b;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 12px #20160a18,
+    inset 0 1px 0 #ffffffd9;
+}
+.story-focus-avatar {
+  border-radius: 2px;
+  border: 1px solid #b9a786;
+}
+.story-focus-recap strong {
+  color: var(--district-stamp, #8a5d0d);
+}
+.story-focus-recap p {
+  color: #251f17 !important;
+}
+.story-focus-task {
+  color: #544634 !important;
+}
+.story-focus-cta {
+  border-radius: 4px;
+  min-height: 50px;
+}
+.board-mode-toggle {
+  background: #e6dac0;
+  border: 1px solid #bca986;
+  border-radius: 3px;
+  color: #2d2419;
+}
+.board-mode-toggle:hover {
+  background: #eee3ca;
+  border-color: var(--district-stamp, #8a5d0d);
+  color: #16110c;
+}
+.board-mode-toggle small {
+  color: #5e503d;
+}
+.board-mode-toggle svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.full-board-bar {
+  background: #e5d9be;
+  border: 1px solid #c3b290;
+  border-radius: 3px;
+  color: #3f3425;
+}
+.full-board-back {
+  border-radius: 3px;
+  border: 1px solid #181410;
+  background: linear-gradient(180deg, #27221c 0%, #181410 100%);
+  color: #f6eedc;
+}
+.full-board-back:hover {
+  background: linear-gradient(180deg, #352e26 0%, #221c16 100%);
+  border-color: #0e0b08;
+}
+
+.next-lead-hero {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px #20160a18;
+}
+.next-lead-avatar {
+  border-radius: 2px;
+  border: 1px solid #b9a786;
+}
+.next-lead-tag {
+  color: var(--district-stamp, #8a5d0d);
+}
+.next-lead-body p {
+  color: #251f17;
+}
+
+.plain-goal {
+  background: #e7dbc2;
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+  color: #261f16;
+}
+.plain-goal svg {
+  color: var(--district-stamp, #8a5d0d);
+}
+.lia-hint-btn {
+  border-radius: 3px;
+  border: 1px solid #b69d72;
+  background: #f8f0dc;
+  color: #5b4319;
+}
+.lia-hint-btn:hover,
+.lia-hint-btn.is-open {
+  background: #efe3c7;
+  border-color: var(--district-stamp, #8a5d0d);
+  color: #1f1912;
+}
+.lia-hint-card {
+  background: linear-gradient(180deg, #fcf8ee 0%, #f3ebd7 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+  box-shadow: 0 4px 10px #20160a14;
+}
+.lia-hint-card img {
+  border-radius: 2px;
+  border-color: #b9a786;
+}
+.lia-hint-card strong {
+  color: var(--district-stamp, #8a5d0d);
+}
+.lia-hint-card p {
+  color: #251f17 !important;
+}
+@media (max-width: 780px) {
+  .story-focus-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
