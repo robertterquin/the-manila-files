@@ -209,3 +209,27 @@
 .font-display {
   font-family: var(--serif);
 }
+
+/* Cast-brass icon medallion wrapping any lucide glyph. */
+.brass-medallion {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: #efe5cf;
+  background: linear-gradient(180deg, #211a13f2 0%, #14100ce6 100%);
+  border: 1px solid #6e593c;
+  border-radius: 5px;
+  box-shadow:
+    0 3px 10px #00000059,
+    inset 0 1px 0 #ffe9b926;
+}
+.brass-medallion svg {
+  width: 17px;
+  height: 17px;
+}
+.brass-medallion:not(:disabled):hover {
+  color: var(--brass-light);
+  border-color: var(--brass);
+}
