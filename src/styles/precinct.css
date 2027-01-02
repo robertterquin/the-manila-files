@@ -1047,3 +1047,80 @@ dialog:has(.district-map-wrap) .sheet .quiet {
     gap: 16px;
   }
 }
+
+/* Phase 26 (4/6): Taped glossy documentary photo print & clean lead header on Story Focus. */
+.story-focus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #baa888;
+}
+.story-focus-loc {
+  display: block;
+  font: 700 10.5px/1.3 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--district-stamp, #8a5d0d);
+}
+.story-focus-head h3 {
+  display: block;
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.7vw, 28px);
+  line-height: 1.12;
+  font-weight: 700;
+  color: #1a1611;
+  letter-spacing: -0.02em;
+}
+.story-focus-badge.rubber-stamp {
+  background: #faf5ebe6;
+  color: var(--district-stamp, #8a5d0d);
+  border: 2px solid var(--district-stamp, #8a5d0d);
+  border-radius: 2px;
+  padding: 2px 9px;
+  font-size: 9.5px;
+}
+.story-focus-media.photo-print {
+  margin: 6px 0 0;
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  transform: rotate(-1.1deg);
+  background: linear-gradient(180deg, #faf7f0 0%, #f1eadc 100%);
+  padding: 8px 8px 12px;
+}
+.story-focus-media.photo-print img {
+  aspect-ratio: 16 / 10;
+  height: auto;
+  border: 1px solid #c9ba9b;
+}
+.story-print-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding-inline: 2px;
+  font: 700 10px/1.3 var(--data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4f4230;
+}
+.story-print-caption span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.still .story-focus-media.photo-print {
+  transform: none;
+}
+@media (max-width: 780px) {
+  .story-focus-media.photo-print {
+    transform: rotate(-0.5deg);
+    margin-top: 8px;
+  }
+}

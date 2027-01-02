@@ -109,18 +109,16 @@ export function StoryFocusCard({
   return (
     <div className="story-focus-wrap">
       <section className="story-focus-card" aria-label="Current case step">
-        <div className="story-focus-media">
-          <img src={lead.photo ?? './art/lia.webp'} alt="" />
-          <div className="story-focus-scrim" aria-hidden="true" />
-          <div className="story-focus-overlay">
-            <span className="story-focus-badge">
-              <Sparkles size={12} /> {lead.badge}
-            </span>
-            {lead.title && <h3>{lead.title}</h3>}
-            {lead.location && <small>{lead.location}</small>}
-          </div>
-        </div>
         <div className="story-focus-body">
+          <div className="story-focus-head">
+            <div>
+              {lead.location && <small className="story-focus-loc">{lead.location}</small>}
+              {lead.title && <h3>{lead.title}</h3>}
+            </div>
+            <span className="story-focus-badge rubber-stamp is-district">
+              <Sparkles size={11} aria-hidden="true" /> {lead.badge}
+            </span>
+          </div>
           <div className="story-focus-recap">
             <img src="./art/lia.webp" alt="Detective Lia Dizon" className="story-focus-avatar" />
             <div>
@@ -143,6 +141,14 @@ export function StoryFocusCard({
             <ArrowRight size={17} />
           </button>
         </div>
+        <figure className="story-focus-media photo-print">
+          <span className="tape-strip" aria-hidden="true" />
+          <img src={lead.photo ?? './art/lia.webp'} alt="" />
+          <figcaption className="story-print-caption">
+            <span>EXH · ACTIVE LEAD</span>
+            <span>{lead.location ?? 'Manila Precinct'}</span>
+          </figcaption>
+        </figure>
       </section>
 
       <button
