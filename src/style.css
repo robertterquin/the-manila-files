@@ -1290,11 +1290,11 @@ blockquote em {
   .home:after {
     background: linear-gradient(
       0deg,
-      #080d11 0%,
-      #080d11 28%,
-      #080d11b8 45%,
+      #0e0b08 0%,
+      #0e0b08 28%,
+      #0e0b08b8 45%,
       transparent 63%,
-      #060b12a1
+      #0d0a07a1
     );
   }
   .menu {

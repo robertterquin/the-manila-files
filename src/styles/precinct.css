@@ -3032,3 +3032,64 @@ dialog:has(.notes-sheet) .sheet h2 {
   color: #145236 !important;
   font-weight: 700;
 }
+
+/* Phase 29 (6/7): Responsive 360px/landscape polish, WCAG AA paper focus rings & Reduce Motion. */
+.desk :is(button, input, textarea, summary, a, [tabindex]):focus-visible,
+.sheet :is(button, input, textarea, summary, a, [tabindex]):focus-visible,
+.tray :is(button, a):focus-visible {
+  outline: 3px solid var(--stamp-red);
+  outline-offset: 3px;
+}
+.desk .camera-review :is(button, input, [tabindex]):focus-visible {
+  outline-color: var(--brass-light);
+}
+.home-foot .rank-pill-foot {
+  color: var(--brass-light);
+}
+.home:after {
+  background:
+    linear-gradient(90deg, #0e0b08eb 0%, #0e0b08b3 24%, transparent 54%),
+    linear-gradient(0deg, #0d0a07f5 0%, transparent 24%, transparent 82%, #0d0a0799);
+}
+
+@media (max-width: 520px) {
+  .desk,
+  dialog,
+  dialog:has(.district-map-wrap) {
+    box-shadow:
+      3px 3px 0 -1px #baa67e,
+      0 18px 42px #00000080,
+      inset 0 1px 0 #fffdf6cc;
+  }
+  .desk.ending-desk .ending-scene {
+    margin: 12px 12px 0;
+  }
+  .tray .count {
+    padding: 3px 6px;
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .tray .count {
+    padding: 3px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-focus-media.photo-print,
+  .desk .witness-exhibit figure,
+  .btn-ink:hover:enabled,
+  .btn-brass:hover:enabled,
+  .btn-crimson:hover:enabled,
+  .primary:enabled:hover,
+  .daily-menu-btn:hover {
+    transform: none;
+  }
+}
+.still .btn-ink:hover:enabled,
+.still .btn-brass:hover:enabled,
+.still .btn-crimson:hover:enabled,
+.still .primary:enabled:hover,
+.still .daily-menu-btn:hover {
+  transform: none;
+}
