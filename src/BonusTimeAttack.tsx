@@ -90,9 +90,14 @@ export function BonusTimeAttack({ file, write, config, prefs, paused, onBack }: 
 
   const active = queue.slice(0, 4)
 
+  const elapsedRef = useRef(0)
+  const remainingRef = useRef(45_000)
+
   function begin(nextMode: Mode) {
     finishedRef.current = false
     findsRef.current = 0
+    elapsedRef.current = 0
+    remainingRef.current = 45_000
     setMode(nextMode)
     setQueue(shuffledPool(poolItems))
     setFinds(0)
@@ -109,32 +114,32 @@ export function BonusTimeAttack({ file, write, config, prefs, paused, onBack }: 
     const id = window.setInterval(() => {
       const now = performance.now()
       if (!document.hidden) {
-        const dt = now - prev
-        setElapsedMs((old) => {
-          const next = old + dt
-          const refill = Math.floor(next / 30000) - Math.floor(old / 30000)
-          if (refill > 0) setHints((h) => Math.min(3, h + refill))
-          return next
-        })
+        const dt = Math.min(250, now - prev)
+        const oldElapsed = elapsedRef.current
+        const nextElapsed = oldElapsed + dt
+        elapsedRef.current = nextElapsed
+        setElapsedMs(nextElapsed)
+        const refill = Math.floor(nextElapsed / 30000) - Math.floor(oldElapsed / 30000)
+        if (refill > 0) setHints((h) => Math.min(3, h + refill))
         if (mode === 'timed') {
-          setRemainingMs((old) => {
-            const next = Math.max(0, old - dt)
-            if (next === 0 && !finishedRef.current) {
-              finishedRef.current = true
-              const outcome = timeAttackScore(findsRef.current, 'timed')
-              setFinished(outcome)
-              if (outcome.cleared && outcome.points > 0) {
-                recordRef.current(outcome.points)
-              }
+          const nextRem = Math.max(0, remainingRef.current - dt)
+          remainingRef.current = nextRem
+          setRemainingMs(nextRem)
+          if (nextRem === 0 && !finishedRef.current) {
+            finishedRef.current = true
+            const outcome = timeAttackScore(findsRef.current, 'timed')
+            setFinished(outcome)
+            if (outcome.cleared && outcome.points > 0) {
+              sound('star', prefs.sound, prefs.sfxVolume)
+              recordRef.current(outcome.points)
             }
-            return next
-          })
+          }
         }
       }
       prev = now
     }, 100)
     return () => window.clearInterval(id)
-  }, [mode, paused, finished])
+  }, [mode, paused, finished, prefs.sound, prefs.sfxVolume])
 
   useEffect(() => {
     if (!hinted) return
@@ -160,6 +165,7 @@ export function BonusTimeAttack({ file, write, config, prefs, paused, onBack }: 
       const outcome = timeAttackScore(nextFinds, 'relaxed')
       setFinished(outcome)
       if (outcome.cleared && outcome.points > 0) {
+        sound('star', prefs.sound, prefs.sfxVolume)
         recordRef.current(outcome.points)
       }
     }

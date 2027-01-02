@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock3, Layers, Lightbulb, RefreshCw, Star } from 'lucide-react'
 import type { SettingsState } from './App'
 import {
@@ -65,6 +65,7 @@ export function BonusDifferences({ file, write, config, prefs, paused, onBack }:
   const [flip, setFlip] = useState(false)
   const [showAltered, setShowAltered] = useState(true)
   const [result, setResult] = useState<ReturnType<typeof bonusFindScore> | null>(null)
+  const elapsedRef = useRef(0)
 
   const done = result !== null
   const locked = elapsed < frozenUntil
@@ -76,14 +77,14 @@ export function BonusDifferences({ file, write, config, prefs, paused, onBack }:
     const id = window.setInterval(() => {
       const now = performance.now()
       if (!document.hidden) {
-        const dt = now - prev
-        setElapsed((old) => {
-          const next = old + dt
-          const refill = Math.floor(next / 30000) - Math.floor(old / 30000)
-          if (refill > 0) setHints((h) => Math.min(3, h + refill))
-          if (lastFind !== null && next - lastFind > 4000) setStreak(0)
-          return next
-        })
+        const dt = Math.min(250, now - prev)
+        const old = elapsedRef.current
+        const next = old + dt
+        elapsedRef.current = next
+        setElapsed(next)
+        const refill = Math.floor(next / 30000) - Math.floor(old / 30000)
+        if (refill > 0) setHints((h) => Math.min(3, h + refill))
+        if (lastFind !== null && next - lastFind > 4000) setStreak(0)
       }
       prev = now
     }, 100)
@@ -97,6 +98,7 @@ export function BonusDifferences({ file, write, config, prefs, paused, onBack }:
   }, [hinted])
 
   function reset() {
+    elapsedRef.current = 0
     setFound([])
     setElapsed(0)
     setLastFind(null)

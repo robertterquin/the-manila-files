@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock3, Lightbulb, RefreshCw, Star } from 'lucide-react'
 import type { SettingsState } from './App'
 import { bonusFindScore, bonusMastery } from './case/bonus'
@@ -68,6 +68,7 @@ export function BonusReconstruction({ file, write, config, prefs, paused, onBack
   const [hintsSpent, setHintsSpent] = useState(0)
   const [hintPiece, setHintPiece] = useState<number | null>(null)
   const [result, setResult] = useState<ReturnType<typeof bonusFindScore> | null>(null)
+  const elapsedRef = useRef(0)
 
   const done = result !== null
   const locked = elapsed < frozenUntil
@@ -79,14 +80,14 @@ export function BonusReconstruction({ file, write, config, prefs, paused, onBack
     const id = window.setInterval(() => {
       const now = performance.now()
       if (!document.hidden) {
-        const dt = now - prev
-        setElapsed((old) => {
-          const next = old + dt
-          const refill = Math.floor(next / 30000) - Math.floor(old / 30000)
-          if (refill > 0) setHints((h) => Math.min(3, h + refill))
-          if (lastFind !== null && next - lastFind > 4000) setStreak(0)
-          return next
-        })
+        const dt = Math.min(250, now - prev)
+        const old = elapsedRef.current
+        const next = old + dt
+        elapsedRef.current = next
+        setElapsed(next)
+        const refill = Math.floor(next / 30000) - Math.floor(old / 30000)
+        if (refill > 0) setHints((h) => Math.min(3, h + refill))
+        if (lastFind !== null && next - lastFind > 4000) setStreak(0)
       }
       prev = now
     }, 100)
@@ -100,6 +101,7 @@ export function BonusReconstruction({ file, write, config, prefs, paused, onBack
   }, [hintPiece])
 
   function reset() {
+    elapsedRef.current = 0
     setTray(shuffledPieces())
     setPlaced([])
     setSelectedPiece(null)
