@@ -721,14 +721,17 @@ export function App() {
                 setPanel(null)
               }}
             >
-              <span className="flex items-center gap-2">
-                <Calendar size={16} />
-                Daily Dispatch #{todayDispatch.dispatchNumber}
+              <span className="daily-ticket-copy">
+                <span className="daily-ticket-title">
+                  <Calendar size={14} />
+                  Daily Dispatch #{todayDispatch.dispatchNumber}
+                </span>
+                <em>{todayDispatch.scene.district}</em>
               </span>
-              <small>
+              <small className="rubber-stamp">
                 {todayDailyRecord
                   ? `${todayDailyRecord.medal.toUpperCase()} · ${dailyHistory.streak}d`
-                  : todayDispatch.scene.district}
+                  : 'Play'}
               </small>
             </button>
           </div>
