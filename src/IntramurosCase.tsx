@@ -517,7 +517,9 @@ export function IntramurosCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <SealAuditEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, seal: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.seal === v ? cur : { ...cur, seal: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}
@@ -543,7 +545,9 @@ export function IntramurosCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <DualRegistryEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, registry: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.registry === v ? cur : { ...cur, registry: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}

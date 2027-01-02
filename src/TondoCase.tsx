@@ -525,7 +525,9 @@ export function TondoCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <WaybillAuditEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, waybill: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.waybill === v ? cur : { ...cur, waybill: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}
@@ -551,7 +553,9 @@ export function TondoCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <DualManifestEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, manifest: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.manifest === v ? cur : { ...cur, manifest: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}

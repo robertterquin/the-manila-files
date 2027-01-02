@@ -31,9 +31,13 @@ export function SealAuditEvidence({
     (picked.includes('genuine') && picked.includes('phantom')) ||
     (picked.includes('inventory') && (picked.includes('genuine') || picked.includes('phantom')))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Franchise permit F-412 seal comparison">
@@ -313,9 +317,13 @@ export function DualRegistryEvidence({
   const linked =
     picked.includes('treasury') && (picked.includes('phantom') || picked.includes('total'))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Dual franchise registry comparison">

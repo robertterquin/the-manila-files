@@ -220,9 +220,13 @@ export function ChargeEvidence({
     (picked.includes('job') || picked.includes('copy')) &&
     (picked.includes('ledger') || picked.includes('recon'))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Repair records">

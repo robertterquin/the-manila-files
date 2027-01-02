@@ -483,7 +483,9 @@ export function BinondoCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <InvoiceAuditEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, audit: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.audit === v ? cur : { ...cur, audit: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}
@@ -509,7 +511,9 @@ export function BinondoCase({
               sfxVolume={prefs.sfxVolume}
               exhibits={(goStep2) => (
                 <TwinLedgerEvidence
-                  onLinkedChange={(v) => setAuditLinked((cur) => ({ ...cur, books: v }))}
+                  onLinkedChange={(v) =>
+                    setAuditLinked((cur) => (cur.books === v ? cur : { ...cur, books: v }))
+                  }
                   onContinue={goStep2}
                 />
               )}

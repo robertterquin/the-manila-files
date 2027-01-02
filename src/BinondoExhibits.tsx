@@ -31,9 +31,13 @@ export function InvoiceAuditEvidence({
     (picked.includes('quiapo') && picked.includes('binondo')) ||
     (picked.includes('release') && (picked.includes('quiapo') || picked.includes('binondo')))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Duplicate J-184 invoice comparison">
@@ -311,9 +315,13 @@ export function TwinLedgerEvidence({
   }
   const linked = picked.includes('shop') && (picked.includes('phantom') || picked.includes('fleet'))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Twin ledger comparison">

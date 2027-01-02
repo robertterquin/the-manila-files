@@ -31,9 +31,13 @@ export function WaybillAuditEvidence({
     (picked.includes('genuine') && picked.includes('forged')) ||
     (picked.includes('alert') && (picked.includes('genuine') || picked.includes('forged')))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Pier 14 waybill W-714 comparison">
@@ -314,9 +318,13 @@ export function DualManifestEvidence({
   const linked =
     picked.includes('original') && (picked.includes('forged') || picked.includes('skim'))
 
+  const onLinkedRef = useRef(onLinkedChange)
   useEffect(() => {
-    onLinkedChange?.(linked)
-  }, [linked, onLinkedChange])
+    onLinkedRef.current = onLinkedChange
+  }, [onLinkedChange])
+  useEffect(() => {
+    onLinkedRef.current?.(linked)
+  }, [linked])
 
   return (
     <section className="audit-desk-stack" aria-label="Dual customs manifest comparison">
