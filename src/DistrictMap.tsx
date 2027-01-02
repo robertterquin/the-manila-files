@@ -278,7 +278,7 @@ export function DistrictMap({
               <img src={casePhotos[d.id as CaseId]} alt="" />
               <span>
                 <small>
-                  {d.caseCode}
+                  {d.caseCode.split(' · ')[0]}
                   {recommendedCase === d.id && (
                     <b className="folder-rec-badge">
                       {d.id === 'quiapo' && !file ? 'Start here' : 'Play next'}

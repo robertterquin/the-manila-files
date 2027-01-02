@@ -3580,3 +3580,37 @@ dialog .sheet > * {
   min-height: 36px;
   margin-top: 4px;
 }
+
+/* Phase 31 (2/6): Streamline Full Case Board vertical rhythm so scene cards sit cleanly above the fold. */
+.desk.case-board .body {
+  padding: clamp(18px, 2.2vw, 28px);
+}
+.desk.case-board .board-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+.desk.case-board .full-board-bar {
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.desk.case-board .story-strip {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+}
+.desk.case-board .next-lead-hero {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  gap: 12px;
+}
+.desk.case-board .next-lead-avatar {
+  width: 46px;
+  height: 46px;
+}
+.desk.case-board .next-lead-cta {
+  min-height: 42px;
+  font-size: 14px;
+}
+.desk.case-board .chapter-grid {
+  margin: 0.75rem 0;
+}
