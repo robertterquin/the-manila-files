@@ -588,15 +588,21 @@ export function App() {
     const hide = () => {
       if (document.hidden && (searching || dailyOpen) && !panel) setPanel('pause')
     }
+    const onOpenNotes = () => {
+      pushGuard('panel:notes')
+      setPanel('notes')
+    }
     document.addEventListener('fullscreenchange', change)
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('visibilitychange', hide)
     window.addEventListener('popstate', back)
+    window.addEventListener('manila:open-notes', onOpenNotes)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('fullscreenchange', change)
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('popstate', back)
+      window.removeEventListener('manila:open-notes', onOpenNotes)
     }
   }, [activeCase, case2, case3, case4, dailyOpen, file, inCase, panel, searching, write, writeCase2, writeCase3, writeCase4])
   const toggleFull = async () => {

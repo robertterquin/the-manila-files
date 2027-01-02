@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Lightbulb,
   Lock,
+  NotebookPen,
   Sparkles,
 } from 'lucide-react'
 import { sound } from './audio'
@@ -257,6 +258,15 @@ export function GuidedFindings({
       <legend>
         Build your case ({findings.length}/3 evidence points · {completedSteps}/3 steps checked)
       </legend>
+      <div className="guided-notes-row">
+        <button
+          type="button"
+          className="guided-notes-btn"
+          onClick={() => window.dispatchEvent(new Event('manila:open-notes'))}
+        >
+          <NotebookPen size={14} /> Check notes &amp; verified clues
+        </button>
+      </div>
       <div className="guided-groups">
         {groups.map((group) => {
           const groupCount = group.options.filter(([id]) => findings.includes(id)).length

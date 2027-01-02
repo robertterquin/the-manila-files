@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, FileSearch, MessageSquare } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, FileSearch, MessageSquare, NotebookPen } from 'lucide-react'
 import { sound } from './audio'
 
 export function AuditWorkbench({
@@ -137,13 +137,22 @@ export function AuditWorkbench({
               </>
             )}
           </span>
-          <button
-            type="button"
-            className="audit-peek-btn"
-            onClick={() => switchStep(1)}
-          >
-            <ArrowLeft size={13} /> {peekLabel}
-          </button>
+          <div className="audit-peek-actions">
+            <button
+              type="button"
+              className="audit-peek-btn is-notes"
+              onClick={() => window.dispatchEvent(new Event('manila:open-notes'))}
+            >
+              <NotebookPen size={13} /> Check notes
+            </button>
+            <button
+              type="button"
+              className="audit-peek-btn"
+              onClick={() => switchStep(1)}
+            >
+              <ArrowLeft size={13} /> {peekLabel}
+            </button>
+          </div>
         </div>
         {interview}
         <section className="audit-finding-card" aria-label="Case finding">
