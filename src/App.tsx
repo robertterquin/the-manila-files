@@ -72,7 +72,8 @@ import {
   type TondoScene,
 } from './case/tondo'
 import { tondoRoundQueue, tondoSceneFirst } from './case/tondoScenes'
-import { careerRank } from './case/career'
+import { careerRank, loadChallenges, saveChallenges } from './case/career'
+import { idbRead } from './case/storage'
 import { seasonMasteryStars, type CaseId } from './case/season'
 import type { Scene } from './case/terminal'
 import {
@@ -195,7 +196,7 @@ function pushGuard(tag: string) {
 }
 
 export function App() {
-  const { file, write, persistent } = useCase()
+  const { file, write, persistent, replaceEnvelope, syncSeasonExtras } = useCase()
   const { file: case2, write: writeCase2 } = useCase2()
   const { file: case3, write: writeCase3 } = useCase3()
   const { file: case4, write: writeCase4 } = useCase4()
@@ -221,18 +222,45 @@ export function App() {
   useEffect(() => {
     const callback = parseAuthCallbackHash(window.location.hash)
     if (!callback) return
-    void fetchAuthUser(callback.accessToken, callback.expiresIn).then((resolved) => {
-      if (!resolved) return
-      saveCloudSession(resolved)
-      setCloudSession(resolved)
-      setPanel('account')
+    const clearHash = () => {
       try {
         window.history.replaceState(null, '', window.location.pathname + window.location.search)
       } catch {
         /* Ignore history restrictions. */
       }
+    }
+    void fetchAuthUser(callback.accessToken, callback.expiresIn).then((resolved) => {
+      clearHash()
+      if (!resolved) {
+        setError('Sign-in link expired or unavailable. Request a new magic link in Account.')
+        return
+      }
+      saveCloudSession(resolved)
+      setCloudSession(resolved)
+      setPanel('account')
     })
   }, [])
+  useEffect(() => {
+    if (!file) return
+    syncSeasonExtras({ case2, case3, case4, challenges: loadChallenges() })
+  }, [file, case2, case3, case4, syncSeasonExtras])
+  useEffect(() => {
+    void idbRead().then((fromIdb) => {
+      if (!fromIdb) return
+      const cur = useCase.getState()
+      const hasLocal =
+        Boolean(cur.file) ||
+        Boolean(useCase2.getState().file) ||
+        Boolean(useCase3.getState().file) ||
+        Boolean(useCase4.getState().file)
+      if (hasLocal) return
+      replaceEnvelope(fromIdb)
+      if (fromIdb.case2) writeCase2(fromIdb.case2)
+      if (fromIdb.case3) writeCase3(fromIdb.case3)
+      if (fromIdb.case4) writeCase4(fromIdb.case4)
+      if (fromIdb.challenges) saveChallenges(fromIdb.challenges)
+    })
+  }, [replaceEnvelope, writeCase2, writeCase3, writeCase4])
   const searching =
     inCase &&
     (activeCase === 'tondo'

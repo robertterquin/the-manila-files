@@ -126,7 +126,7 @@ export async function pullCloudSave(
   session: CloudSession,
   config = readCloudConfig(),
   fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: boolean; envelope: SaveEnvelope | null; error?: string }> {
+): Promise<{ ok: boolean; envelope: SaveEnvelope | null; error?: string; unauthorized?: boolean }> {
   if (!config) return { ok: false, envelope: null, error: 'Cloud sync is not configured.' }
   try {
     const query = new URLSearchParams({
@@ -140,6 +140,14 @@ export async function pullCloudSave(
         Authorization: `Bearer ${session.accessToken}`,
       },
     })
+    if (res.status === 401 || res.status === 403) {
+      return {
+        ok: false,
+        envelope: null,
+        unauthorized: true,
+        error: 'Cloud session expired. Sign in again to sync.',
+      }
+    }
     if (!res.ok) return { ok: false, envelope: null, error: 'Unable to load cloud save.' }
     const rows = (await res.json()) as Array<{
       payload: unknown
@@ -149,13 +157,25 @@ export async function pullCloudSave(
     }>
     if (!rows.length) return { ok: true, envelope: null }
     const row = rows[0]
+    const rawPayload =
+      row.payload && typeof row.payload === 'object' ? (row.payload as Record<string, unknown>) : null
+    const isSeasonBundle =
+      rawPayload && 'file' in rawPayload && rawPayload.file && typeof rawPayload.file === 'object'
     const envelope = parseEnvelope(
       JSON.stringify({
         version: 1,
         contentVersion: row.content_version,
         revision: row.revision,
         updatedAt: row.updated_at,
-        file: row.payload,
+        ...(isSeasonBundle
+          ? {
+              file: rawPayload.file,
+              ...(rawPayload.case2 !== undefined ? { case2: rawPayload.case2 } : {}),
+              ...(rawPayload.case3 !== undefined ? { case3: rawPayload.case3 } : {}),
+              ...(rawPayload.case4 !== undefined ? { case4: rawPayload.case4 } : {}),
+              ...(rawPayload.challenges !== undefined ? { challenges: rawPayload.challenges } : {}),
+            }
+          : { file: row.payload }),
       }),
     )
     return { ok: true, envelope }
@@ -169,9 +189,18 @@ export async function pushCloudSave(
   envelope: SaveEnvelope,
   config = readCloudConfig(),
   fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; unauthorized?: boolean }> {
   if (!config) return { ok: false, error: 'Cloud sync is not configured.' }
   try {
+    const seasonPayload = {
+      file: envelope.file,
+      ...(envelope.case2 ? { case2: envelope.case2 } : {}),
+      ...(envelope.case3 ? { case3: envelope.case3 } : {}),
+      ...(envelope.case4 ? { case4: envelope.case4 } : {}),
+      ...(envelope.challenges && Object.keys(envelope.challenges).length
+        ? { challenges: envelope.challenges }
+        : {}),
+    }
     const res = await fetchImpl(`${config.url}/rest/v1/case_saves?on_conflict=user_id,case_id`, {
       method: 'POST',
       headers: {
@@ -185,10 +214,17 @@ export async function pushCloudSave(
         case_id: caseId,
         content_version: envelope.contentVersion,
         revision: envelope.revision,
-        payload: envelope.file,
+        payload: seasonPayload,
         updated_at: envelope.updatedAt,
       }),
     })
+    if (res.status === 401 || res.status === 403) {
+      return {
+        ok: false,
+        unauthorized: true,
+        error: 'Cloud session expired. Sign in again to sync.',
+      }
+    }
     if (!res.ok) return { ok: false, error: 'Cloud save failed. Local copy is safe.' }
     return { ok: true }
   } catch {

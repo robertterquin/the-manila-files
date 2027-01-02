@@ -236,16 +236,23 @@ export function mergeSaves(local: FileState, remote: FileState): FileState {
 function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
   return new Promise((resolve) => {
+    let settled = false
+    const finish = (db: IDBDatabase | null) => {
+      if (settled) return
+      settled = true
+      resolve(db)
+    }
     try {
       const req = indexedDB.open(dbName, 1)
       req.onupgradeneeded = () => {
         const db = req.result
         if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName)
       }
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => resolve(null)
+      req.onsuccess = () => finish(req.result)
+      req.onerror = () => finish(null)
+      req.onblocked = () => finish(null)
     } catch {
-      resolve(null)
+      finish(null)
     }
   })
 }
@@ -254,22 +261,27 @@ export async function idbWrite(envelope: SaveEnvelope | null): Promise<boolean> 
   const db = await openDatabase()
   if (!db) return false
   return new Promise((resolve) => {
+    let settled = false
+    const finish = (ok: boolean) => {
+      if (settled) return
+      settled = true
+      try {
+        db.close()
+      } catch {
+        /* Ignore close errors. */
+      }
+      resolve(ok)
+    }
     try {
       const tx = db.transaction(storeName, 'readwrite')
       const store = tx.objectStore(storeName)
       if (envelope) store.put(envelope, recordKey)
       else store.delete(recordKey)
-      tx.oncomplete = () => {
-        db.close()
-        resolve(true)
-      }
-      tx.onerror = () => {
-        db.close()
-        resolve(false)
-      }
+      tx.oncomplete = () => finish(true)
+      tx.onerror = () => finish(false)
+      tx.onabort = () => finish(false)
     } catch {
-      db.close()
-      resolve(false)
+      finish(false)
     }
   })
 }
@@ -278,21 +290,29 @@ export async function idbRead(): Promise<SaveEnvelope | null> {
   const db = await openDatabase()
   if (!db) return null
   return new Promise((resolve) => {
+    let settled = false
+    const finish = (val: SaveEnvelope | null) => {
+      if (settled) return
+      settled = true
+      try {
+        db.close()
+      } catch {
+        /* Ignore close errors. */
+      }
+      resolve(val)
+    }
     try {
       const tx = db.transaction(storeName, 'readonly')
       const req = tx.objectStore(storeName).get(recordKey)
       req.onsuccess = () => {
-        db.close()
         const value = req.result
-        resolve(value ? parseEnvelope(JSON.stringify(value)) : null)
+        finish(value ? parseEnvelope(JSON.stringify(value)) : null)
       }
-      req.onerror = () => {
-        db.close()
-        resolve(null)
-      }
+      req.onerror = () => finish(null)
+      tx.onerror = () => finish(null)
+      tx.onabort = () => finish(null)
     } catch {
-      db.close()
-      resolve(null)
+      finish(null)
     }
   })
 }

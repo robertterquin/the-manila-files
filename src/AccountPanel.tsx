@@ -62,10 +62,10 @@ export function AccountPanel({
 
   function applyEnvelope(next: SaveEnvelope) {
     replaceEnvelope(next)
-    if (next.case2 !== undefined) writeCase2(next.case2 ?? null)
-    if (next.case3 !== undefined) writeCase3(next.case3 ?? null)
-    if (next.case4 !== undefined) writeCase4(next.case4 ?? null)
-    if (next.challenges) saveChallenges(next.challenges)
+    writeCase2(next.case2 ?? null)
+    writeCase3(next.case3 ?? null)
+    writeCase4(next.case4 ?? null)
+    saveChallenges(next.challenges ?? {})
   }
 
   function handleExport() {
@@ -110,15 +110,29 @@ export function AccountPanel({
   async function handleCloudSync() {
     const active = session ?? loadCloudSession()
     if (!active) return
+    if (active.expiresAt && Date.now() >= active.expiresAt) {
+      saveCloudSession(null)
+      onSession(null)
+      setStatus('Cloud session expired. Sign in again to sync.')
+      return
+    }
     setBusy(true)
     const pulled = await pullCloudSave(active)
     if (!pulled.ok) {
+      if (pulled.unauthorized) {
+        saveCloudSession(null)
+        onSession(null)
+      }
       setBusy(false)
       setStatus(pulled.error ?? 'Unable to sync right now.')
       return
     }
     if (!pulled.envelope && localSnapshot) {
       const pushed = await pushCloudSave(active, localSnapshot)
+      if (pushed.unauthorized) {
+        saveCloudSession(null)
+        onSession(null)
+      }
       setBusy(false)
       setStatus(pushed.ok ? 'Local save backed up to cloud.' : (pushed.error ?? 'Sync failed.'))
       return
@@ -169,10 +183,16 @@ export function AccountPanel({
     setConflict(null)
     if (conflict.source === 'cloud' && session) {
       const pushed = await pushCloudSave(session, resolved)
+      if (pushed.unauthorized) {
+        saveCloudSession(null)
+        onSession(null)
+      }
       setStatus(
         pushed.ok
           ? 'Conflict resolved and synced to cloud.'
-          : 'Conflict resolved locally; cloud sync will retry later.',
+          : pushed.unauthorized
+            ? 'Conflict resolved locally; sign in again to sync to cloud.'
+            : 'Conflict resolved locally; cloud sync will retry later.',
       )
     } else {
       setStatus(
@@ -339,7 +359,10 @@ export function AccountPanel({
           </div>
         ) : (
           <form onSubmit={(e) => void handleMagicLink(e)} className="cloud-form">
-            <p>Sign in with an email magic link to back up and sync Case 01 across devices.</p>
+            <p>
+              Sign in with an email magic link to back up and sync your Season 01 cases across
+              devices.
+            </p>
             <label className="label" htmlFor="sync-email">
               Email address
             </label>

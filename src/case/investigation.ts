@@ -6,10 +6,10 @@ import { bonusIds, bonusMeta, type BonusId } from './bonus'
 import {
   createEnvelope,
   envelopeKey,
-  idbRead,
   idbWrite,
   parseEnvelope,
   type SaveEnvelope,
+  type SeasonExtras,
 } from './storage'
 
 export const questions = [
@@ -413,6 +413,7 @@ type Store = {
   persistent: boolean
   write: (file: FileState | null, save?: boolean) => void
   replaceEnvelope: (envelope: SaveEnvelope | null) => void
+  syncSeasonExtras: (extras: SeasonExtras) => void
 }
 function restore() {
   try {
@@ -421,7 +422,12 @@ function restore() {
     const envelope = file
       ? meta && JSON.stringify(meta.file) === JSON.stringify(file)
         ? meta
-        : createEnvelope(file, meta?.revision ?? 0)
+        : createEnvelope(file, meta?.revision ?? 0, {
+            case2: meta?.case2,
+            case3: meta?.case3,
+            case4: meta?.case4,
+            challenges: meta?.challenges,
+          })
       : null
     return { file, envelope, persistent: true }
   } catch {
@@ -435,8 +441,16 @@ export const useCase = create<Store>((set, get) => ({
       set({ file })
       return
     }
-    const prevRev = get().envelope?.revision ?? 0
-    const nextEnv = file ? createEnvelope(file, prevRev) : null
+    const prevEnv = get().envelope
+    const prevRev = prevEnv?.revision ?? 0
+    const nextEnv = file
+      ? createEnvelope(file, prevRev, {
+          case2: prevEnv?.case2,
+          case3: prevEnv?.case3,
+          case4: prevEnv?.case4,
+          challenges: prevEnv?.challenges,
+        })
+      : null
     try {
       if (file && nextEnv) {
         window.localStorage.setItem(saveKey, JSON.stringify(file))
@@ -469,14 +483,24 @@ export const useCase = create<Store>((set, get) => ({
       set({ file, envelope, persistent: false })
     }
   },
-}))
-
-// Recover from IndexedDB if localStorage was cleared while IDB retained a valid save.
-if (typeof window !== 'undefined') {
-  void idbRead().then((fromIdb) => {
-    const current = useCase.getState()
-    if (!current.file && fromIdb) {
-      current.replaceEnvelope(fromIdb)
+  syncSeasonExtras(extras) {
+    const current = get()
+    if (!current.file || !current.envelope) return
+    const nextEnv = createEnvelope(current.file, current.envelope.revision - 1, extras)
+    const same =
+      JSON.stringify(current.envelope.case2 ?? null) === JSON.stringify(nextEnv.case2 ?? null) &&
+      JSON.stringify(current.envelope.case3 ?? null) === JSON.stringify(nextEnv.case3 ?? null) &&
+      JSON.stringify(current.envelope.case4 ?? null) === JSON.stringify(nextEnv.case4 ?? null) &&
+      JSON.stringify(current.envelope.challenges ?? {}) === JSON.stringify(nextEnv.challenges ?? {})
+    if (same) return
+    const bumped = { ...nextEnv, revision: current.envelope.revision + 1 }
+    try {
+      window.localStorage.setItem(envelopeKey, JSON.stringify(bumped))
+      void idbWrite(bumped)
+      set({ envelope: bumped, persistent: true })
+    } catch {
+      void idbWrite(bumped)
+      set({ envelope: bumped, persistent: false })
     }
-  })
-}
+  },
+}))
