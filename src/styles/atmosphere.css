@@ -44,6 +44,9 @@
   font: 600 11px/1.4 var(--mono);
   pointer-events: none;
 }
+.game:has(.playground) .audio-cue {
+  bottom: 92px;
+}
 
 
 /* Phase 9: Real behind-the-cage pixel-masked electric fan canvas. */

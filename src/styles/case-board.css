@@ -329,19 +329,25 @@
 }
 .suspect-head {
   display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 12px;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 6px 12px;
   align-items: center;
   background: #0b1217;
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
 }
 .suspect-head img {
+  grid-row: 1 / span 2;
   width: 88px;
   height: 62px;
   object-fit: cover;
   object-position: 50% 25%;
   border-radius: 3px;
+}
+.suspect-head .suspect-stamp {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: 0;
 }
 .suspect-head h3 {
   margin: 0 0 3px;
