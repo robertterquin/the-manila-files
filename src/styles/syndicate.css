@@ -101,6 +101,10 @@
   z-index: 4;
 }
 
+.cork-node:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
 .cork-node.is-locked {
   opacity: 0.82;
   border-style: dashed;

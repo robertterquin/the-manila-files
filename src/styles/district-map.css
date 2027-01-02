@@ -72,6 +72,10 @@
   z-index: 3;
 }
 
+.map-pin:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
 .map-pin.is-locked {
   opacity: 0.76;
   border-style: dashed;

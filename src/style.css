@@ -48,7 +48,7 @@ input:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 4px;
 }
-button:active:not(:disabled) {
+button:active:not(:disabled):not(.map-pin):not(.cork-node):not(.key-find) {
   transform: scale(0.97);
 }
 .game {
@@ -519,7 +519,7 @@ dialog::backdrop {
     opacity: 1;
   }
 }
-.sheet header {
+.sheet > header {
   margin-bottom: 22px;
 }
 .sheet h2 {
@@ -544,8 +544,7 @@ h3 {
 h3 svg {
   width: 19px;
 }
-.sheet p,
-.body p {
+:where(.sheet, .body) p {
   color: #d2d8db;
   margin: 8px 0 21px;
   line-height: 1.6;
@@ -557,7 +556,7 @@ h3 svg {
   color: #b8c3ca;
   margin-top: 12px;
 }
-.sheet input {
+.sheet input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']) {
   display: block;
   background: #070f16;
   border: 1px solid #ffffff40;
