@@ -755,17 +755,9 @@ export function App() {
           </header>
           <div className="menu">
             <Title />
-            <div className="home-guide" aria-label="How a case works">
-              <span>
-                <b>1</b> Search scenes
-              </span>
-              <span>
-                <b>2</b> Compare clues &amp; talk
-              </span>
-              <span>
-                <b>3</b> Name the culprit
-              </span>
-            </div>
+            <p className="home-guide" aria-label="How a case works">
+              Search scenes, compare clues, and name the culprit across four rainy Manila districts.
+            </p>
             <button className="primary menu-start" onClick={resume}>
               <Play fill="currentColor" size={19} />
               {activeProfile ? 'Continue' : 'Start investigation'}
