@@ -20,6 +20,7 @@ import './styles/daily.css'
 import './styles/guided.css'
 import './styles/chapter-banner.css'
 import './styles/precinct.css'
+import './styles/komiks.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

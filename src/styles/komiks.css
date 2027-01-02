@@ -1,0 +1,34 @@
+/* Phase 33–38: Komiks Noir (+ Philippine Carbon-Copy Audits) Visual World.
+   1970s–80s Filipino detective komiks print aesthetic: pitch ink gutters, pulp newsprint,
+   vermilion & sulfur spot inks, Ben-Day halftone print grading, and authentic carbon slips. */
+
+:root {
+  --km-paper: #eae1c9;
+  --km-paper-deep: #dfd3b4;
+  --km-card: #fffdf6;
+  --km-ink: #0e0c0a;
+  --km-ink-soft: #2e271e;
+  --km-muted: #554a3a;
+  --km-red: #c8281c;
+  --km-red-deep: #961a11;
+  --km-yellow: #e8af1c;
+  --km-yellow-pale: #f8e4a4;
+  --km-navy: #172b3f;
+  --km-navy-deep: #0f1d2b;
+  --km-green: #185c34;
+  --km-green-pale: #e2f1e7;
+  --km-carbon-pink: #f5d8d8;
+  --km-carbon-border: #a87575;
+  --km-carbon-ink: #1d3f73;
+  --km-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --km-shadow: 4px 4px 0 #0e0c0a;
+  --km-shadow-sm: 2.5px 2.5px 0 #0e0c0a;
+  --km-shadow-lg: 6px 6px 0 #0e0c0a;
+  --km-border: 2.5px solid #0e0c0a;
+  --km-gutter: 3px solid #0e0c0a;
+}
+
+::selection {
+  background: var(--km-yellow);
+  color: var(--km-ink);
+}
