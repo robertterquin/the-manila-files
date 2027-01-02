@@ -1531,3 +1531,77 @@ dialog:has(.district-map-wrap) .sheet .quiet {
 .pan-track i {
   background: var(--brass-light);
 }
+
+/* Phase 27 (3/6): Stitched lined field-notepad search checklist & crimson Lia Hint button. */
+.tray {
+  color: var(--paper-ink);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 26px, #94846630 26px 27px),
+    linear-gradient(180deg, #f9f3e5 0%, #efe4cc 100%);
+  border-top: 2px solid #9a8665;
+  box-shadow: 0 -6px 20px #00000059;
+}
+.tray.just-found {
+  box-shadow:
+    inset 0 2px 0 var(--stamp-green),
+    0 -6px 20px #00000059;
+}
+.tray-progress {
+  background: #c5b49266;
+}
+.tray-progress-fill {
+  background: linear-gradient(90deg, var(--brass-dark) 0%, var(--brass) 100%);
+  box-shadow: none;
+}
+.tray .count {
+  color: #4f412e;
+  background: #e7dbc2;
+  border: 1px solid #bba987;
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: var(--data);
+}
+.tray.just-found .count {
+  color: var(--stamp-green);
+  border-color: var(--stamp-green);
+  background: #e1efe5;
+}
+.tray .objects button {
+  color: #1c1712;
+  border-left-color: #c9ba9b;
+}
+.tray .objects button:last-child,
+.tray .objects button:nth-child(2n) {
+  border-right-color: #c9ba9b;
+}
+.tray .objects button:hover {
+  color: var(--stamp-red);
+  background: #e8dcc266;
+}
+.tray .hint {
+  color: #fdf6e9;
+  background: linear-gradient(180deg, #b53023 0%, #922015 100%);
+  border: 1px solid #6b150d;
+  border-radius: 4px;
+  box-shadow:
+    0 3px 10px #6b150d40,
+    inset 0 1px 0 #ffe1d738;
+}
+.tray .hint:hover:enabled {
+  filter: brightness(1.07);
+  color: #fffaf0;
+}
+.tray .hint.is-recharging {
+  background: #e3d5b7;
+  color: #5b4d3a;
+  border: 1px solid #b5a382;
+  box-shadow: none;
+}
+.tray .hint-recharge {
+  background: linear-gradient(90deg, #9f251a24 0%, #9f251a40 100%);
+}
+.tray-preview-cue {
+  border-color: #8c6d36;
+  background: #18130ef2;
+  color: #f6eedc;
+}
