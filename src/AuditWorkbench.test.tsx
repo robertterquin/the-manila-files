@@ -49,8 +49,22 @@ describe('AuditWorkbench', () => {
     expect(tabs).toHaveLength(2)
     expect(tabs[0].getAttribute('aria-selected')).toBe('true')
     expect(tabs[1].getAttribute('aria-selected')).toBe('false')
+    expect(tabs[0].getAttribute('aria-controls')).toBe(panels[0].id)
+    expect(panels[0].getAttribute('aria-labelledby')).toBe(tabs[0].id)
     expect(panels[0].hidden).toBe(false)
     expect(panels[1].hidden).toBe(true)
+
+    await act(async () => {
+      tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    })
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+    expect(panels[1].hidden).toBe(false)
+
+    await act(async () => {
+      tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    })
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    expect(panels[0].hidden).toBe(false)
 
     const skipBtn = host.querySelector<HTMLButtonElement>('.audit-skip-btn')!
     expect(skipBtn.textContent).toContain('Continue to Step 2: Question Cardo & answer')

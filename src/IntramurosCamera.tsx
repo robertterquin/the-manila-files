@@ -301,7 +301,7 @@ export function IntramurosCamera({
         {current.note}
       </blockquote>
       {mode === 'courtyard' && (
-        <div className="frame-markers">
+        <div className="frame-markers" role="group" aria-label="Mark key delivery events">
           <div>
             <strong>Marked delivery frames ({marked.length} / 2)</strong>
             <small>Mark Tomas’s 1:22 AM arrival and 1:29 AM scooter exit before interviewing him.</small>
@@ -309,6 +309,7 @@ export function IntramurosCamera({
           <button
             type="button"
             className={'mark-btn' + (isMarked ? ' marked' : '')}
+            aria-pressed={isMarked}
             onClick={toggleMark}
           >
             <BookmarkCheck size={16} />

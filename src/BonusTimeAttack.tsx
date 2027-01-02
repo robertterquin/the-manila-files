@@ -291,7 +291,7 @@ export function BonusTimeAttack({ file, write, config, prefs, paused, onBack }: 
                 type="button"
                 className="key-find"
                 key={id}
-                aria-label={'Inspect ' + labelOf(id, false)}
+                aria-label={'Inspect ' + labelOf(id, prefs.local)}
                 style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
                 onClick={() => choose(id)}
               />

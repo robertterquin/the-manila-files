@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { BookOpen, Check, NotebookPen, Plus, Trash2 } from 'lucide-react'
 import { isSolved, rudyDone, type FileState } from './case/investigation'
 import { binondoSolved, type BinondoState } from './case/binondo'
@@ -215,14 +215,41 @@ export function FieldNotes({
               }))
             : []
 
+  const padId = useId()
+  const scratchTabRef = useRef<HTMLButtonElement>(null)
+  const refTabRef = useRef<HTMLButtonElement>(null)
+  const onPocketTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') {
+      return
+    }
+    e.preventDefault()
+    const next =
+      e.key === 'Home'
+        ? 'scratchpad'
+        : e.key === 'End'
+          ? 'reference'
+          : tab === 'scratchpad'
+            ? 'reference'
+            : 'scratchpad'
+    setTab(next)
+    ;(next === 'scratchpad' ? scratchTabRef : refTabRef).current?.focus()
+  }
+
   return (
     <div className="notes-sheet">
       <div className="pocketbook-bar">
-        <div className="pocketbook-tabs" role="tablist" aria-label="Case pocketbook sections">
+        <div
+          className="pocketbook-tabs"
+          role="tablist"
+          aria-label="Case pocketbook sections"
+          onKeyDown={onPocketTabKeyDown}
+        >
           <button
+            ref={scratchTabRef}
             type="button"
             role="tab"
             id="pb-tab-scratchpad"
+            tabIndex={tab === 'scratchpad' ? 0 : -1}
             aria-selected={tab === 'scratchpad'}
             aria-controls="pb-panel-scratchpad"
             className={'pocketbook-tab' + (tab === 'scratchpad' ? ' active' : '')}
@@ -232,9 +259,11 @@ export function FieldNotes({
             <span>Scratchpad</span>
           </button>
           <button
+            ref={refTabRef}
             type="button"
             role="tab"
             id="pb-tab-reference"
+            tabIndex={tab === 'reference' ? 0 : -1}
             aria-selected={tab === 'reference'}
             aria-controls="pb-panel-reference"
             className={'pocketbook-tab' + (tab === 'reference' ? ' active' : '')}
@@ -291,16 +320,16 @@ export function FieldNotes({
               ))}
             </div>
           </div>
-          <label className="notes-pad-label">
-            <span className="row">
-              <span className="label">
+          <div className="notes-pad-label">
+            <div className="row">
+              <label htmlFor={padId} className="label">
                 Personal detective notes
                 {jotted && (
                   <em className="notes-jotted" role="status">
                     Added
                   </em>
                 )}
-              </span>
+              </label>
               {text && (
                 <button
                   type="button"
@@ -311,15 +340,16 @@ export function FieldNotes({
                   <Trash2 size={13} /> Clear
                 </button>
               )}
-            </span>
+            </div>
             <textarea
+              id={padId}
               className="notes-pad"
               rows={5}
               placeholder="Jot timelines, contradictions, or suspect motives here — saved locally on this device…"
               value={text}
               onChange={(e) => update(e.target.value)}
             />
-          </label>
+          </div>
         </div>
       ) : (
         <div

@@ -394,7 +394,7 @@ export function IntramurosSearch({
                   <button
                     className="key-find"
                     key={id}
-                    aria-label={'Inspect ' + intramurosTargets[id][0]}
+                    aria-label={'Inspect ' + intramurosTargets[id][prefs.local ? 1 : 0]}
                     style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
                     onClick={(e) => {
                       const b = e.currentTarget.getBoundingClientRect()

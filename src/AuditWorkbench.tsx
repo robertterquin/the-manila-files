@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, FileSearch, MessageSquare } from 'lucide-react'
 import { sound } from './audio'
 
@@ -24,6 +24,13 @@ export function AuditWorkbench({
   sfxVolume?: number
 }) {
   const [step, setStep] = useState<1 | 2>(1)
+  const baseId = useId()
+  const tab1Ref = useRef<HTMLButtonElement>(null)
+  const tab2Ref = useRef<HTMLButtonElement>(null)
+  const tab1Id = `${baseId}-tab-1`
+  const tab2Id = `${baseId}-tab-2`
+  const panel1Id = `${baseId}-panel-1`
+  const panel2Id = `${baseId}-panel-2`
 
   function switchStep(next: 1 | 2) {
     if (next === step) return
@@ -31,13 +38,33 @@ export function AuditWorkbench({
     setStep(next)
   }
 
+  function onTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') {
+      return
+    }
+    e.preventDefault()
+    const next: 1 | 2 =
+      e.key === 'Home' ? 1 : e.key === 'End' ? 2 : step === 1 ? 2 : 1
+    switchStep(next)
+    ;(next === 1 ? tab1Ref : tab2Ref).current?.focus()
+  }
+
   return (
     <div className="audit-workbench">
-      <div className="audit-stepper" role="tablist" aria-label="Evidence audit steps">
+      <div
+        className="audit-stepper"
+        role="tablist"
+        aria-label="Evidence audit steps"
+        onKeyDown={onTabKeyDown}
+      >
         <button
+          ref={tab1Ref}
+          id={tab1Id}
           type="button"
           role="tab"
+          tabIndex={step === 1 ? 0 : -1}
           aria-selected={step === 1}
+          aria-controls={panel1Id}
           className={'audit-step-btn' + (step === 1 ? ' is-active' : '') + (linked ? ' is-done' : '')}
           onClick={() => switchStep(1)}
         >
@@ -48,9 +75,13 @@ export function AuditWorkbench({
           <span>{step1Label}</span>
         </button>
         <button
+          ref={tab2Ref}
+          id={tab2Id}
           type="button"
           role="tab"
+          tabIndex={step === 2 ? 0 : -1}
           aria-selected={step === 2}
+          aria-controls={panel2Id}
           className={'audit-step-btn' + (step === 2 ? ' is-active' : '')}
           onClick={() => switchStep(2)}
         >
@@ -62,7 +93,13 @@ export function AuditWorkbench({
         </button>
       </div>
 
-      <div className="audit-pane" role="tabpanel" aria-label={step1Label} hidden={step !== 1}>
+      <div
+        id={panel1Id}
+        className="audit-pane"
+        role="tabpanel"
+        aria-labelledby={tab1Id}
+        hidden={step !== 1}
+      >
         {exhibits(() => switchStep(2))}
         {!linked && (
           <div className="audit-step-foot">
@@ -77,7 +114,13 @@ export function AuditWorkbench({
         )}
       </div>
 
-      <div className="audit-pane" role="tabpanel" aria-label={step2Label} hidden={step !== 2}>
+      <div
+        id={panel2Id}
+        className="audit-pane"
+        role="tabpanel"
+        aria-labelledby={tab2Id}
+        hidden={step !== 2}
+      >
         <div className={'audit-peek-bar' + (linked ? ' is-verified' : '')}>
           <span>
             {linked && linkedSummary ? (

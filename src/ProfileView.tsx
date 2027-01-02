@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Award, Check, Cloud, Lock, Medal, Pencil, Shield, Star } from 'lucide-react'
 import {
   bonusMastery,
@@ -145,6 +145,7 @@ export function ProfileView({
   const detectiveName = donor?.name ?? 'Cruz'
   const detectivePortrait: PortraitId = donor?.portrait ?? 'det-1'
   const [tab, setTab] = useState<ProfileTab>(initialTab)
+  const profileTabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [editing, setEditing] = useState(false)
   const [savedNotice, setSavedNotice] = useState(false)
   const [editName, setEditName] = useState(detectiveName)
@@ -339,7 +340,29 @@ export function ProfileView({
         </span>
       </div>
 
-      <div className="profile-tabs" role="tablist" aria-label="Detective record sections">
+      <div
+        className="profile-tabs"
+        role="tablist"
+        aria-label="Detective record sections"
+        onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') {
+            return
+          }
+          e.preventDefault()
+          const ids = ['quiapo', 'binondo', 'intramuros', 'tondo', 'syndicate', 'archive'] as const
+          const cur = ids.indexOf(tab)
+          const nextIdx =
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? ids.length - 1
+                : e.key === 'ArrowRight'
+                  ? (cur + 1) % ids.length
+                  : (cur - 1 + ids.length) % ids.length
+          setTab(ids[nextIdx])
+          profileTabRefs.current[nextIdx]?.focus()
+        }}
+      >
         {(
           [
             ['quiapo', 'Case 01 · Quiapo'],
@@ -349,12 +372,18 @@ export function ProfileView({
             ['syndicate', 'Syndicate Web'],
             ['archive', 'Case Archive'],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label], idx) => (
           <button
+            ref={(el) => {
+              profileTabRefs.current[idx] = el
+            }}
+            id={`profile-tab-${id}`}
             key={id}
             type="button"
             role="tab"
+            tabIndex={tab === id ? 0 : -1}
             aria-selected={tab === id}
+            aria-controls="profile-tabpanel"
             className={'profile-tab' + (tab === id ? ' active' : '')}
             onClick={() => setTab(id)}
           >
@@ -362,6 +391,13 @@ export function ProfileView({
           </button>
         ))}
       </div>
+
+      <div
+        id="profile-tabpanel"
+        role="tabpanel"
+        className="profile-view"
+        aria-labelledby={`profile-tab-${tab}`}
+      >
 
       {tab === 'quiapo' && (
         <>
@@ -658,6 +694,7 @@ export function ProfileView({
           onLaunchReplay={onLaunchReplay}
         />
       )}
+      </div>
 
       {onOpenAccount && (
         <button type="button" className="choice row" onClick={onOpenAccount}>

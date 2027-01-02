@@ -373,7 +373,7 @@ export function SearchScene({ file, write, paused, pause, prefs }: Props) {
                   <button
                     className="key-find"
                     key={id}
-                    aria-label={'Inspect ' + targets[id][0]}
+                    aria-label={'Inspect ' + targets[id][prefs.local ? 1 : 0]}
                     style={{ left: pt.x * 100 + '%', top: pt.y * 100 + '%' }}
                     onClick={(e) => {
                       const b = e.currentTarget.getBoundingClientRect()

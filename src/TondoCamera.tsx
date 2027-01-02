@@ -301,7 +301,7 @@ export function TondoCamera({
         {current.note}
       </blockquote>
       {mode === 'apron' && (
-        <div className="frame-markers">
+        <div className="frame-markers" role="group" aria-label="Mark key forklift events">
           <div>
             <strong>Marked forklift frames ({marked.length} / 2)</strong>
             <small>Mark Bong’s 2:04 AM crate drop and 2:10 AM return before interviewing him.</small>
@@ -309,6 +309,7 @@ export function TondoCamera({
           <button
             type="button"
             className={'mark-btn' + (isMarked ? ' marked' : '')}
+            aria-pressed={isMarked}
             onClick={toggleMark}
           >
             <BookmarkCheck size={16} />

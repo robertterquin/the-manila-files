@@ -299,7 +299,7 @@ export function BinondoCamera({
         {current.note}
       </blockquote>
       {mode === 'delivery' && (
-        <div className="frame-markers">
+        <div className="frame-markers" role="group" aria-label="Mark key courier events">
           <div>
             <strong>Marked courier frames ({marked.length} / 2)</strong>
             <small>Mark Jun’s 1:02 AM drop-off and 1:08 AM departure before interviewing him.</small>
@@ -307,6 +307,7 @@ export function BinondoCamera({
           <button
             type="button"
             className={'mark-btn' + (isMarked ? ' marked' : '')}
+            aria-pressed={isMarked}
             onClick={toggleMark}
           >
             <BookmarkCheck size={16} />

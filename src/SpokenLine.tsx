@@ -54,16 +54,31 @@ export function SpokenLine({
   return (
     <blockquote
       ref={blockRef}
-      aria-live="polite"
+      tabIndex={typing ? 0 : undefined}
+      role={typing ? 'button' : undefined}
+      aria-label={typing ? 'Reveal full dialogue line' : undefined}
       className={
         'spoken-quote' + (typing ? ' is-typing' : '') + (reaction ? ' is-reaction' : '')
       }
-      title={typing ? 'Click to finish line immediately' : undefined}
+      title={typing ? 'Click or press Enter to finish line immediately' : undefined}
       onClick={revealAll}
+      onKeyDown={(e) => {
+        if (typing && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          revealAll()
+        }
+      }}
     >
-      <b>{speaker}</b>“{text.slice(0, shown)}
-      {typing && <span className="type-cursor" aria-hidden="true" />}”
-      {showTranslation && translation && <em>{translation}</em>}
+      <b aria-hidden="true">{speaker}</b>
+      <span aria-hidden="true">
+        “{text.slice(0, shown)}
+        {typing && <span className="type-cursor" aria-hidden="true" />}”
+      </span>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {speaker}: {text}
+        {showTranslation && translation ? ` — ${translation}` : ''}
+      </span>
+      {showTranslation && translation && <em aria-hidden="true">{translation}</em>}
     </blockquote>
   )
 }

@@ -60,6 +60,27 @@ describe('SpokenLine', () => {
     expect(quote.classList.contains('is-typing')).toBe(false)
   })
 
+  test('announces complete dialogue in an sr-only live span and reveals via Enter key', async () => {
+    vi.useFakeTimers()
+    const line = 'Hawak ni Cora ang lumang voucher.'
+    await act(async () => {
+      root.render(
+        <SpokenLine speaker="Lia" text={line} showTranslation={false} />,
+      )
+    })
+    const quote = host.querySelector('blockquote')!
+    expect(quote.getAttribute('aria-live')).toBeNull()
+    expect(quote.getAttribute('tabindex')).toBe('0')
+    const live = host.querySelector('[aria-live="polite"]')!
+    expect(live.textContent).toBe('Lia: ' + line)
+
+    await act(async () => {
+      quote.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    expect(quote.classList.contains('is-typing')).toBe(false)
+    expect(quote.getAttribute('tabindex')).toBeNull()
+  })
+
   test('supports instant rendering, optional translation, and reaction styling', async () => {
     const line = 'Hindi ko nilagdaan iyan.'
     const translation = 'I did not sign that.'

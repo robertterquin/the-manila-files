@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ArrowRight, Clock, Lock } from 'lucide-react'
 import {
   isSolved,
@@ -36,8 +36,29 @@ function TimelineStrip({
 }) {
   const firstOpen = items.find((i) => i.unlocked)?.id ?? items[0].id
   const [selectedId, setSelectedId] = useState<string>(firstOpen)
+  const baseId = useId()
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const active = items.find((i) => i.id === selectedId) ?? items[0]
+  const activeIdx = items.findIndex((i) => i.id === active.id)
   const unlockedCount = items.filter((i) => i.unlocked).length
+  const panelId = `${baseId}-panel`
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') {
+      return
+    }
+    e.preventDefault()
+    const nextIdx =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? items.length - 1
+          : e.key === 'ArrowRight'
+            ? (activeIdx + 1) % items.length
+            : (activeIdx - 1 + items.length) % items.length
+    setSelectedId(items[nextIdx].id)
+    tabRefs.current[nextIdx]?.focus()
+  }
 
   return (
     <section className="timeline-card" aria-label={title}>
@@ -52,13 +73,24 @@ function TimelineStrip({
           {unlockedCount} / {items.length} verified
         </span>
       </header>
-      <div className="timeline-track" role="tablist" aria-label={title + ' events'}>
-        {items.map((item) => (
+      <div
+        className="timeline-track"
+        role="tablist"
+        aria-label={title + ' events'}
+        onKeyDown={onKeyDown}
+      >
+        {items.map((item, idx) => (
           <button
+            ref={(el) => {
+              tabRefs.current[idx] = el
+            }}
+            id={`${baseId}-tab-${item.id}`}
             key={item.id}
             type="button"
             role="tab"
+            tabIndex={active.id === item.id ? 0 : -1}
             aria-selected={active.id === item.id}
+            aria-controls={panelId}
             className={
               'timeline-node' +
               (item.unlocked ? ' unlocked' : ' locked') +
@@ -72,7 +104,13 @@ function TimelineStrip({
           </button>
         ))}
       </div>
-      <div className="timeline-detail" aria-live="polite">
+      <div
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-${active.id}`}
+        className="timeline-detail"
+        aria-live="polite"
+      >
         <div className="timeline-detail-text">
           <strong>
             {active.time} · {active.unlocked ? active.title : 'Pending verification'}
