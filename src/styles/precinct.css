@@ -1642,3 +1642,88 @@ dialog:has(.district-map-wrap) .sheet .quiet {
   text-transform: uppercase;
   transform: rotate(-1.5deg);
 }
+
+/* Phase 27 (5/6): Bonus modes (Differences, Reconstruction, Time Attack) recessed photo bays on Manila desk. */
+.desk.bonus-desk .bonus-bar {
+  background: #e5d9be;
+  border: 1px solid #c3b290;
+  border-radius: 3px;
+  color: #241d15;
+}
+.desk.bonus-desk .bonus-bar .stats {
+  color: #2c241a;
+}
+.desk.bonus-desk .bonus-bar .stats strong,
+.desk.bonus-desk .bonus-bar .stats svg:not(button svg) {
+  color: var(--district-stamp, #8a5d0d);
+}
+.desk.bonus-desk .bonus-controls .quiet {
+  background: #fcf8ee;
+  border-color: #b5a382;
+  color: #241d15;
+}
+.desk.bonus-desk .bonus-controls .quiet:hover {
+  background: #1c1814;
+  border-color: #0e0b08;
+  color: #f6eedc;
+}
+.desk.bonus-desk .diff-frame {
+  background: #16120e;
+  border: 1px solid #6b5b43;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 12px #00000080;
+}
+.desk.bonus-desk .diff-frame figcaption {
+  color: #e6d8be;
+  background: #1b1610;
+  border-bottom-color: #463a2c;
+}
+.desk.bonus-desk .diff-chips li {
+  background: #e9dec4;
+  border: 1px dashed #b4a383;
+  border-radius: 3px;
+  color: #5b4d3a;
+}
+.desk.bonus-desk .diff-chips li.found {
+  background: #e1efe5;
+  border: 1px solid var(--stamp-green);
+  color: #145236;
+  font-weight: 700;
+}
+.desk.bonus-desk .diff-chips li.found svg {
+  color: var(--stamp-green);
+}
+.desk.bonus-desk .recon-board {
+  background: #16120e;
+  border: 1px solid #6b5b43;
+  border-radius: 4px;
+}
+.desk.bonus-desk .recon-slot {
+  background: #231d17;
+  border-color: #7c694e;
+}
+.desk.bonus-desk .slot-num {
+  color: #c9b796;
+}
+.desk.bonus-desk .recon-tray {
+  background: linear-gradient(180deg, #faf4e5 0%, #f0e4ca 100%);
+  border: 1px solid #bfa982;
+  border-radius: 3px;
+}
+.desk.bonus-desk .mode-info strong {
+  color: #1a1611;
+}
+.desk.bonus-desk .mode-info small {
+  color: #544634;
+}
+.desk.bonus-desk .ta-stage {
+  background: #120e0a;
+  border: 1px solid #6b5b43;
+  border-radius: 4px;
+}
+.desk.bonus-desk .ta-pill {
+  background: #fcf8ee;
+  border: 1px solid #b5a382;
+  border-radius: 3px;
+  color: #1f1a15;
+}
