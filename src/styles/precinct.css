@@ -2133,3 +2133,59 @@ dialog::backdrop {
   border-color: var(--brass-dark);
   color: #19140c;
 }
+
+/* Phase 28 (4/7): Taped glossy witness portrait prints & warm sworn-testimony slips. */
+.desk .witness-exhibit figure {
+  position: relative;
+  padding: 8px 8px 12px;
+  border: 1px solid #9a8a6e8c;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #faf7f0 0%, #f1eadc 100%);
+  overflow: visible;
+  transform: rotate(-0.9deg);
+  box-shadow:
+    0 10px 24px #120c0638,
+    0 2px 5px #120c0622;
+}
+.desk .witness-exhibit figure::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 62px;
+  height: 19px;
+  z-index: 2;
+  transform: translateX(-50%) rotate(1.6deg);
+  background: linear-gradient(90deg, #eee4c694, #f6efdac7, #e8dcbc94);
+  border-inline: 1px dashed #84725252;
+  box-shadow: 0 1px 3px #0000001f;
+}
+.desk .witness-exhibit img {
+  border: 1px solid #c5b492;
+}
+.desk .witness-exhibit figcaption {
+  padding: 10px 4px 0;
+  background: transparent;
+  color: #1a1611;
+}
+.desk .witness-exhibit figcaption strong {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: #1a1611;
+}
+.desk .witness-exhibit figcaption span {
+  color: #5b4d3a;
+  font-size: 12px;
+}
+.desk .spoken-quote.is-reaction {
+  border-color: var(--stamp-red);
+  background: linear-gradient(180deg, #fcf4ee 0%, #f6e6dc 100%);
+}
+.desk .type-cursor {
+  background: var(--stamp-red);
+}
+.still .desk .witness-exhibit figure {
+  transform: none;
+}
