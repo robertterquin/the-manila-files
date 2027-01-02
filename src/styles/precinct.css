@@ -148,3 +148,55 @@
   color: var(--district-stamp, var(--brass-dark));
   transform: rotate(-2deg);
 }
+
+/* Glossy photo print held by translucent masking tape. */
+.photo-print {
+  position: relative;
+  padding: 7px 7px 14px;
+  background: linear-gradient(180deg, #faf7f0 0%, #f1eadc 100%);
+  border: 1px solid #9a8a6e8c;
+  border-radius: 2px;
+  box-shadow:
+    0 10px 24px #120c0647,
+    0 2px 5px #120c062e;
+}
+.photo-print img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.tape-strip {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 62px;
+  height: 19px;
+  transform: translateX(-50%) rotate(1.8deg);
+  background: linear-gradient(90deg, #eee4c694, #f6efdac7, #e8dcbc94);
+  border-inline: 1px dashed #84725252;
+  box-shadow: 0 1px 3px #0000001f;
+  pointer-events: none;
+}
+
+/* Lined detective notepad and red-pencil strike-through. */
+.lined-notepad {
+  color: var(--paper-ink);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 26px, #94846638 26px 27px),
+    linear-gradient(180deg, #f9f3e5 0%, #f1e7d1 100%);
+}
+.ink-strike {
+  position: relative;
+  color: #6f6450;
+}
+.ink-strike::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 52%;
+  height: 2px;
+  border-radius: 2px;
+  background: #a8281cd9;
+  transform: rotate(-1.8deg);
+}
